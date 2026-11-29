@@ -16,7 +16,8 @@ class AdminReceiver : DeviceAdminReceiver()
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         FrameService.start(context)
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+        // All'avvio e dopo un aggiornamento dell'app riapro la cornice.
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
             try {
                 context.startActivity(
                     Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

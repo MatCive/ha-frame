@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private val nextRunnable = Runnable { showNext() }
     private val brightness by lazy { ScreenBrightness(window) }
     private val brightnessListener = BrightnessController.Listener { applyBrightness() }
+    private val updateListener = Updater.Listener { updateUpdateChip() }
     private val preloadRunnable = Runnable { if (mode != FrameState.Mode.SLEEP) HaWebView.preload(this) }
     private val tickRunnable = object : Runnable {
         override fun run() {
@@ -101,6 +102,10 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
 
         setupGestures()
+        findViewById<View>(R.id.update_chip).setOnClickListener { Updater.downloadAndInstall(this) }
+        Updater.consumeJustUpdated(this)?.let {
+            Toast.makeText(this, getString(R.string.update_done, it), Toast.LENGTH_LONG).show()
+        }
         // Nessuna uscita accidentale con "indietro": la cornice è la schermata principale.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {}
@@ -146,6 +151,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         FrameState.addListener(this)
         BrightnessController.start(this)
         BrightnessController.addListener(brightnessListener)
+        Updater.addListener(updateListener)
+        updateUpdateChip()
         mode = null           // forza il ricalcolo
         // Precarico Home Assistant in background, così il tocco lo apre all'istante.
         handler.removeCallbacks(preloadRunnable)
@@ -158,6 +165,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         resumed = false
         FrameState.removeListener(this)
         BrightnessController.removeListener(brightnessListener)
+        Updater.removeListener(updateListener)
         BrightnessController.stop()
         brightness.cancel()
         handler.removeCallbacks(tickRunnable)
@@ -240,6 +248,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         }
         window.attributes = lp
         applyBrightness()
+        updateUpdateChip()
         updateCornerQr()
     }
 
@@ -368,6 +377,22 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         clockOverlay.visibility =
             if ((showTime || showDate) && mode == FrameState.Mode.SLIDESHOW) View.VISIBLE else View.GONE
         updateCornerQr()
+    }
+
+    /** Avviso sulla cornice quando c'è un aggiornamento da confermare o in corso. */
+    private fun updateUpdateChip() {
+        val chip = findViewById<TextView>(R.id.update_chip)
+        val r = Updater.release
+        val text = if (!Updater.enabled || r == null || prefs.updateMode == "off" || mode == FrameState.Mode.SLEEP) null
+        else when (Updater.state) {
+            Updater.State.AVAILABLE, Updater.State.READY, Updater.State.WAITING_CONFIRM ->
+                getString(R.string.update_chip, r.versionName)
+            Updater.State.DOWNLOADING -> getString(R.string.update_chip_downloading, Updater.progress)
+            Updater.State.INSTALLING -> getString(R.string.update_chip_installing)
+            else -> null
+        }
+        chip.visibility = if (text == null) View.GONE else View.VISIBLE
+        if (text != null) chip.text = text
     }
 
     /** QR code fisso in un angolo (su sfondo bianco) per caricare foto senza entrare nelle impostazioni. */

@@ -57,6 +57,12 @@ class Prefs(context: Context) {
     val brightnessMax: Int get() = int("brightness_max", 100).coerceIn(1, 100)
     val brightnessHaEntity: String get() = str("brightness_ha_entity", "sun.sun")
 
+    // --- Aggiornamenti (solo variante sideload) ---
+    /** URL di latest.json; vuoto = quello impostato in fase di build (BuildConfig.UPDATE_URL). */
+    val updateUrl: String get() = str("update_url", "")
+    val updateMode: String get() = str("update_mode", "install")        // off | notify | install
+    val updateUseRoot: Boolean get() = sp.getBoolean("update_use_root", false)
+
     // --- Batteria ---
     val chargeMode: String get() = str("charge_mode", "off")           // off | ha_switch | root
     val chargeMin: Int get() = int("charge_min", 40).coerceIn(5, 95)

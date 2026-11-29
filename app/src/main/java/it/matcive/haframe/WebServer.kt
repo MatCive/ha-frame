@@ -76,11 +76,27 @@ class WebServer(
             uri == "/api/slideshow/next" && method == Method.POST -> { FrameState.post(FrameState.Command.NEXT); ok() }
             uri == "/api/slideshow/prev" && method == Method.POST -> { FrameState.post(FrameState.Command.PREV); ok() }
             uri == "/api/brightness" && method == Method.POST -> brightness(s)
+            uri == "/api/update" && Updater.enabled -> json(Response.Status.OK, updateStatus())
+            uri == "/api/update/check" && method == Method.POST && Updater.enabled -> { Updater.checkNow(ctx); ok() }
+            uri == "/api/update/install" && method == Method.POST && Updater.enabled -> {
+                if (Updater.release == null) error(Response.Status.CONFLICT, "no_update")
+                else { Updater.downloadAndInstall(ctx); ok() }
+            }
             uri == "/api/charge/on" && method == Method.POST -> { charge.apply(Prefs(ctx), true); ok() }
             uri == "/api/charge/off" && method == Method.POST -> { charge.apply(Prefs(ctx), false); ok() }
             else -> notFound()
         }
     }
+
+    private fun updateStatus(): JSONObject = JSONObject()
+        .put("installed_version", BuildConfig.VERSION_NAME)
+        .put("installed_code", BuildConfig.VERSION_CODE)
+        .put("state", Updater.state.name.lowercase())
+        .put("available_version", Updater.release?.versionName ?: JSONObject.NULL)
+        .put("progress", Updater.progress)
+        .put("error", Updater.lastError)
+        .put("install_method", Updater.installMethod(ctx))
+        .put("last_check", Updater.lastCheck)
 
     /** POST /api/brightness?value=0..100 impone la luminosità; value=auto torna alla regolazione automatica. */
     private fun brightness(s: IHTTPSession): Response {
@@ -145,6 +161,7 @@ class WebServer(
         val stat = StatFs(repo.dir.absolutePath)
         return JSONObject()
             .put("app_version", BuildConfig.VERSION_NAME)
+            .put("update_available", Updater.release?.versionName ?: JSONObject.NULL)
             .put("battery_level", st.level)
             .put("plugged", st.plugged)
             .put("charging", st.charging)

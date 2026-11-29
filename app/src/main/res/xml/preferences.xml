@@ -207,6 +207,38 @@
             app:title="@string/pref_test_charge_on" />
     </PreferenceCategory>
 
+    <!-- Nascosta nella variante per il Play Store -->
+    <PreferenceCategory
+        app:key="cat_updates"
+        app:title="@string/cat_updates">
+        <Preference
+            app:key="action_update_check"
+            app:title="@string/pref_update_check" />
+        <ListPreference
+            app:key="update_mode"
+            app:title="@string/pref_update_mode"
+            app:defaultValue="install"
+            app:entries="@array/update_mode_entries"
+            app:entryValues="@array/update_mode_values"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="update_url"
+            app:title="@string/pref_update_url" />
+        <Preference
+            app:key="action_update_method"
+            app:title="@string/pref_update_method" />
+        <SwitchPreferenceCompat
+            app:key="update_use_root"
+            app:title="@string/pref_update_root"
+            app:summary="@string/pref_update_root_sum"
+            app:defaultValue="false" />
+        <Preference
+            app:key="action_device_owner_clear"
+            app:title="@string/pref_device_owner_clear"
+            app:summary="@string/pref_device_owner_clear_sum"
+            app:isPreferenceVisible="false" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/cat_system">
         <!-- Non salvata qui: la lingua è gestita da AppCompatDelegate -->
         <ListPreference

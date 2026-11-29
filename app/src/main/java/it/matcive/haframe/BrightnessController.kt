@@ -204,8 +204,7 @@ object BrightnessController {
                 val entity = p.brightnessHaEntity
                 require(entity.contains('.')) { "entity" }
                 require(p.haToken.isNotEmpty()) { "token" }
-                val conn = URL(p.haUrl.trimEnd('/') + "/api/states/" + entity).openConnection() as HttpURLConnection
-                conn.connectTimeout = 8000; conn.readTimeout = 8000
+                val conn = Tls.open(ctx, p.haUrl.trimEnd('/') + "/api/states/" + entity, 8000)
                 conn.setRequestProperty("Authorization", "Bearer ${p.haToken}")
                 val body = try {
                     check(conn.responseCode == 200) { "HTTP ${conn.responseCode}" }

@@ -139,6 +139,48 @@
     <string name="bright_src_ha">Home Assistant</string>
     <string name="bright_no_sensor_suffix"> (not present)</string>
     <string name="camera_permission_denied">Without camera permission the brightness cannot follow ambient light</string>
+    <string name="cat_updates">Updates</string>
+    <string name="pref_update_check">Check for updates</string>
+    <string name="pref_update_mode">Automatic updates</string>
+    <string name="pref_update_url">Update address (latest.json)</string>
+    <string name="pref_update_method">Installation method</string>
+    <string name="pref_update_root">Install with root</string>
+    <string name="pref_update_root_sum">Silent installation on rooted tablets (pm install via su)</string>
+    <string name="pref_device_owner_clear">Remove device owner</string>
+    <string name="pref_device_owner_clear_sum">Needed before uninstalling HA Frame. Silent updates will stop working.</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_available_title">Update %1$s available</string>
+    <string name="update_tap_to_install">Tap to install</string>
+    <string name="update_chip">⬆ Update %1$s available · tap to install</string>
+    <string name="update_chip_downloading">Downloading update… %1$d%%</string>
+    <string name="update_chip_installing">Installing update…</string>
+    <string name="update_done">Updated to version %1$s</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">No updates: %1$s is the latest version</string>
+    <string name="update_available">Version %1$s available: tap to install</string>
+    <string name="update_installed">Installed version %1$s · tap to check</string>
+    <string name="update_waiting_confirm">Confirm the installation in the system window</string>
+    <string name="update_url_missing">Set the update address first</string>
+    <string name="update_err_permission">Allow HA Frame to install apps, then try again</string>
+    <string name="update_err_invalid">The downloaded update is not valid and was discarded</string>
+    <string name="update_err">Error: %1$s</string>
+    <string name="update_dialog_versions">Installed: %1$s
+New: %2$s</string>
+    <string name="update_dialog_confirm_hint">Android will ask you to confirm the installation. The frame restarts by itself when done.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_method_owner">Silent (device owner) · tap for details</string>
+    <string name="update_method_root">Silent (root) · tap for details</string>
+    <string name="update_method_prompt">With confirmation · tap to see how to make it silent</string>
+    <string name="update_owner_help_title">Silent updates</string>
+    <string name="update_owner_help">Android lets an app update itself without confirmation only if it is the device owner (or with root).
+
+1. Remove all accounts from the tablet (Settings → Accounts), you can add them back afterwards.
+2. Enable USB debugging and connect the tablet to a computer.
+3. Run:
+adb shell dpm set-device-owner %1$s/.AdminReceiver
+
+To uninstall HA Frame later, first use “Remove device owner”.</string>
     <string name="cat_battery">Battery (always plugged in)</string>
     <string name="pref_battery_status">Battery status</string>
     <string name="pref_charge_mode">Charge control</string>
@@ -169,6 +211,11 @@
         <item>Smart plug via Home Assistant (recommended)</item>
         <item>Root (writes to the kernel, some tablets only)</item>
     </string-array>
+    <string-array name="update_mode_entries">
+        <item>Off</item>
+        <item>Notify only</item>
+        <item>Download and install</item>
+    </string-array>
     <string-array name="qr_position_entries">
         <item>Bottom left</item>
         <item>Top left</item>
@@ -184,6 +231,11 @@
         <item>off</item>
         <item>ha_switch</item>
         <item>root</item>
+    </string-array>
+    <string-array name="update_mode_values" translatable="false">
+        <item>off</item>
+        <item>notify</item>
+        <item>install</item>
     </string-array>
     <string-array name="qr_position_values" translatable="false">
         <item>bottom_left</item>

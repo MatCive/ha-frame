@@ -23,8 +23,27 @@ android {
         applicationId = "it.matcive.haframe"
         minSdk = 23          // Android 6.0 Marshmallow
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
+    }
+
+    // sideload: APK distribuito da te, con aggiornamenti automatici (Cloudflare R2 o altro server).
+    // play:     per il Google Play Store, senza auto-aggiornamento (vietato dalle regole dello Store).
+    flavorDimensions += "dist"
+    productFlavors {
+        create("sideload") {
+            dimension = "dist"
+            isDefault = true
+            buildConfigField("boolean", "UPDATES_ENABLED", "true")
+            // URL predefinito di latest.json: -Phaframe.updateUrl=... oppure in gradle.properties
+            val updateUrl = (project.findProperty("haframe.updateUrl") as String?).orEmpty()
+            buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
+        }
+        create("play") {
+            dimension = "dist"
+            buildConfigField("boolean", "UPDATES_ENABLED", "false")
+            buildConfigField("String", "UPDATE_URL", "\"\"")
+        }
     }
 
     signingConfigs {

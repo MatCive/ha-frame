@@ -136,6 +136,48 @@
     <string name="bright_src_ha">Home Assistant</string>
     <string name="bright_no_sensor_suffix"> (non presente)</string>
     <string name="camera_permission_denied">Senza il permesso della fotocamera la luminosità non può seguire la luce ambiente</string>
+    <string name="cat_updates">Aggiornamenti</string>
+    <string name="pref_update_check">Verifica aggiornamenti</string>
+    <string name="pref_update_mode">Aggiornamenti automatici</string>
+    <string name="pref_update_url">Indirizzo aggiornamenti (latest.json)</string>
+    <string name="pref_update_method">Metodo di installazione</string>
+    <string name="pref_update_root">Installa con root</string>
+    <string name="pref_update_root_sum">Installazione silenziosa sui tablet con root (pm install tramite su)</string>
+    <string name="pref_device_owner_clear">Rimuovi proprietario dispositivo</string>
+    <string name="pref_device_owner_clear_sum">Necessario prima di disinstallare HA Frame. Gli aggiornamenti silenziosi smetteranno di funzionare.</string>
+    <string name="update_channel">Aggiornamenti dell\'app</string>
+    <string name="update_available_title">Aggiornamento %1$s disponibile</string>
+    <string name="update_tap_to_install">Tocca per installare</string>
+    <string name="update_chip">⬆ Aggiornamento %1$s disponibile · tocca per installare</string>
+    <string name="update_chip_downloading">Download aggiornamento… %1$d%%</string>
+    <string name="update_chip_installing">Installazione aggiornamento…</string>
+    <string name="update_done">Aggiornato alla versione %1$s</string>
+    <string name="update_checking">Verifica in corso…</string>
+    <string name="update_none">Nessun aggiornamento: %1$s è l\'ultima versione</string>
+    <string name="update_available">Disponibile la versione %1$s: tocca per installare</string>
+    <string name="update_installed">Versione installata %1$s · tocca per verificare</string>
+    <string name="update_waiting_confirm">Conferma l\'installazione nella finestra di sistema</string>
+    <string name="update_url_missing">Imposta prima l\'indirizzo degli aggiornamenti</string>
+    <string name="update_err_permission">Consenti a HA Frame di installare app, poi riprova</string>
+    <string name="update_err_invalid">L\'aggiornamento scaricato non è valido ed è stato scartato</string>
+    <string name="update_err">Errore: %1$s</string>
+    <string name="update_dialog_versions">Installata: %1$s
+Nuova: %2$s</string>
+    <string name="update_dialog_confirm_hint">Android chiederà di confermare l\'installazione. Al termine la cornice si riavvia da sola.</string>
+    <string name="update_install">Installa</string>
+    <string name="update_later">Più tardi</string>
+    <string name="update_method_owner">Silenziosa (proprietario dispositivo) · tocca per i dettagli</string>
+    <string name="update_method_root">Silenziosa (root) · tocca per i dettagli</string>
+    <string name="update_method_prompt">Con conferma · tocca per vedere come renderla silenziosa</string>
+    <string name="update_owner_help_title">Aggiornamenti silenziosi</string>
+    <string name="update_owner_help">Android permette a un\'app di aggiornarsi senza conferma solo se è proprietario del dispositivo (o con root).
+
+1. Rimuovi tutti gli account dal tablet (Impostazioni → Account), potrai aggiungerli di nuovo dopo.
+2. Attiva il debug USB e collega il tablet a un computer.
+3. Esegui:
+adb shell dpm set-device-owner %1$s/.AdminReceiver
+
+Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositivo”.</string>
     <string name="cat_battery">Batteria (uso sempre in carica)</string>
     <string name="pref_battery_status">Stato batteria</string>
     <string name="pref_charge_mode">Controllo ricarica</string>
@@ -165,6 +207,11 @@
         <item>Disattivato</item>
         <item>Presa smart via Home Assistant (consigliato)</item>
         <item>Root (scrive nel kernel, solo alcuni tablet)</item>
+    </string-array>
+    <string-array name="update_mode_entries">
+        <item>Disattivati</item>
+        <item>Solo avviso</item>
+        <item>Scarica e installa</item>
     </string-array>
     <string-array name="qr_position_entries">
         <item>In basso a sinistra</item>

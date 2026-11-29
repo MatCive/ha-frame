@@ -83,7 +83,7 @@ class ChargeController(private val ctx: Context) {
         val entity = p.chargeSwitchEntity
         require(entity.contains('.')) { ctx.localizedString(R.string.charge_err_entity) }
         require(p.haToken.isNotEmpty()) { ctx.localizedString(R.string.charge_err_token) }
-        HomeAssistantApi(p) { code -> ctx.localizedString(R.string.charge_err_http, code) }.callService(entity.substringBefore('.'), if (enable) "turn_on" else "turn_off", entity)
+        HomeAssistantApi(ctx, p) { code -> ctx.localizedString(R.string.charge_err_http, code) }.callService(entity.substringBefore('.'), if (enable) "turn_on" else "turn_off", entity)
     }
 
     private fun setRootCharging(enable: Boolean) {
@@ -117,11 +117,14 @@ class ChargeController(private val ctx: Context) {
 }
 
 /** Client minimale per l'API REST di Home Assistant. */
-class HomeAssistantApi(private val p: Prefs, private val httpError: (Int) -> String = { "HTTP $it" }) {
+class HomeAssistantApi(
+    private val ctx: Context,
+    private val p: Prefs,
+    private val httpError: (Int) -> String = { "HTTP $it" }
+) {
 
     fun callService(domain: String, service: String, entityId: String) {
-        val url = URL(p.haUrl.trimEnd('/') + "/api/services/$domain/$service")
-        val conn = url.openConnection() as HttpURLConnection
+        val conn = Tls.open(ctx, p.haUrl.trimEnd('/') + "/api/services/$domain/$service", 10_000)
         try {
             conn.requestMethod = "POST"
             conn.connectTimeout = 10_000

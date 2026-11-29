@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 
 class SettingsActivity : AppCompatActivity() {
@@ -42,6 +43,7 @@ class SettingsActivity : AppCompatActivity() {
             setupOpenMode()
             setupLanguage()
             setupBrightness()
+            setupUpdates()
             listOf("brightness_min", "brightness_max").forEach { numeric(it) }
             listOf("slideshow_start", "slideshow_end", "screen_on", "screen_off").forEach { time(it) }
 
@@ -100,6 +102,7 @@ class SettingsActivity : AppCompatActivity() {
         private val statusRunnable = object : Runnable {
             override fun run() {
                 updateBrightnessStatus()
+                updateUpdateStatus()
                 handler.postDelayed(this, 2000)
             }
         }
@@ -108,6 +111,106 @@ class SettingsActivity : AppCompatActivity() {
             if (!granted) toast(getString(R.string.camera_permission_denied))
             BrightnessController.restart()
         }
+
+        // ------------------------------------------------------------ aggiornamenti
+
+        private fun setupUpdates() {
+            val ctx = requireContext()
+            findPreference<PreferenceCategory>("cat_updates")?.isVisible = Updater.enabled
+            if (!Updater.enabled) return
+            findPreference<EditTextPreference>("update_url")?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                    if (it.text.isEmpty()) it.setText(BuildConfig.UPDATE_URL)
+                }
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> {
+                    Updater.manifestUrl(Prefs(ctx)).ifEmpty { getString(R.string.update_url_missing) }
+                }
+            }
+            action("action_update_check") { onUpdateClick() }
+            action("action_update_method") { showDeviceOwnerHelp() }
+            action("action_device_owner_clear") { clearDeviceOwner() }
+        }
+
+        private fun onUpdateClick() {
+            val ctx = requireContext()
+            val r = Updater.release
+            if (r != null && Updater.state in setOf(Updater.State.AVAILABLE, Updater.State.READY, Updater.State.ERROR)) {
+                showUpdateDialog(r); return
+            }
+            Updater.checkNow(ctx) { found ->
+                if (!isAdded) return@checkNow
+                if (found != null) showUpdateDialog(found)
+                else if (Updater.state == Updater.State.UP_TO_DATE) toast(getString(R.string.update_none, BuildConfig.VERSION_NAME))
+            }
+        }
+
+        private fun showUpdateDialog(r: Updater.Release) {
+            val msg = buildString {
+                append(getString(R.string.update_dialog_versions, BuildConfig.VERSION_NAME, r.versionName))
+                if (r.notes.isNotBlank()) append("\n\n").append(r.notes)
+                if (!Updater.isSilent(requireContext())) append("\n\n").append(getString(R.string.update_dialog_confirm_hint))
+            }
+            AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.update_available_title, r.versionName))
+                .setMessage(msg)
+                .setPositiveButton(R.string.update_install) { _, _ -> Updater.downloadAndInstall(requireContext()) }
+                .setNegativeButton(R.string.update_later, null)
+                .show()
+        }
+
+        private fun updateUpdateStatus() {
+            if (!Updater.enabled) return
+            val ctx = requireContext()
+            val v = BuildConfig.VERSION_NAME
+            val r = Updater.release
+            findPreference<Preference>("action_update_check")?.summary = when (Updater.state) {
+                Updater.State.CHECKING -> getString(R.string.update_checking)
+                Updater.State.UP_TO_DATE -> getString(R.string.update_none, v)
+                Updater.State.AVAILABLE, Updater.State.READY -> getString(R.string.update_available, r?.versionName ?: "?")
+                Updater.State.DOWNLOADING -> getString(R.string.update_chip_downloading, Updater.progress)
+                Updater.State.INSTALLING -> getString(R.string.update_chip_installing)
+                Updater.State.WAITING_CONFIRM -> getString(R.string.update_waiting_confirm)
+                Updater.State.ERROR -> when (Updater.lastError) {
+                    "no_url" -> getString(R.string.update_url_missing)
+                    "install_permission" -> getString(R.string.update_err_permission)
+                    "sha256_mismatch", "invalid_apk" -> getString(R.string.update_err_invalid)
+                    else -> getString(R.string.update_err, Updater.lastError)
+                }
+                Updater.State.IDLE -> getString(R.string.update_installed, v)
+            }
+            val method = Updater.installMethod(ctx)
+            findPreference<Preference>("action_update_method")?.summary = getString(when (method) {
+                "device_owner" -> R.string.update_method_owner
+                "root" -> R.string.update_method_root
+                else -> R.string.update_method_prompt
+            })
+            findPreference<Preference>("action_device_owner_clear")?.isVisible = method == "device_owner"
+        }
+
+        private fun showDeviceOwnerHelp() {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.update_owner_help_title)
+                .setMessage(getString(R.string.update_owner_help, requireContext().packageName))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+
+        @Suppress("DEPRECATION")
+        private fun clearDeviceOwner() {
+            val ctx = requireContext()
+            AlertDialog.Builder(ctx)
+                .setMessage(R.string.pref_device_owner_clear_sum)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val dpm = ctx.getSystemService(DevicePolicyManager::class.java)
+                    try { dpm.clearDeviceOwnerApp(ctx.packageName) } catch (e: Exception) { toast(e.message ?: "error") }
+                    updateUpdateStatus()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        // ------------------------------------------------------------ luminosità
 
         private fun setupBrightness() {
             val ctx = requireContext()

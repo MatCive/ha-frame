@@ -10,6 +10,7 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 | Batteria sempre in carica | Mantiene la batteria tra due soglie (default **40–80%**) spegnendo e riaccendendo una **presa smart** tramite Home Assistant (oppure, con root, il caricatore). |
 | Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. La dashboard viene **precaricata e tenuta in memoria**, quindi si apre all'istante senza ricaricare. In alternativa puoi scegliere un browser o un'app kiosk (es. Kiosk Browser, Fully Kiosk): l'elenco mostra solo quelle installate. |
 | Luminosità automatica | La luminosità segue la luce della stanza: sensore di luce del tablet, fotocamera frontale (se manca il sensore), un sensore di Home Assistant o la posizione del sole; oppure la imposta un'automazione. |
+| Aggiornamenti automatici | Controlla periodicamente un tuo spazio (es. Cloudflare R2), verifica e installa le nuove versioni e riapre la cornice. Verifica e installazione anche a mano da *Impostazioni → Aggiornamenti*. Vedi [UPDATES.md](UPDATES.md). |
 | Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
 | Schermo on/off programmato | Spegne e riaccende lo schermo agli orari impostati. Se lo accendi a mano fuori orario resta acceso per 3 minuti. |
 
@@ -21,8 +22,7 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 
 ## Installazione
 
-1. Scarica l'APK dalla sezione **Actions** del repository (artifact `HAFrame-apk`) oppure dalle **Releases**
-   (per pubblicarne una: crea un tag, es. `git tag v0.1.0 && git push --tags`).
+1. Scarica l'APK dalle **Releases** del repository (o dal tuo spazio aggiornamenti, vedi [UPDATES.md](UPDATES.md)).
 2. Sul tablet abilita *Impostazioni → Sicurezza → Origini sconosciute* e installa l'APK.
 3. Al primo avvio si apre la **configurazione guidata**:
    - **Passo 1 – Home Assistant**: l'app cerca da sola il server nella rete (mDNS) e mostra gli indirizzi trovati;
@@ -189,9 +189,13 @@ del corridoio rileva movimento, usando `rest_command.tablet_schermo_on/off`.
 
 Progetto Android Studio (Kotlin, `minSdk 23`, nessuna dipendenza da Google Play Services).
 
+Due varianti: **sideload** (APK distribuito da te, con aggiornamenti automatici) e **play** (Google Play,
+senza auto-aggiornamento, vietato dalle regole dello Store).
+
 ```bash
-./gradlew assembleDebug        # APK in app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest    # test della logica degli orari
+./gradlew assembleSideloadDebug    # APK in app/build/outputs/apk/sideload/debug/
+scripts/publish-update.sh          # firma e pubblica un aggiornamento (vedi UPDATES.md)
+./gradlew testSideloadDebugUnitTest   # test della logica degli orari
 ```
 
 Ogni push su `main` viene compilato da GitHub Actions (`.github/workflows/build.yml`).
@@ -205,6 +209,8 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 - `AppLanguage` – lingua dell'app (per aggiungerne una: `res/values-XX/strings.xml` + `res/xml/locales_config.xml`)
 - `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
 - `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico
+- `Updater` – aggiornamenti: latest.json, verifica SHA-256, installazione (proprietario dispositivo, root o conferma)
+- `Tls` – HTTPS con certificati radice moderni anche su Android 6
 - `BrightnessController` – luminosità da sensore di luce, fotocamera o Home Assistant
 - `HaWebView` – WebView persistente: precaricata in background e riusata a ogni apertura
 - `FrameService` – servizio sempre attivo: server web, monitor batteria, allarmi

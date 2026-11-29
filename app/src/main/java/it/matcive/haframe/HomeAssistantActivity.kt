@@ -76,6 +76,7 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
 
     override fun onResume() {
         super.onResume()
+        visible = true
         FrameState.addListener(this)
         BrightnessController.start(this)
         BrightnessController.addListener(brightnessListener)
@@ -84,6 +85,7 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
     }
 
     override fun onPause() {
+        visible = false
         FrameState.removeListener(this)
         BrightnessController.removeListener(brightnessListener)
         BrightnessController.stop()
@@ -129,5 +131,11 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
             or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             or View.SYSTEM_UI_FLAG_FULLSCREEN)
+    }
+
+    companion object {
+        /** La dashboard è aperta: gli aggiornamenti silenziosi aspettano. */
+        @Volatile var visible = false
+            private set
     }
 }

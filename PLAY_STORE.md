@@ -12,6 +12,10 @@ Stato della preparazione e passi che restano da fare (alcuni si possono fare sol
   nessun `QUERY_ALL_PACKAGES` (si usano `<queries>` mirate per browser e app kiosk).
 - **Firma di release** da `keystore.properties` (escluso da git).
 
+La variante **play** non contiene l'aggiornamento automatico né il permesso `REQUEST_INSTALL_PACKAGES`
+(le app dello Store non possono aggiornarsi da sole). Usa una chiave di caricamento **diversa** da quella
+della variante sideload.
+
 ## 1. Chiave di caricamento e bundle
 
 ```bash
@@ -28,7 +32,7 @@ keyPassword=...
 ```
 
 ```bash
-./gradlew bundleRelease      # → app/build/outputs/bundle/release/app-release.aab
+./gradlew bundlePlayRelease  # → app/build/outputs/bundle/playRelease/app-play-release.aab
 ```
 
 Nella Play Console attiva **Play App Signing** e carica l'`.aab`. Conserva la chiave in un posto sicuro.

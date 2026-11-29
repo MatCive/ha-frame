@@ -36,6 +36,13 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
 
     lateinit var charge: ChargeController
         private set
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val updateRunnable = object : Runnable {
+        override fun run() {
+            Updater.autoCheck(this@FrameService)
+            handler.postDelayed(this, UPDATE_INTERVAL_MS)
+        }
+    }
     private var server: WebServer? = null
     private var serverPort = -1
     private lateinit var prefs: Prefs
@@ -76,6 +83,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         prefs.sp.registerOnSharedPreferenceChangeListener(this)
         startServer()
         AlarmScheduler.scheduleAll(this)
+        if (Updater.enabled) handler.postDelayed(updateRunnable, UPDATE_FIRST_CHECK_MS)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -87,6 +95,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         runCatching { unregisterReceiver(batteryReceiver) }
         runCatching { unregisterReceiver(screenReceiver) }
         server?.stop()
+        handler.removeCallbacks(updateRunnable)
         instance = null
         super.onDestroy()
     }
@@ -150,6 +159,8 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         private const val TAG = "FrameService"
         private const val CHANNEL = "frame"
         private const val NOTIF_ID = 1
+        private const val UPDATE_FIRST_CHECK_MS = 2 * 60_000L
+        private const val UPDATE_INTERVAL_MS = 6 * 60 * 60_000L
 
         @Volatile var instance: FrameService? = null
             private set

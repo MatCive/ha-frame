@@ -138,9 +138,7 @@ class SetupActivity : AppCompatActivity() {
 
     /** Verifica che all'indirizzo risponda Home Assistant: /api/ restituisce 401 senza token. */
     private fun probe(url: String): Pair<Boolean, String> = try {
-        val conn = URL(url.trimEnd('/') + "/api/").openConnection() as HttpURLConnection
-        conn.connectTimeout = 5000
-        conn.readTimeout = 5000
+        val conn = Tls.open(this, url.trimEnd('/') + "/api/", 5000)
         conn.instanceFollowRedirects = true
         val code = try { conn.responseCode } finally { conn.disconnect() }
         when (code) {
