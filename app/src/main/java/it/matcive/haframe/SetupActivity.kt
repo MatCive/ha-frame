@@ -97,7 +97,13 @@ class SetupActivity : AppCompatActivity() {
     private fun showStep(n: Int) {
         step1.visibility = if (n == 1) View.VISIBLE else View.GONE
         step2.visibility = if (n == 2) View.VISIBLE else View.GONE
-        if (n == 2) renderQr()
+        if (n == 2) {
+            renderQr()
+            // Nasconde la tastiera rimasta aperta dal campo indirizzo.
+            urlInput.clearFocus()
+            (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                .hideSoftInputFromWindow(urlInput.windowToken, 0)
+        }
     }
 
     private fun bindSwitch(id: Int, key: String, value: Boolean) {

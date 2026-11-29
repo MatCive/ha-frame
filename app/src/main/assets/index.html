@@ -87,6 +87,7 @@
       <button data-cmd="slideshow/next" data-i18n="next"></button>
       <button data-cmd="screen/on" data-i18n="screen_on"></button>
       <button data-cmd="screen/off" data-i18n="screen_off"></button>
+      <button id="logsBtn" data-i18n="logs"></button>
     </div>
   </section>
 
@@ -129,7 +130,7 @@ const I18N = {
     charge_modes: { off: 'not managed', ha_switch: 'smart plug', root: 'root' },
     mode: 'Mode', screen: 'screen', on: 'on', off: 'off',
     modes: { slideshow: 'Photos', clock: 'Clock', sleep: 'Off' },
-    photos: 'Photos', free: 'Free space',
+    photos: 'Photos', free: 'Free space', logs: 'Download diagnostic log',
   },
   it: {
     subtitle: 'Cornice digitale e pannello Home Assistant',
@@ -150,7 +151,7 @@ const I18N = {
     charge_modes: { off: 'non gestita', ha_switch: 'presa smart', root: 'root' },
     mode: 'Modalità', screen: 'schermo', on: 'acceso', off: 'spento',
     modes: { slideshow: 'Foto', clock: 'Orologio', sleep: 'Spento' },
-    photos: 'Foto', free: 'Spazio libero',
+    photos: 'Foto', free: 'Spazio libero', logs: 'Scarica log diagnostico',
   },
 };
 const LANG = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => I18N[l]) || 'en';
@@ -259,6 +260,8 @@ document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = async () => {
   try { await api(b.dataset.cmd, { method: 'POST' }); toast(T.done); setTimeout(loadStatus, 800); }
   catch (e) { toast(e.message); }
 });
+
+$('logsBtn').onclick = () => { window.location = withPin('/api/logs'); };
 
 // --- galleria ---
 async function loadPhotos() {

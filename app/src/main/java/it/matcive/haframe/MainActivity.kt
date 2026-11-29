@@ -124,14 +124,20 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     @SuppressLint("ClickableViewAccessibility")
     private fun setupGestures() {
         val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = true
+            override fun onDown(e: MotionEvent): Boolean {
+                Diagnostics.log("touch down mode=$mode")
+                return true
+            }
 
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
                 if (mode == FrameState.Mode.SLEEP) FrameState.wakeByUser(prefs) else openHomeAssistant()
                 return true
             }
 
-            override fun onLongPress(e: MotionEvent) = openSettingsWithPin()
+            override fun onLongPress(e: MotionEvent) {
+                Diagnostics.log("long press → settings")
+                openSettingsWithPin()
+            }
 
             override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
                 if (mode != FrameState.Mode.SLIDESHOW || e1 == null) return false
@@ -141,7 +147,10 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 return true
             }
         })
-        findViewById<View>(R.id.root).setOnTouchListener { _, ev -> detector.onTouchEvent(ev) }
+        findViewById<View>(R.id.root).setOnTouchListener { _, ev ->
+            if (ev.actionMasked == MotionEvent.ACTION_CANCEL) Diagnostics.log("touch cancelled")
+            detector.onTouchEvent(ev)
+        }
     }
 
     override fun onResume() {
@@ -429,6 +438,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
     private fun openSettingsWithPin() {
         val pin = prefs.settingsPin
+        Diagnostics.log("open settings (pin=${pin.isNotEmpty()})")
         if (pin.isEmpty()) { startActivity(Intent(this, SettingsActivity::class.java)); return }
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD

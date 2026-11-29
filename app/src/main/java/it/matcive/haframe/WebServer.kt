@@ -76,6 +76,9 @@ class WebServer(
             uri == "/api/slideshow/next" && method == Method.POST -> { FrameState.post(FrameState.Command.NEXT); ok() }
             uri == "/api/slideshow/prev" && method == Method.POST -> { FrameState.post(FrameState.Command.PREV); ok() }
             uri == "/api/brightness" && method == Method.POST -> brightness(s)
+            uri == "/api/logs" -> newFixedLengthResponse(
+                Response.Status.OK, "text/plain; charset=utf-8", Diagnostics.report(ctx)
+            ).apply { addHeader("Content-Disposition", "attachment; filename=haframe-log.txt") }
             uri == "/api/update" && Updater.enabled -> json(Response.Status.OK, updateStatus())
             uri == "/api/update/check" && method == Method.POST && Updater.enabled -> { Updater.checkNow(ctx); ok() }
             uri == "/api/update/install" && method == Method.POST && Updater.enabled -> {

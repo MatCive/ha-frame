@@ -25,6 +25,7 @@ import java.net.NetworkInterface
 class FrameApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        Diagnostics.install(this)
         FrameService.start(this)
     }
 }
