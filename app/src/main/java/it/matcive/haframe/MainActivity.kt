@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -41,6 +42,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private lateinit var dateBig: TextView
     private lateinit var clockPanel: View
     private lateinit var emptyView: TextView
+    private lateinit var emptyPanel: View
+    private var emptyQrUrl: String? = null
     private lateinit var sleepOverlay: View
 
     private val handler = Handler(Looper.getMainLooper())
@@ -76,6 +79,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         dateBig = findViewById(R.id.date_big)
         clockPanel = findViewById(R.id.clock_panel)
         emptyView = findViewById(R.id.empty)
+        emptyPanel = findViewById(R.id.empty_panel)
         sleepOverlay = findViewById(R.id.sleep_overlay)
 
         @Suppress("DEPRECATION")
@@ -88,6 +92,10 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
         setupGestures()
         FrameService.start(this)
+        // Primo avvio: configurazione guidata (indirizzo Home Assistant + QR per le foto).
+        if (savedInstanceState == null && !prefs.setupDone) {
+            startActivity(Intent(this, SetupActivity::class.java))
+        }
         // Avvio manuale dell'app fuori orario: resto acceso qualche minuto.
         if (savedInstanceState == null && FrameState.desiredMode(prefs) == FrameState.Mode.SLEEP) {
             FrameState.wakeByUser(prefs)
@@ -196,7 +204,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 sleepOverlay.visibility = View.GONE
                 clockPanel.visibility = View.VISIBLE
                 clockSmall.visibility = View.GONE
-                emptyView.visibility = View.GONE
+                emptyPanel.visibility = View.GONE
                 updateClock()
             }
             FrameState.Mode.SLEEP -> {
@@ -204,7 +212,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 handler.removeCallbacks(nextRunnable)
                 slideshow.clear(); index = -1
                 clockPanel.visibility = View.GONE
-                emptyView.visibility = View.GONE
+                emptyPanel.visibility = View.GONE
                 clockSmall.visibility = View.GONE
                 sleepOverlay.visibility = View.VISIBLE
                 // Senza "amministratore dispositivo" lo schermo resta nero con luminosità minima.
@@ -264,7 +272,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 loading = false
                 if (isFinishing || mode != FrameState.Mode.SLIDESHOW) return@post
                 if (bmp == null) { showNext(); return@post }
-                emptyView.visibility = View.GONE
+                emptyPanel.visibility = View.GONE
                 FrameState.currentPhoto = f.name
                 slideshow.show(
                     bmp,
@@ -289,10 +297,16 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
     private fun updateEmptyView() {
         val empty = repo.count() == 0 && mode == FrameState.Mode.SLIDESHOW
-        emptyView.visibility = if (empty) View.VISIBLE else View.GONE
+        emptyPanel.visibility = if (empty) View.VISIBLE else View.GONE
         if (empty) {
-            val url = FrameService.uploadUrl(this) ?: getString(R.string.no_network)
-            emptyView.text = getString(R.string.empty_photos, url)
+            val url = FrameService.uploadUrl(this)
+            emptyView.text = getString(R.string.empty_photos, url ?: getString(R.string.no_network))
+            val qr = findViewById<ImageView>(R.id.empty_qr)
+            qr.visibility = if (url != null) View.VISIBLE else View.GONE
+            if (url != null && url != emptyQrUrl) {
+                qr.setImageBitmap(QrCode.bitmap(url, 440))
+                emptyQrUrl = url
+            }
         }
     }
 

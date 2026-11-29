@@ -22,14 +22,20 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 1. Scarica l'APK dalla sezione **Actions** del repository (artifact `HAFrame-apk`) oppure dalle **Releases**
    (per pubblicarne una: crea un tag, es. `git tag v0.1.0 && git push --tags`).
 2. Sul tablet abilita *Impostazioni → Sicurezza → Origini sconosciute* e installa l'APK.
-3. Apri **HA Frame**, tieni premuto sullo schermo per entrare nelle impostazioni e:
+3. Al primo avvio si apre la **configurazione guidata**:
+   - **Passo 1 – Home Assistant**: l'app cerca da sola il server nella rete (mDNS) e mostra gli indirizzi trovati;
+     in alternativa scrivi l'indirizzo (basta l'IP: `http://` e la porta `8123` vengono aggiunti in automatico)
+     e premi **Prova connessione**;
+   - **Passo 2 – Foto**: un **QR code** da inquadrare con lo smartphone apre la pagina di caricamento.
+
+   La configurazione si può ripetere da *Impostazioni → Home Assistant → Configurazione guidata*.
+4. Tieni premuto sullo schermo per entrare nelle impostazioni e:
    - **Amministratore dispositivo** → attivalo (serve solo per spegnere lo schermo agli orari programmati);
    - **Imposta come schermata Home** → scegli HA Frame come app Home predefinita (modalità kiosk, riparte da sola);
-   - **Escludi dall'ottimizzazione batteria**;
-   - inserisci l'**indirizzo di Home Assistant** (es. `http://192.168.1.10:8123`).
-4. In *Impostazioni Android → Sicurezza → Blocco schermo* scegli **Nessuno**: così la riaccensione programmata
+   - **Escludi dall'ottimizzazione batteria**.
+5. In *Impostazioni Android → Sicurezza → Blocco schermo* scegli **Nessuno**: così la riaccensione programmata
    mostra subito le foto senza schermata di sblocco.
-5. Consigliato: aggiorna **Android System WebView** dal Play Store. Se la dashboard di Home Assistant non viene
+6. Consigliato: aggiorna **Android System WebView** dal Play Store. Se la dashboard di Home Assistant non viene
    visualizzata bene con la WebView di Android 6, in *Al tocco apri* scegli **App esterna** e indica il pacchetto
    di Kiosk Browser (`com.procoit.kioskbrowser`).
 
@@ -37,7 +43,9 @@ L'app parte da sola all'accensione del tablet.
 
 ## Caricare le foto
 
-Dalla stessa rete Wi‑Fi apri nel browser l'indirizzo mostrato nelle impostazioni (es. `http://192.168.1.50:8080`).
+Dallo smartphone, collegato alla stessa rete Wi‑Fi, inquadra il **QR code**: lo trovi nella schermata della cornice
+finché non ci sono foto e in *Impostazioni → Mostra QR code per caricare le foto*. In alternativa apri nel browser
+l'indirizzo mostrato nelle impostazioni (es. `http://192.168.1.50:8080`).
 L'opzione *Ridimensiona a 1920 px* (attiva di default) riduce le foto nel browser prima dell'invio: upload più
 veloce e meno memoria usata dal tablet.
 
@@ -149,6 +157,7 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 
 - `MainActivity` – cornice, gesti, modalità foto/orologio/spento
 - `SlideshowView` – transizioni ed effetto Ken Burns
+- `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
 - `HomeAssistantActivity` – WebView a schermo intero con ritorno automatico
 - `FrameService` – servizio sempre attivo: server web, monitor batteria, allarmi
 - `WebServer` – pagina di caricamento (`assets/index.html`) e API REST

@@ -7,7 +7,10 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.InputType
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.EditTextPreference
 import androidx.preference.Preference
@@ -42,6 +45,9 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
 
+            action("action_setup") { startActivity(Intent(requireContext(), SetupActivity::class.java)) }
+            action("action_upload_qr") { showUploadQr() }
+            action("action_upload_info") { showUploadQr() }
             action("action_admin") { requestAdmin() }
             action("action_home") { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
             action("action_battery_opt") { requestIgnoreBatteryOptimizations() }
@@ -134,6 +140,19 @@ class SettingsActivity : AppCompatActivity() {
             if (p.chargeMode == "off") return toast(getString(R.string.charge_mode_off))
             svc.charge.apply(p, enable)
             toast(getString(R.string.command_sent))
+        }
+
+        private fun showUploadQr() {
+            val ctx = requireContext()
+            val url = FrameService.uploadUrl(ctx) ?: return toast(getString(R.string.no_network))
+            val view = layoutInflater.inflate(R.layout.dialog_qr, null)
+            view.findViewById<ImageView>(R.id.qr_image).setImageBitmap(QrCode.bitmap(url, 600))
+            view.findViewById<TextView>(R.id.qr_url).text = url
+            AlertDialog.Builder(ctx)
+                .setTitle(R.string.qr_dialog_title)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
         }
 
         private fun toast(msg: String) = Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()

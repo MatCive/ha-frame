@@ -6,7 +6,7 @@
     <string name="pin_wrong">PIN errato</string>
     <string name="no_network">rete non disponibile</string>
     <string name="no_browser">Nessun browser trovato per aprire Home Assistant</string>
-    <string name="empty_photos">Nessuna foto presente.\n\nDa un PC o smartphone sulla stessa rete apri\n%1$s\nper caricare le tue foto.\n\nTieni premuto per le impostazioni, tocca per Home Assistant.</string>
+    <string name="empty_photos">Nessuna foto presente.\n\nInquadra il QR code con lo smartphone (stessa rete Wi‑Fi)\noppure apri %1$s\nper caricare le tue foto.\n\nTieni premuto per le impostazioni, tocca per Home Assistant.</string>
     <string name="sleep_no_admin">Per spegnere davvero lo schermo attiva HA Frame come amministratore dispositivo nelle impostazioni.</string>
     <string name="ha_error">Impossibile aprire Home Assistant\n%1$s\n\n%2$s</string>
     <string name="retry">Riprova</string>
@@ -20,6 +20,31 @@
     <string name="battery_opt_ok">Ottimizzazione batteria già disattivata</string>
     <string name="charge_mode_off">Il controllo della ricarica è disattivato</string>
     <string name="command_sent">Comando inviato, controlla lo stato tra qualche secondo</string>
+
+    <string name="qr_description">QR code della pagina di caricamento foto</string>
+    <string name="qr_dialog_title">Carica foto dallo smartphone</string>
+
+    <string name="setup_title">Configurazione</string>
+    <string name="setup_step1_label">Passo 1 di 2</string>
+    <string name="setup_step1_title">Dov\'è Home Assistant?</string>
+    <string name="setup_step1_text">Inserisci l\'indirizzo del tuo server Home Assistant oppure sceglilo tra quelli trovati automaticamente nella rete. Se scrivi solo l\'indirizzo IP viene aggiunta la porta 8123.</string>
+    <string name="setup_url_hint">es. http://192.168.1.10:8123</string>
+    <string name="setup_url_invalid">Indirizzo non valido</string>
+    <string name="setup_test">Prova connessione</string>
+    <string name="setup_test_ok">✓ Home Assistant raggiungibile</string>
+    <string name="setup_test_not_ha">Il server risponde (HTTP %1$d) ma non sembra Home Assistant</string>
+    <string name="setup_test_fail">Non raggiungibile: %1$s</string>
+    <string name="setup_found_title">Trovati nella rete</string>
+    <string name="setup_found_item">Usa %1$s</string>
+    <string name="setup_none_found">Nessun server trovato automaticamente: inserisci l\'indirizzo a mano.</string>
+    <string name="setup_search">Cerca di nuovo</string>
+    <string name="setup_searching">Ricerca in corso…</string>
+    <string name="setup_next">Avanti</string>
+    <string name="setup_step2_label">Passo 2 di 2</string>
+    <string name="setup_step2_title">Carica le tue foto</string>
+    <string name="setup_step2_text">Inquadra il QR code con la fotocamera dello smartphone (collegato alla stessa rete Wi‑Fi) per aprire la pagina da cui caricare le foto. Lo trovi anche nelle impostazioni.</string>
+    <string name="setup_back">Indietro</string>
+    <string name="setup_finish">Inizia</string>
 
     <string-array name="transition_entries">
         <item>Casuale</item>

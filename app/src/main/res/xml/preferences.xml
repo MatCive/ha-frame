@@ -6,6 +6,10 @@
             app:key="action_upload_info"
             app:title="Indirizzo pagina di caricamento"
             app:summary="—" />
+        <Preference
+            app:key="action_upload_qr"
+            app:title="Mostra QR code per caricare le foto"
+            app:summary="Inquadralo con lo smartphone per aprire la pagina" />
         <EditTextPreference
             app:key="web_port"
             app:title="Porta del server web"
@@ -98,6 +102,10 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Home Assistant">
+        <Preference
+            app:key="action_setup"
+            app:title="Configurazione guidata"
+            app:summary="Trova Home Assistant nella rete e verifica la connessione" />
         <EditTextPreference
             app:key="ha_url"
             app:title="Indirizzo Home Assistant"

@@ -50,17 +50,32 @@
             android:textSize="28sp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/empty"
+    <LinearLayout
+        android:id="@+id/empty_panel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:gravity="center"
-        android:lineSpacingMultiplier="1.2"
-        android:padding="32dp"
-        android:textColor="#EEEEEE"
-        android:textSize="22sp"
-        android:visibility="gone" />
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/empty_qr"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:contentDescription="@string/qr_description" />
+
+        <TextView
+            android:id="@+id/empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.2"
+            android:textColor="#EEEEEE"
+            android:textSize="20sp" />
+    </LinearLayout>
 
     <View
         android:id="@+id/sleep_overlay"

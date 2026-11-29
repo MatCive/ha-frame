@@ -12,6 +12,10 @@ class Prefs(context: Context) {
 
     val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
 
+    // --- Configurazione iniziale ---
+    /** Le installazioni precedenti con URL già impostato non ripetono la configurazione. */
+    val setupDone: Boolean get() = sp.getBoolean("setup_done", sp.contains("ha_url"))
+
     // --- Home Assistant ---
     val haUrl: String get() = str("ha_url", "http://homeassistant.local:8123")
     val haToken: String get() = str("ha_token", "")
