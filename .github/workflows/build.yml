@@ -1,0 +1,42 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build e test
+        run: ./gradlew assembleDebug testDebugUnitTest --stacktrace
+
+      - name: Rinomina APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk HAFrame-${{ github.ref_type == 'tag' && github.ref_name || 'build' }}.apk
+        shell: bash
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HAFrame-apk
+          path: HAFrame-*.apk
+
+      - name: Pubblica release (solo per i tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: HAFrame-*.apk

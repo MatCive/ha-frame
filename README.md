@@ -1,1 +1,156 @@
-# home-assistant
+# HA Frame
+
+App Android per trasformare un vecchio tablet (anche **Android 6.0**) in una **cornice digitale** sempre accesa
+che, al tocco, apre la dashboard di **Home Assistant**.
+
+| Funzione | Come funziona |
+|---|---|
+| Cornice digitale | Foto a schermo intero con transizioni (dissolvenza, scorrimento, zoom), effetto Ken Burns, sfondo sfocato, orologio. Fascia oraria opzionale (fuori fascia mostra un orologio). |
+| Caricamento foto da remoto | Il tablet espone una pagina web (`http://IP-TABLET:8080`): trascini le foto da PC o smartphone, le vedi in galleria, le elimini. PIN opzionale. |
+| Batteria sempre in carica | Mantiene la batteria tra due soglie (default **40–80%**) spegnendo e riaccendendo una **presa smart** tramite Home Assistant (oppure, con root, il caricatore). |
+| Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. In alternativa apre un'app esterna (es. Kiosk Browser). |
+| Schermo on/off programmato | Spegne e riaccende lo schermo agli orari impostati. Se lo accendi a mano fuori orario resta acceso per 3 minuti. |
+
+## Gesti sulla cornice
+
+- **tocco**: apre Home Assistant
+- **scorrimento a sinistra/destra**: foto successiva/precedente
+- **pressione prolungata**: impostazioni (con PIN opzionale)
+
+## Installazione
+
+1. Scarica l'APK dalla sezione **Actions** del repository (artifact `HAFrame-apk`) oppure dalle **Releases**
+   (per pubblicarne una: crea un tag, es. `git tag v0.1.0 && git push --tags`).
+2. Sul tablet abilita *Impostazioni → Sicurezza → Origini sconosciute* e installa l'APK.
+3. Apri **HA Frame**, tieni premuto sullo schermo per entrare nelle impostazioni e:
+   - **Amministratore dispositivo** → attivalo (serve solo per spegnere lo schermo agli orari programmati);
+   - **Imposta come schermata Home** → scegli HA Frame come app Home predefinita (modalità kiosk, riparte da sola);
+   - **Escludi dall'ottimizzazione batteria**;
+   - inserisci l'**indirizzo di Home Assistant** (es. `http://192.168.1.10:8123`).
+4. In *Impostazioni Android → Sicurezza → Blocco schermo* scegli **Nessuno**: così la riaccensione programmata
+   mostra subito le foto senza schermata di sblocco.
+5. Consigliato: aggiorna **Android System WebView** dal Play Store. Se la dashboard di Home Assistant non viene
+   visualizzata bene con la WebView di Android 6, in *Al tocco apri* scegli **App esterna** e indica il pacchetto
+   di Kiosk Browser (`com.procoit.kioskbrowser`).
+
+L'app parte da sola all'accensione del tablet.
+
+## Caricare le foto
+
+Dalla stessa rete Wi‑Fi apri nel browser l'indirizzo mostrato nelle impostazioni (es. `http://192.168.1.50:8080`).
+L'opzione *Ridimensiona a 1920 px* (attiva di default) riduce le foto nel browser prima dell'invio: upload più
+veloce e meno memoria usata dal tablet.
+
+**Da fuori casa**: il server è raggiungibile solo dalla rete locale. Le soluzioni più semplici sono
+una VPN come **Tailscale** o **WireGuard** (anche come add-on di Home Assistant). Non esporre la porta 8080 su Internet
+senza VPN; in ogni caso imposta il **PIN pagina web**.
+
+## Batteria: come funziona e perché
+
+Un'app Android **senza root non può interrompere la ricarica**: è il sistema a decidere. Tenere un tablet sempre
+al 100% gonfia e rovina la batteria in pochi mesi, quindi HA Frame offre tre modalità (*Impostazioni → Batteria*):
+
+1. **Presa smart via Home Assistant (consigliata)** – colleghi l'alimentatore a una presa smart già presente in HA.
+   L'app legge la batteria e chiama l'API di HA: spegne la presa all'80% e la riaccende al 40%.
+   Serve un *token di accesso a lunga durata* (Profilo utente HA → Sicurezza) e l'entità, es. `switch.presa_tablet`.
+   Sotto il 15% la ricarica viene sempre riattivata, e il comando viene ripetuto se lo stato reale non corrisponde.
+2. **Root** – su tablet con root l'app scrive nei file del caricatore del kernel (`charging_enabled`, `input_suspend`, …).
+   Funziona solo su alcuni modelli.
+3. **Disattivato** – lo stato della batteria è comunque disponibile su `/api/status`, così puoi gestire tutto da un'automazione HA
+   (esempio sotto).
+
+## Integrazione con Home Assistant
+
+Il tablet espone una piccola API REST (aggiungi l'header `X-Pin: <pin>` se hai impostato il PIN):
+
+| Metodo | Percorso | Descrizione |
+|---|---|---|
+| GET | `/api/status` | batteria, ricarica, schermo, modalità, numero foto, spazio libero |
+| POST | `/api/screen/on` · `/api/screen/off` | accende / spegne lo schermo |
+| POST | `/api/slideshow/next` · `/api/slideshow/prev` | foto successiva / precedente |
+| POST | `/api/charge/on` · `/api/charge/off` | forza la ricarica (secondo la modalità impostata) |
+| GET | `/api/photos` | elenco foto |
+| POST | `/api/upload` | carica una foto (multipart, campo `photo`) |
+| DELETE | `/api/photos/<nome>` | elimina una foto |
+
+Esempio di `configuration.yaml`:
+
+```yaml
+rest:
+  - resource: http://192.168.1.50:8080/api/status
+    scan_interval: 60
+    sensor:
+      - name: "Tablet batteria"
+        unique_id: haframe_battery
+        value_template: "{{ value_json.battery_level }}"
+        unit_of_measurement: "%"
+        device_class: battery
+      - name: "Tablet modalità"
+        unique_id: haframe_mode
+        value_template: "{{ value_json.mode }}"
+    binary_sensor:
+      - name: "Tablet in carica"
+        unique_id: haframe_charging
+        value_template: "{{ value_json.charging }}"
+        device_class: battery_charging
+      - name: "Tablet schermo"
+        unique_id: haframe_screen
+        value_template: "{{ value_json.screen_on }}"
+
+rest_command:
+  tablet_schermo_on:
+    url: http://192.168.1.50:8080/api/screen/on
+    method: POST
+  tablet_schermo_off:
+    url: http://192.168.1.50:8080/api/screen/off
+    method: POST
+  tablet_foto_successiva:
+    url: http://192.168.1.50:8080/api/slideshow/next
+    method: POST
+```
+
+Gestione della ricarica interamente da Home Assistant (modalità *Disattivato* nell'app):
+
+```yaml
+automation:
+  - alias: "Tablet: stop ricarica all'80%"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.tablet_batteria
+        above: 79
+    action:
+      - service: switch.turn_off
+        target: { entity_id: switch.presa_tablet }
+  - alias: "Tablet: ricarica sotto il 40%"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.tablet_batteria
+        below: 41
+    action:
+      - service: switch.turn_on
+        target: { entity_id: switch.presa_tablet }
+```
+
+Idea: spegni lo schermo quando la casa è vuota e riaccendilo quando qualcuno rientra o il sensore di movimento
+del corridoio rileva movimento, usando `rest_command.tablet_schermo_on/off`.
+
+## Sviluppo
+
+Progetto Android Studio (Kotlin, `minSdk 23`, nessuna dipendenza da Google Play Services).
+
+```bash
+./gradlew assembleDebug        # APK in app/build/outputs/apk/debug/
+./gradlew testDebugUnitTest    # test della logica degli orari
+```
+
+Ogni push su `main` viene compilato da GitHub Actions (`.github/workflows/build.yml`).
+
+Struttura principale (`app/src/main/java/it/matcive/haframe/`):
+
+- `MainActivity` – cornice, gesti, modalità foto/orologio/spento
+- `SlideshowView` – transizioni ed effetto Ken Burns
+- `HomeAssistantActivity` – WebView a schermo intero con ritorno automatico
+- `FrameService` – servizio sempre attivo: server web, monitor batteria, allarmi
+- `WebServer` – pagina di caricamento (`assets/index.html`) e API REST
+- `ChargeController` – logica 40–80% con presa smart HA o root
+- `ScreenController`, `Receivers` – spegnimento/accensione schermo e orari

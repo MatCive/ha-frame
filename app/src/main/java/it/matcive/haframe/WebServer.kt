@@ -1,0 +1,149 @@
+package it.matcive.haframe
+
+import android.content.Context
+import android.os.StatFs
+import fi.iki.elonen.NanoHTTPD
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.net.URLDecoder
+
+/**
+ * Piccolo server web sul tablet (porta predefinita 8080):
+ *  - pagina per caricare/eliminare foto da qualsiasi browser della rete
+ *  - API REST per Home Assistant (stato batteria, schermo on/off, foto successiva)
+ */
+class WebServer(
+    private val ctx: Context,
+    port: Int,
+    private val charge: ChargeController
+) : NanoHTTPD(port) {
+
+    private val repo = PhotoRepository(ctx)
+
+    override fun serve(session: IHTTPSession): Response = try {
+        route(session)
+    } catch (e: Exception) {
+        json(Response.Status.INTERNAL_ERROR, JSONObject().put("error", e.message ?: e.javaClass.simpleName))
+    }
+
+    private fun route(s: IHTTPSession): Response {
+        val uri = s.uri.trimEnd('/').ifEmpty { "/" }
+        val method = s.method
+
+        if (uri == "/" || uri == "/index.html") return asset("index.html", "text/html; charset=utf-8")
+        if (!uri.startsWith("/api/")) return notFound()
+        if (!authorized(s)) return json(Response.Status.UNAUTHORIZED, JSONObject().put("error", "PIN errato o mancante"))
+
+        return when {
+            uri == "/api/status" -> json(Response.Status.OK, status())
+            uri == "/api/photos" && method == Method.GET -> json(Response.Status.OK, photos())
+            uri == "/api/upload" && method == Method.POST -> upload(s)
+            uri.startsWith("/api/photos/") && method == Method.DELETE -> delete(name(uri, "/api/photos/"))
+            uri.startsWith("/api/delete/") && method == Method.POST -> delete(name(uri, "/api/delete/"))
+            uri.startsWith("/api/photos/") -> original(name(uri, "/api/photos/"))
+            uri.startsWith("/api/thumb/") -> thumb(name(uri, "/api/thumb/"))
+            uri == "/api/screen/on" && method == Method.POST -> {
+                FrameState.wakeNow(manualMinutes = if (Schedule.screenShouldBeOn(Prefs(ctx))) 0 else 30)
+                ScreenController.wake(ctx)
+                ok()
+            }
+            uri == "/api/screen/off" && method == Method.POST -> {
+                FrameState.sleepNow()
+                ScreenController.turnOff(ctx)
+                ok()
+            }
+            uri == "/api/slideshow/next" && method == Method.POST -> { FrameState.post(FrameState.Command.NEXT); ok() }
+            uri == "/api/slideshow/prev" && method == Method.POST -> { FrameState.post(FrameState.Command.PREV); ok() }
+            uri == "/api/charge/on" && method == Method.POST -> { charge.apply(Prefs(ctx), true); ok() }
+            uri == "/api/charge/off" && method == Method.POST -> { charge.apply(Prefs(ctx), false); ok() }
+            else -> notFound()
+        }
+    }
+
+    private fun authorized(s: IHTTPSession): Boolean {
+        val pin = Prefs(ctx).webPin
+        if (pin.isEmpty()) return true
+        val given = s.headers["x-pin"] ?: s.parameters["pin"]?.firstOrNull()
+        return given == pin
+    }
+
+    private fun name(uri: String, prefix: String) = URLDecoder.decode(uri.removePrefix(prefix), "UTF-8")
+
+    private fun status(): JSONObject {
+        val p = Prefs(ctx)
+        val st = charge.status
+        val stat = StatFs(repo.dir.absolutePath)
+        return JSONObject()
+            .put("app_version", BuildConfig.VERSION_NAME)
+            .put("battery_level", st.level)
+            .put("plugged", st.plugged)
+            .put("charging", st.charging)
+            .put("battery_temperature", st.temperatureC.toDouble())
+            .put("charge_mode", p.chargeMode)
+            .put("charge_min", p.chargeMin)
+            .put("charge_max", p.chargeMax)
+            .put("charge_desired", st.desiredCharging ?: JSONObject.NULL)
+            .put("charge_last_action", st.lastAction)
+            .put("charge_last_error", st.lastError)
+            .put("screen_on", ScreenController.isScreenOn(ctx))
+            .put("device_admin", ScreenController.isAdminActive(ctx))
+            .put("mode", FrameState.mode.name.lowercase())
+            .put("current_photo", FrameState.currentPhoto ?: JSONObject.NULL)
+            .put("photo_count", repo.count())
+            .put("photos_bytes", repo.totalBytes())
+            .put("free_bytes", stat.availableBytes)
+    }
+
+    private fun photos(): JSONObject {
+        val arr = JSONArray()
+        repo.list().forEach {
+            arr.put(JSONObject().put("name", it.name).put("size", it.length()).put("modified", it.lastModified()))
+        }
+        return JSONObject().put("photos", arr)
+    }
+
+    private fun upload(s: IHTTPSession): Response {
+        val files = HashMap<String, String>()
+        s.parseBody(files)
+        val tmpPath = files["photo"] ?: return json(Response.Status.BAD_REQUEST, JSONObject().put("error", "Campo 'photo' mancante"))
+        val originalName = s.parameters["photo"]?.firstOrNull()?.takeIf { it.isNotBlank() } ?: "foto.jpg"
+        val saved = FileInputStream(File(tmpPath)).use { repo.save(originalName, it) }
+        FrameState.post(FrameState.Command.PHOTOS_CHANGED)
+        return json(Response.Status.OK, JSONObject().put("ok", true).put("name", saved.name))
+    }
+
+    private fun delete(name: String): Response {
+        if (!repo.delete(name)) return notFound()
+        FrameState.post(FrameState.Command.PHOTOS_CHANGED)
+        return ok()
+    }
+
+    private fun original(name: String): Response {
+        val f = repo.resolve(name) ?: return notFound()
+        val mime = when (f.extension.lowercase()) {
+            "png" -> "image/png"; "webp" -> "image/webp"; "gif" -> "image/gif"; "bmp" -> "image/bmp"
+            else -> "image/jpeg"
+        }
+        return newFixedLengthResponse(Response.Status.OK, mime, FileInputStream(f), f.length())
+    }
+
+    private fun thumb(name: String): Response {
+        val f = repo.resolve(name) ?: return notFound()
+        val bytes = repo.thumbnailJpeg(f) ?: return notFound()
+        return newFixedLengthResponse(Response.Status.OK, "image/jpeg", bytes.inputStream(), bytes.size.toLong())
+            .apply { addHeader("Cache-Control", "max-age=86400") }
+    }
+
+    private fun asset(name: String, mime: String): Response {
+        val bytes = ctx.assets.open(name).use { it.readBytes() }
+        return newFixedLengthResponse(Response.Status.OK, mime, bytes.inputStream(), bytes.size.toLong())
+    }
+
+    private fun ok() = json(Response.Status.OK, JSONObject().put("ok", true))
+    private fun notFound() = json(Response.Status.NOT_FOUND, JSONObject().put("error", "Non trovato"))
+
+    private fun json(status: Response.Status, body: JSONObject): Response =
+        newFixedLengthResponse(status, "application/json; charset=utf-8", body.toString())
+}

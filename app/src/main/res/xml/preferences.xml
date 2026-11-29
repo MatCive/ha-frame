@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Caricamento foto da remoto">
+        <Preference
+            app:key="action_upload_info"
+            app:title="Indirizzo pagina di caricamento"
+            app:summary="—" />
+        <EditTextPreference
+            app:key="web_port"
+            app:title="Porta del server web"
+            app:defaultValue="8080"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="web_pin"
+            app:title="PIN pagina web"
+            app:summary="Se impostato viene richiesto per caricare/eliminare foto e usare l'API" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Cornice digitale">
+        <EditTextPreference
+            app:key="slide_interval"
+            app:title="Durata di ogni foto (secondi)"
+            app:defaultValue="15"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="transition"
+            app:title="Effetto di transizione"
+            app:defaultValue="random"
+            app:entries="@array/transition_entries"
+            app:entryValues="@array/transition_values"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="transition_ms"
+            app:title="Durata transizione (millisecondi)"
+            app:defaultValue="1200"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="ken_burns"
+            app:title="Effetto Ken Burns"
+            app:summary="Zoom e movimento lenti durante la visualizzazione"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="fill_screen"
+            app:title="Riempi lo schermo"
+            app:summary="Ritaglia le foto; se disattivo la foto è intera con sfondo sfocato"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="shuffle"
+            app:title="Ordine casuale"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="show_clock"
+            app:title="Mostra l'orologio"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Orari">
+        <SwitchPreferenceCompat
+            app:key="slideshow_schedule"
+            app:title="Foto solo in una fascia oraria"
+            app:summary="Fuori fascia (con schermo acceso) viene mostrato un orologio"
+            app:defaultValue="false" />
+        <EditTextPreference
+            app:key="slideshow_start"
+            app:dependency="slideshow_schedule"
+            app:title="Inizio foto"
+            app:defaultValue="07:00"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="slideshow_end"
+            app:dependency="slideshow_schedule"
+            app:title="Fine foto"
+            app:defaultValue="23:00"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="screen_schedule"
+            app:title="Spegnimento programmato dello schermo"
+            app:defaultValue="false" />
+        <EditTextPreference
+            app:key="screen_on"
+            app:dependency="screen_schedule"
+            app:title="Accensione schermo"
+            app:defaultValue="07:00"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="screen_off"
+            app:dependency="screen_schedule"
+            app:title="Spegnimento schermo"
+            app:defaultValue="23:30"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:key="action_admin"
+            app:title="Amministratore dispositivo" />
+        <Preference
+            app:key="action_test_off"
+            app:title="Prova: spegni lo schermo ora" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Home Assistant">
+        <EditTextPreference
+            app:key="ha_url"
+            app:title="Indirizzo Home Assistant"
+            app:defaultValue="http://homeassistant.local:8123"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="open_mode"
+            app:title="Al tocco apri"
+            app:defaultValue="webview"
+            app:entries="@array/open_mode_entries"
+            app:entryValues="@array/open_mode_values"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="external_package"
+            app:title="Pacchetto app esterna"
+            app:summary="Es. com.procoit.kioskbrowser (vuoto = browser predefinito)" />
+        <EditTextPreference
+            app:key="ha_idle_timeout"
+            app:title="Ritorno alla cornice dopo (secondi di inattività)"
+            app:defaultValue="120"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="ha_token"
+            app:title="Token di accesso a lunga durata"
+            app:dialogMessage="Profilo utente di Home Assistant → Sicurezza → Token di accesso a lunga durata. Serve per comandare la presa smart." />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Batteria (uso sempre in carica)">
+        <Preference
+            app:key="action_battery_status"
+            app:title="Stato batteria" />
+        <ListPreference
+            app:key="charge_mode"
+            app:title="Controllo ricarica"
+            app:defaultValue="off"
+            app:entries="@array/charge_mode_entries"
+            app:entryValues="@array/charge_mode_values"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="charge_min"
+            app:title="Riprendi la ricarica sotto il (%)"
+            app:defaultValue="40"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="charge_max"
+            app:title="Interrompi la ricarica al (%)"
+            app:defaultValue="80"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="charge_switch_entity"
+            app:title="Entità presa smart"
+            app:summary="Es. switch.presa_tablet" />
+        <Preference
+            app:key="action_test_charge_off"
+            app:title="Prova: interrompi ricarica" />
+        <Preference
+            app:key="action_test_charge_on"
+            app:title="Prova: riprendi ricarica" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Sistema">
+        <EditTextPreference
+            app:key="settings_pin"
+            app:title="PIN impostazioni"
+            app:summary="Richiesto con la pressione prolungata sulla cornice" />
+        <Preference
+            app:key="action_home"
+            app:title="Imposta come schermata Home (kiosk)"
+            app:summary="Scegli HA Frame come app Home predefinita" />
+        <Preference
+            app:key="action_battery_opt"
+            app:title="Escludi dall'ottimizzazione batteria" />
+        <Preference
+            app:key="action_close"
+            app:title="Torna alla cornice" />
+    </PreferenceCategory>
+</PreferenceScreen>

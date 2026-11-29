@@ -1,0 +1,358 @@
+package it.matcive.haframe
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.Executors
+import kotlin.math.abs
+
+/**
+ * Cornice digitale a schermo intero.
+ *  - tocco singolo: apre Home Assistant
+ *  - scorrimento orizzontale: foto successiva/precedente
+ *  - pressione prolungata: impostazioni (protette da PIN opzionale)
+ */
+class MainActivity : AppCompatActivity(), FrameState.Listener {
+
+    private lateinit var prefs: Prefs
+    private lateinit var repo: PhotoRepository
+    private lateinit var slideshow: SlideshowView
+    private lateinit var clockSmall: TextView
+    private lateinit var clockBig: TextView
+    private lateinit var dateBig: TextView
+    private lateinit var clockPanel: View
+    private lateinit var emptyView: TextView
+    private lateinit var sleepOverlay: View
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val loader = Executors.newSingleThreadExecutor()
+
+    private var playlist: MutableList<File> = mutableListOf()
+    private var history: MutableList<File> = mutableListOf()
+    private var index = -1
+    private var mode: FrameState.Mode? = null
+    private var resumed = false
+    private var loading = false
+
+    private val timeFmt = SimpleDateFormat("HH:mm", Locale.ITALY)
+    private val dateFmt = SimpleDateFormat("EEEE d MMMM", Locale.ITALY)
+
+    private val nextRunnable = Runnable { showNext() }
+    private val tickRunnable = object : Runnable {
+        override fun run() {
+            updateClock()
+            evaluate()
+            handler.postDelayed(this, 20_000)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = Prefs(this)
+        repo = PhotoRepository(this)
+        setContentView(R.layout.activity_main)
+        slideshow = findViewById(R.id.slideshow)
+        clockSmall = findViewById(R.id.clock_small)
+        clockBig = findViewById(R.id.clock_big)
+        dateBig = findViewById(R.id.date_big)
+        clockPanel = findViewById(R.id.clock_panel)
+        emptyView = findViewById(R.id.empty)
+        sleepOverlay = findViewById(R.id.sleep_overlay)
+
+        @Suppress("DEPRECATION")
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        )
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+
+        setupGestures()
+        FrameService.start(this)
+        // Avvio manuale dell'app fuori orario: resto acceso qualche minuto.
+        if (savedInstanceState == null && FrameState.desiredMode(prefs) == FrameState.Mode.SLEEP) {
+            FrameState.wakeByUser(prefs)
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupGestures() {
+        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                if (mode == FrameState.Mode.SLEEP) FrameState.wakeByUser(prefs) else openHomeAssistant()
+                return true
+            }
+
+            override fun onLongPress(e: MotionEvent) = openSettingsWithPin()
+
+            override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+                if (mode != FrameState.Mode.SLIDESHOW || e1 == null) return false
+                val dx = e2.x - e1.x
+                if (abs(dx) < 120 || abs(dx) < abs(e2.y - e1.y)) return false
+                if (dx < 0) showNext() else showPrevious()
+                return true
+            }
+        })
+        findViewById<View>(R.id.root).setOnTouchListener { _, ev -> detector.onTouchEvent(ev) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        hideSystemUi()
+        FrameState.addListener(this)
+        mode = null           // forza il ricalcolo
+        handler.removeCallbacks(tickRunnable)
+        handler.post(tickRunnable)
+    }
+
+    override fun onPause() {
+        resumed = false
+        FrameState.removeListener(this)
+        handler.removeCallbacks(tickRunnable)
+        handler.removeCallbacks(nextRunnable)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        loader.shutdownNow()
+        super.onDestroy()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemUi()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        // Nessuna uscita accidentale: la cornice è la schermata principale.
+    }
+
+    override fun onCommand(cmd: FrameState.Command) {
+        when (cmd) {
+            FrameState.Command.NEXT -> if (mode == FrameState.Mode.SLIDESHOW) showNext()
+            FrameState.Command.PREV -> if (mode == FrameState.Mode.SLIDESHOW) showPrevious()
+            FrameState.Command.PHOTOS_CHANGED -> {
+                playlist.clear()
+                if (mode == FrameState.Mode.SLIDESHOW && index < 0) showNext()
+                updateEmptyView()
+            }
+            FrameState.Command.REEVALUATE -> evaluate()
+        }
+    }
+
+    // ---------------------------------------------------------------- modalità
+
+    private fun evaluate() {
+        val desired = FrameState.desiredMode(prefs)
+        if (desired == mode) return
+        val previous = mode
+        mode = desired
+        FrameState.mode = desired
+        applyMode(desired, previous)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyMode(m: FrameState.Mode, previous: FrameState.Mode?) {
+        val lp = window.attributes
+        when (m) {
+            FrameState.Mode.SLIDESHOW -> {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                sleepOverlay.visibility = View.GONE
+                clockPanel.visibility = View.GONE
+                slideshow.visibility = View.VISIBLE
+                updateClock()
+                if (index < 0 || previous != FrameState.Mode.SLIDESHOW) showNext()
+            }
+            FrameState.Mode.CLOCK -> {
+                window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                lp.screenBrightness = 0.15f
+                handler.removeCallbacks(nextRunnable)
+                slideshow.clear(); index = -1
+                slideshow.visibility = View.GONE
+                sleepOverlay.visibility = View.GONE
+                clockPanel.visibility = View.VISIBLE
+                clockSmall.visibility = View.GONE
+                emptyView.visibility = View.GONE
+                updateClock()
+            }
+            FrameState.Mode.SLEEP -> {
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                handler.removeCallbacks(nextRunnable)
+                slideshow.clear(); index = -1
+                clockPanel.visibility = View.GONE
+                emptyView.visibility = View.GONE
+                clockSmall.visibility = View.GONE
+                sleepOverlay.visibility = View.VISIBLE
+                // Senza "amministratore dispositivo" lo schermo resta nero con luminosità minima.
+                lp.screenBrightness = 0.01f
+                if (resumed && previous != null && !ScreenController.turnOff(this)) {
+                    Toast.makeText(this, R.string.sleep_no_admin, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        window.attributes = lp
+    }
+
+    // ---------------------------------------------------------------- slideshow
+
+    private fun refillPlaylist() {
+        val all = repo.list()
+        playlist = (if (prefs.shuffle) all.shuffled() else all.sortedBy { it.name }).toMutableList()
+        // evita di ripetere subito l'ultima foto mostrata
+        val last = history.lastOrNull()
+        if (playlist.size > 1 && playlist.first() == last) playlist.add(playlist.removeAt(0))
+    }
+
+    private fun showNext() {
+        handler.removeCallbacks(nextRunnable)
+        if (mode != FrameState.Mode.SLIDESHOW) return
+        if (playlist.isEmpty()) refillPlaylist()
+        if (playlist.isEmpty()) {
+            updateEmptyView(); index = -1
+            handler.postDelayed(nextRunnable, 10_000)
+            return
+        }
+        val f = playlist.removeAt(0)
+        history.add(f)
+        if (history.size > 50) history.removeAt(0)
+        index = history.size - 1
+        load(f, reverse = false)
+    }
+
+    private fun showPrevious() {
+        handler.removeCallbacks(nextRunnable)
+        if (index <= 0) { showNext(); return }
+        val f = history[index - 1]
+        // rimetto in coda la foto corrente
+        playlist.add(0, history.removeAt(index))
+        index -= 1
+        load(f, reverse = true)
+    }
+
+    private fun load(f: File, reverse: Boolean) {
+        if (loading) return
+        loading = true
+        val w = slideshow.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val h = slideshow.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        loader.execute {
+            val bmp: Bitmap? = if (f.exists()) PhotoRepository.decode(f, w, h) else null
+            handler.post {
+                loading = false
+                if (isFinishing || mode != FrameState.Mode.SLIDESHOW) return@post
+                if (bmp == null) { showNext(); return@post }
+                emptyView.visibility = View.GONE
+                FrameState.currentPhoto = f.name
+                slideshow.show(
+                    bmp,
+                    pickTransition(),
+                    prefs.transitionMs.toLong(),
+                    prefs.slideIntervalSec * 1000L,
+                    prefs.kenBurns,
+                    prefs.fillScreen,
+                    reverse
+                )
+                handler.postDelayed(nextRunnable, prefs.slideIntervalSec * 1000L)
+            }
+        }
+    }
+
+    private fun pickTransition(): SlideshowView.Transition = when (prefs.transition) {
+        "fade" -> SlideshowView.Transition.FADE
+        "slide" -> SlideshowView.Transition.SLIDE
+        "zoom" -> SlideshowView.Transition.ZOOM
+        else -> SlideshowView.Transition.values().random()
+    }
+
+    private fun updateEmptyView() {
+        val empty = repo.count() == 0 && mode == FrameState.Mode.SLIDESHOW
+        emptyView.visibility = if (empty) View.VISIBLE else View.GONE
+        if (empty) {
+            val url = FrameService.uploadUrl(this) ?: getString(R.string.no_network)
+            emptyView.text = getString(R.string.empty_photos, url)
+        }
+    }
+
+    private fun updateClock() {
+        val now = Date()
+        val t = timeFmt.format(now)
+        clockSmall.text = t
+        clockBig.text = t
+        dateBig.text = dateFmt.format(now).replaceFirstChar { it.uppercase() }
+        clockSmall.visibility =
+            if (prefs.showClock && mode == FrameState.Mode.SLIDESHOW) View.VISIBLE else View.GONE
+    }
+
+    // ---------------------------------------------------------------- navigazione
+
+    private fun openHomeAssistant() {
+        if (prefs.openMode == "external") {
+            val i = Intent(Intent.ACTION_VIEW, Uri.parse(prefs.haUrl))
+            if (prefs.externalPackage.isNotEmpty()) {
+                packageManager.getLaunchIntentForPackage(prefs.externalPackage)?.let { launch ->
+                    // Molti browser kiosk (es. Kiosk Browser) aprono da soli l'URL configurato.
+                    i.setPackage(prefs.externalPackage)
+                    if (i.resolveActivity(packageManager) == null) {
+                        startActivity(launch); return
+                    }
+                }
+            }
+            try { startActivity(i) } catch (e: Exception) {
+                Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show()
+            }
+        } else {
+            startActivity(Intent(this, HomeAssistantActivity::class.java))
+        }
+    }
+
+    private fun openSettingsWithPin() {
+        val pin = prefs.settingsPin
+        if (pin.isEmpty()) { startActivity(Intent(this, SettingsActivity::class.java)); return }
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = getString(R.string.pin_hint)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.settings_title)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                if (input.text.toString() == pin) startActivity(Intent(this, SettingsActivity::class.java))
+                else Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun hideSystemUi() {
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            or View.SYSTEM_UI_FLAG_FULLSCREEN)
+    }
+}

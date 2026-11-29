@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HA Frame</string>
+    <string name="settings_title">Impostazioni HA Frame</string>
+    <string name="pin_hint">PIN</string>
+    <string name="pin_wrong">PIN errato</string>
+    <string name="no_network">rete non disponibile</string>
+    <string name="no_browser">Nessun browser trovato per aprire Home Assistant</string>
+    <string name="empty_photos">Nessuna foto presente.\n\nDa un PC o smartphone sulla stessa rete apri\n%1$s\nper caricare le tue foto.\n\nTieni premuto per le impostazioni, tocca per Home Assistant.</string>
+    <string name="sleep_no_admin">Per spegnere davvero lo schermo attiva HA Frame come amministratore dispositivo nelle impostazioni.</string>
+    <string name="ha_error">Impossibile aprire Home Assistant\n%1$s\n\n%2$s</string>
+    <string name="retry">Riprova</string>
+    <string name="back_to_frame">Torna alla cornice</string>
+    <string name="not_set">Non impostato</string>
+    <string name="token_set">Impostato</string>
+    <string name="invalid_time">Orario non valido: usa il formato HH:mm (es. 07:30)</string>
+    <string name="admin_on">Attivo: lo schermo può essere spento</string>
+    <string name="admin_off">Non attivo: tocca per abilitare lo spegnimento dello schermo</string>
+    <string name="admin_explanation">Serve solo per spegnere lo schermo agli orari programmati.</string>
+    <string name="battery_opt_ok">Ottimizzazione batteria già disattivata</string>
+    <string name="charge_mode_off">Il controllo della ricarica è disattivato</string>
+    <string name="command_sent">Comando inviato, controlla lo stato tra qualche secondo</string>
+
+    <string-array name="transition_entries">
+        <item>Casuale</item>
+        <item>Dissolvenza</item>
+        <item>Scorrimento</item>
+        <item>Zoom</item>
+    </string-array>
+    <string-array name="transition_values">
+        <item>random</item>
+        <item>fade</item>
+        <item>slide</item>
+        <item>zoom</item>
+    </string-array>
+    <string-array name="open_mode_entries">
+        <item>Browser integrato (consigliato)</item>
+        <item>App esterna (es. Kiosk Browser)</item>
+    </string-array>
+    <string-array name="open_mode_values">
+        <item>webview</item>
+        <item>external</item>
+    </string-array>
+    <string-array name="charge_mode_entries">
+        <item>Disattivato</item>
+        <item>Presa smart via Home Assistant (consigliato)</item>
+        <item>Root (scrive nel kernel, solo alcuni tablet)</item>
+    </string-array>
+    <string-array name="charge_mode_values">
+        <item>off</item>
+        <item>ha_switch</item>
+        <item>root</item>
+    </string-array>
+</resources>

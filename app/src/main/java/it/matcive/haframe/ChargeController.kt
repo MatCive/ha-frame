@@ -1,0 +1,141 @@
+package it.matcive.haframe
+
+import android.content.Context
+import android.util.Log
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * Mantiene la batteria tra [Prefs.chargeMin] e [Prefs.chargeMax] (isteresi, es. 40–80%).
+ *
+ * Android senza root NON permette a un'app di interrompere la ricarica, quindi le modalità sono:
+ *  - "ha_switch": l'app accende/spegne una presa smart tramite l'API di Home Assistant (consigliata)
+ *  - "root":      scrive nei file di sistema del caricatore (solo tablet con root, dipende dal modello)
+ *  - "off":       nessun controllo (lo stato batteria è comunque esposto su /api/status)
+ */
+class ChargeController(private val ctx: Context) {
+
+    data class Status(
+        var level: Int = -1,
+        var plugged: Boolean = false,
+        var charging: Boolean = false,
+        var temperatureC: Float = 0f,
+        var desiredCharging: Boolean? = null,
+        var lastAction: String = "",
+        var lastActionAt: Long = 0,
+        var lastError: String = ""
+    )
+
+    val status = Status()
+    private val io = Executors.newSingleThreadExecutor()
+    private var lastSentAt = 0L
+
+    fun onBatteryChanged(level: Int, plugged: Boolean, charging: Boolean, temperatureC: Float) {
+        status.level = level; status.plugged = plugged
+        status.charging = charging; status.temperatureC = temperatureC
+
+        val p = Prefs(ctx)
+        if (p.chargeMode == "off" || level < 0) return
+
+        val min = p.chargeMin
+        val max = p.chargeMax.coerceAtLeast(min + 5)
+        val previous = status.desiredCharging
+        val desired = when {
+            level <= SAFETY_LEVEL -> true
+            level >= max -> false
+            level <= min -> true
+            else -> previous ?: return            // in mezzo: mantieni la decisione precedente
+        }
+        status.desiredCharging = desired
+
+        // Stato reale: con presa smart guardo "collegato", con root guardo "in carica".
+        val actual = if (p.chargeMode == "ha_switch") plugged else charging
+        val now = System.currentTimeMillis()
+        val changed = desired != previous
+        val mismatch = desired != actual && now - lastSentAt > RETRY_MS
+        if (changed || mismatch) {
+            lastSentAt = now
+            apply(p, desired)
+        }
+    }
+
+    /** Forza un comando (usato anche dal pulsante di test nelle impostazioni). */
+    fun apply(p: Prefs, enable: Boolean) {
+        io.execute {
+            val result = runCatching {
+                when (p.chargeMode) {
+                    "ha_switch" -> setHaSwitch(p, enable)
+                    "root" -> setRootCharging(enable)
+                    else -> error("Controllo ricarica disattivato")
+                }
+            }
+            status.lastAction = if (enable) "ricarica ON" else "ricarica OFF"
+            status.lastActionAt = System.currentTimeMillis()
+            status.lastError = result.exceptionOrNull()?.message ?: ""
+            Log.i(TAG, "${status.lastAction} (batteria ${status.level}%) ${status.lastError}")
+        }
+    }
+
+    private fun setHaSwitch(p: Prefs, enable: Boolean) {
+        val entity = p.chargeSwitchEntity
+        require(entity.contains('.')) { "Entità presa non configurata (es. switch.presa_tablet)" }
+        require(p.haToken.isNotEmpty()) { "Token di Home Assistant mancante" }
+        HomeAssistantApi(p).callService(entity.substringBefore('.'), if (enable) "turn_on" else "turn_off", entity)
+    }
+
+    private fun setRootCharging(enable: Boolean) {
+        val node = ROOT_NODES.firstOrNull { File(it.path).exists() }
+            ?: error("Nessun controllo di ricarica noto trovato su questo tablet")
+        val value = if (enable) node.enableValue else node.disableValue
+        val proc = Runtime.getRuntime().exec(arrayOf("su", "-c", "echo $value > ${node.path}"))
+        val code = proc.waitFor()
+        check(code == 0) { "Comando su fallito (codice $code): root concesso?" }
+    }
+
+    private data class Node(val path: String, val enableValue: String, val disableValue: String)
+
+    companion object {
+        private const val TAG = "ChargeController"
+        private const val SAFETY_LEVEL = 15
+        private const val RETRY_MS = 10 * 60_000L
+
+        /** Percorsi noti (variano per produttore/kernel). */
+        private val ROOT_NODES = listOf(
+            Node("/sys/class/power_supply/battery/charging_enabled", "1", "0"),
+            Node("/sys/class/power_supply/battery/battery_charging_enabled", "1", "0"),
+            Node("/sys/class/power_supply/battery/input_suspend", "0", "1"),
+            Node("/sys/class/power_supply/battery/store_mode", "0", "1"),
+            Node("/sys/class/power_supply/battery/batt_slate_mode", "0", "1"),
+            Node("/sys/class/power_supply/ac/charging_enabled", "1", "0"),
+            Node("/sys/devices/platform/battery/ChargerEnable", "1", "0"),
+            Node("/sys/class/hw_power/charger/charge_data/enable_charger", "1", "0"),
+        )
+    }
+}
+
+/** Client minimale per l'API REST di Home Assistant. */
+class HomeAssistantApi(private val p: Prefs) {
+
+    fun callService(domain: String, service: String, entityId: String) {
+        val url = URL(p.haUrl.trimEnd('/') + "/api/services/$domain/$service")
+        val conn = url.openConnection() as HttpURLConnection
+        try {
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 10_000
+            conn.readTimeout = 10_000
+            conn.doOutput = true
+            conn.setRequestProperty("Authorization", "Bearer ${p.haToken}")
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.outputStream.use {
+                it.write(JSONObject().put("entity_id", entityId).toString().toByteArray())
+            }
+            val code = conn.responseCode
+            check(code in 200..299) { "Home Assistant ha risposto HTTP $code" }
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
