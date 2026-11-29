@@ -127,8 +127,8 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         )
         val level = if (::charge.isInitialized) charge.status.level else -1
         val text = buildString {
-            append(uploadUrl(this@FrameService) ?: "Rete non disponibile")
-            if (level >= 0) append(" · batteria $level%")
+            append(uploadUrl(this@FrameService) ?: localizedString(R.string.no_network))
+            if (level >= 0) append(localizedString(R.string.notif_battery, level))
         }
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)

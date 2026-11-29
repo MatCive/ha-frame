@@ -1,25 +1,48 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+// Chiave di firma per il Play Store: keystore.properties (NON va nel repository), es.
+//   storeFile=/percorso/upload-key.jks
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "it.matcive.haframe"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "it.matcive.haframe"
         minSdk = 23          // Android 6.0 Marshmallow
-        targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "0.4.0"
+    }
+
+    signingConfigs {
+        if (keystoreProps.containsKey("storeFile")) {
+            create("upload") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Firmato con la chiave di debug per installarlo facilmente (sideload).
-            signingConfig = signingConfigs.getByName("debug")
+            // Con keystore.properties: firma per il Play Store; altrimenti chiave di debug (sideload).
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 
@@ -32,6 +55,16 @@ android {
     }
     buildFeatures {
         buildConfig = true
+    }
+    // Solo le lingue tradotte davvero (altrimenti lo Store elenca anche quelle delle librerie AndroidX).
+    androidResources {
+        localeFilters += listOf("en", "it")
+    }
+    // La lingua si sceglie dentro l'app: il bundle del Play Store deve contenere tutte le lingue.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
     lint {
         abortOnError = false

@@ -1,195 +1,208 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory app:title="Caricamento foto da remoto">
+    <PreferenceCategory app:title="@string/cat_upload">
         <Preference
             app:key="action_upload_info"
-            app:title="Indirizzo pagina di caricamento"
+            app:title="@string/pref_upload_address"
             app:summary="—" />
         <Preference
             app:key="action_upload_qr"
-            app:title="Mostra QR code per caricare le foto"
-            app:summary="Inquadralo con lo smartphone per aprire la pagina" />
+            app:title="@string/pref_upload_qr"
+            app:summary="@string/pref_upload_qr_sum" />
         <EditTextPreference
-            app:key="web_port"
-            app:title="Porta del server web"
-            app:defaultValue="8080"
+            app:key="upload_pin"
+            app:title="@string/pref_upload_pin" />
+        <SwitchPreferenceCompat
+            app:key="qr_corner"
+            app:title="@string/pref_qr_corner"
+            app:summary="@string/pref_qr_corner_sum"
+            app:defaultValue="false" />
+        <ListPreference
+            app:key="qr_corner_position"
+            app:dependency="qr_corner"
+            app:title="@string/pref_qr_corner_pos"
+            app:defaultValue="bottom_left"
+            app:entries="@array/qr_position_entries"
+            app:entryValues="@array/qr_position_values"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
-            app:key="web_pin"
-            app:title="PIN pagina web"
-            app:summary="Se impostato viene richiesto per caricare/eliminare foto e usare l'API" />
+            app:key="web_port"
+            app:title="@string/pref_web_port"
+            app:defaultValue="8080"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Cornice digitale">
+    <PreferenceCategory app:title="@string/cat_frame">
         <EditTextPreference
             app:key="slide_interval"
-            app:title="Durata di ogni foto (secondi)"
+            app:title="@string/pref_slide_interval"
             app:defaultValue="15"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
             app:key="transition"
-            app:title="Effetto di transizione"
+            app:title="@string/pref_transition"
             app:defaultValue="random"
             app:entries="@array/transition_entries"
             app:entryValues="@array/transition_values"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="transition_ms"
-            app:title="Durata transizione (millisecondi)"
+            app:title="@string/pref_transition_ms"
             app:defaultValue="1200"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             app:key="ken_burns"
-            app:title="Effetto Ken Burns"
-            app:summary="Zoom e movimento lenti durante la visualizzazione"
+            app:title="@string/pref_ken_burns"
+            app:summary="@string/pref_ken_burns_sum"
             app:defaultValue="true" />
         <SwitchPreferenceCompat
             app:key="fill_screen"
-            app:title="Riempi lo schermo"
-            app:summary="Ritaglia le foto; se disattivo la foto è intera con sfondo sfocato"
+            app:title="@string/pref_fill"
+            app:summary="@string/pref_fill_sum"
             app:defaultValue="false" />
         <SwitchPreferenceCompat
             app:key="shuffle"
-            app:title="Ordine casuale"
+            app:title="@string/pref_shuffle"
             app:defaultValue="true" />
         <SwitchPreferenceCompat
             app:key="show_clock"
-            app:title="Mostra l'ora"
+            app:title="@string/pref_show_clock"
             app:defaultValue="true" />
         <SwitchPreferenceCompat
             app:key="show_date"
-            app:title="Mostra la data"
-            app:summary="Es. Domenica 29 novembre, sotto l'ora"
+            app:title="@string/pref_show_date"
+            app:summary="@string/pref_show_date_sum"
             app:defaultValue="true" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Orari">
+    <PreferenceCategory app:title="@string/cat_schedule">
         <SwitchPreferenceCompat
             app:key="slideshow_schedule"
-            app:title="Foto solo in una fascia oraria"
-            app:summary="Fuori fascia (con schermo acceso) viene mostrato un orologio"
+            app:title="@string/pref_slideshow_schedule"
+            app:summary="@string/pref_slideshow_schedule_sum"
             app:defaultValue="false" />
         <EditTextPreference
             app:key="slideshow_start"
             app:dependency="slideshow_schedule"
-            app:title="Inizio foto"
+            app:title="@string/pref_slideshow_start"
             app:defaultValue="07:00"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="slideshow_end"
             app:dependency="slideshow_schedule"
-            app:title="Fine foto"
+            app:title="@string/pref_slideshow_end"
             app:defaultValue="23:00"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             app:key="screen_schedule"
-            app:title="Spegnimento programmato dello schermo"
+            app:title="@string/pref_screen_schedule"
             app:defaultValue="false" />
         <EditTextPreference
             app:key="screen_on"
             app:dependency="screen_schedule"
-            app:title="Accensione schermo"
+            app:title="@string/pref_screen_on"
             app:defaultValue="07:00"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="screen_off"
             app:dependency="screen_schedule"
-            app:title="Spegnimento schermo"
+            app:title="@string/pref_screen_off"
             app:defaultValue="23:30"
             app:useSimpleSummaryProvider="true" />
         <Preference
             app:key="action_admin"
-            app:title="Amministratore dispositivo" />
+            app:title="@string/pref_admin" />
         <Preference
             app:key="action_test_off"
-            app:title="Prova: spegni lo schermo ora" />
+            app:title="@string/pref_test_off" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Home Assistant">
+    <PreferenceCategory app:title="@string/cat_ha">
         <Preference
             app:key="action_setup"
-            app:title="Configurazione guidata"
-            app:summary="Trova Home Assistant nella rete e verifica la connessione" />
+            app:title="@string/pref_setup"
+            app:summary="@string/pref_setup_sum" />
         <EditTextPreference
             app:key="ha_url"
-            app:title="Indirizzo Home Assistant"
+            app:title="@string/pref_ha_url"
             app:defaultValue="http://homeassistant.local:8123"
             app:useSimpleSummaryProvider="true" />
+        <!-- Voci riempite a runtime con le sole app installate (BrowserApps) -->
         <ListPreference
             app:key="open_mode"
-            app:title="Al tocco apri"
-            app:defaultValue="webview"
-            app:entries="@array/open_mode_entries"
-            app:entryValues="@array/open_mode_values"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="external_package"
-            app:title="Pacchetto app esterna"
-            app:summary="Es. com.procoit.kioskbrowser (vuoto = browser predefinito)" />
+            app:title="@string/pref_open_mode"
+            app:defaultValue="webview" />
         <SwitchPreferenceCompat
             app:key="keep_ha_loaded"
-            app:title="Apertura immediata"
-            app:summary="Precarica Home Assistant e lo tiene in memoria tra un'apertura e l'altra (usa un po' più di RAM)"
+            app:title="@string/pref_keep_loaded"
+            app:summary="@string/pref_keep_loaded_sum"
             app:defaultValue="true" />
         <EditTextPreference
             app:key="ha_idle_timeout"
-            app:title="Ritorno alla cornice dopo (secondi di inattività)"
+            app:title="@string/pref_idle"
             app:defaultValue="120"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="ha_token"
-            app:title="Token di accesso a lunga durata"
-            app:dialogMessage="Profilo utente di Home Assistant → Sicurezza → Token di accesso a lunga durata. Serve per comandare la presa smart." />
+            app:title="@string/pref_token"
+            app:dialogMessage="@string/pref_token_msg" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Batteria (uso sempre in carica)">
+    <PreferenceCategory app:title="@string/cat_battery">
         <Preference
             app:key="action_battery_status"
-            app:title="Stato batteria" />
+            app:title="@string/pref_battery_status" />
         <ListPreference
             app:key="charge_mode"
-            app:title="Controllo ricarica"
+            app:title="@string/pref_charge_mode"
             app:defaultValue="off"
             app:entries="@array/charge_mode_entries"
             app:entryValues="@array/charge_mode_values"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="charge_min"
-            app:title="Riprendi la ricarica sotto il (%)"
+            app:title="@string/pref_charge_min"
             app:defaultValue="40"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="charge_max"
-            app:title="Interrompi la ricarica al (%)"
+            app:title="@string/pref_charge_max"
             app:defaultValue="80"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
             app:key="charge_switch_entity"
-            app:title="Entità presa smart"
-            app:summary="Es. switch.presa_tablet" />
+            app:title="@string/pref_charge_entity"
+            app:summary="@string/pref_charge_entity_sum" />
         <Preference
             app:key="action_test_charge_off"
-            app:title="Prova: interrompi ricarica" />
+            app:title="@string/pref_test_charge_off" />
         <Preference
             app:key="action_test_charge_on"
-            app:title="Prova: riprendi ricarica" />
+            app:title="@string/pref_test_charge_on" />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Sistema">
+    <PreferenceCategory app:title="@string/cat_system">
+        <!-- Non salvata qui: la lingua è gestita da AppCompatDelegate -->
+        <ListPreference
+            app:key="app_language"
+            app:persistent="false"
+            app:title="@string/pref_language" />
+        <EditTextPreference
+            app:key="web_pin"
+            app:title="@string/pref_web_pin" />
         <EditTextPreference
             app:key="settings_pin"
-            app:title="PIN impostazioni"
-            app:summary="Richiesto con la pressione prolungata sulla cornice" />
+            app:title="@string/pref_settings_pin" />
         <Preference
             app:key="action_home"
-            app:title="Imposta come schermata Home (kiosk)"
-            app:summary="Scegli HA Frame come app Home predefinita" />
+            app:title="@string/pref_home"
+            app:summary="@string/pref_home_sum" />
         <Preference
             app:key="action_battery_opt"
-            app:title="Escludi dall'ottimizzazione batteria" />
+            app:title="@string/pref_battery_opt" />
         <Preference
             app:key="action_close"
-            app:title="Torna alla cornice" />
+            app:title="@string/pref_close" />
     </PreferenceCategory>
 </PreferenceScreen>

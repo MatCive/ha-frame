@@ -19,8 +19,16 @@ class Prefs(context: Context) {
     // --- Home Assistant ---
     val haUrl: String get() = str("ha_url", "http://homeassistant.local:8123")
     val haToken: String get() = str("ha_token", "")
-    val openMode: String get() = str("open_mode", "webview")          // webview | external
-    val externalPackage: String get() = str("external_package", "")
+    /**
+     * Con cosa aprire Home Assistant: "webview" (integrato), "browser" (browser predefinito)
+     * oppure il nome di pacchetto di un'app installata (es. com.procoit.kioskbrowser).
+     * Il vecchio valore "external" (v0.1–0.3) viene convertito automaticamente.
+     */
+    val openTarget: String get() {
+        val mode = str("open_mode", "webview")
+        return if (mode == "external") str("external_package", "browser") else mode
+    }
+    val usesWebView: Boolean get() = openTarget == "webview"
     val haIdleTimeoutSec: Int get() = int("ha_idle_timeout", 120)
     /** Tiene Home Assistant caricato in memoria (apertura immediata). */
     val keepHaLoaded: Boolean get() = sp.getBoolean("keep_ha_loaded", true)
@@ -51,7 +59,25 @@ class Prefs(context: Context) {
 
     // --- Server web ---
     val webPort: Int get() = int("web_port", 8080).coerceIn(1024, 65535)
+    /** PIN amministrazione: protegge l'API di controllo (schermo, ricarica, stato). */
     val webPin: String get() = str("web_pin", "")
+
+    /**
+     * PIN per caricare/vedere/eliminare le foto dalla pagina web. Generato al primo uso,
+     * così chi inquadra il QR code non può caricare foto senza conoscerlo. Vuoto = nessuna protezione.
+     */
+    val uploadPin: String get() {
+        if (!sp.contains("upload_pin")) {
+            val pin = (1000 + java.security.SecureRandom().nextInt(9000)).toString()
+            sp.edit().putString("upload_pin", pin).apply()
+            return pin
+        }
+        return sp.getString("upload_pin", "")?.trim() ?: ""
+    }
+
+    // --- QR code fisso sulla cornice ---
+    val qrCorner: Boolean get() = sp.getBoolean("qr_corner", false)
+    val qrCornerPosition: String get() = str("qr_corner_position", "bottom_left") // bottom_left|top_left|top_right
 
     // --- Sicurezza ---
     val settingsPin: String get() = str("settings_pin", "")

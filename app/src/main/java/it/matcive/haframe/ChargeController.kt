@@ -69,10 +69,10 @@ class ChargeController(private val ctx: Context) {
                 when (p.chargeMode) {
                     "ha_switch" -> setHaSwitch(p, enable)
                     "root" -> setRootCharging(enable)
-                    else -> error("Controllo ricarica disattivato")
+                    else -> error(ctx.localizedString(R.string.charge_err_disabled))
                 }
             }
-            status.lastAction = if (enable) "ricarica ON" else "ricarica OFF"
+            status.lastAction = ctx.localizedString(if (enable) R.string.charge_on else R.string.charge_off)
             status.lastActionAt = System.currentTimeMillis()
             status.lastError = result.exceptionOrNull()?.message ?: ""
             Log.i(TAG, "${status.lastAction} (batteria ${status.level}%) ${status.lastError}")
@@ -81,18 +81,18 @@ class ChargeController(private val ctx: Context) {
 
     private fun setHaSwitch(p: Prefs, enable: Boolean) {
         val entity = p.chargeSwitchEntity
-        require(entity.contains('.')) { "Entità presa non configurata (es. switch.presa_tablet)" }
-        require(p.haToken.isNotEmpty()) { "Token di Home Assistant mancante" }
-        HomeAssistantApi(p).callService(entity.substringBefore('.'), if (enable) "turn_on" else "turn_off", entity)
+        require(entity.contains('.')) { ctx.localizedString(R.string.charge_err_entity) }
+        require(p.haToken.isNotEmpty()) { ctx.localizedString(R.string.charge_err_token) }
+        HomeAssistantApi(p) { code -> ctx.localizedString(R.string.charge_err_http, code) }.callService(entity.substringBefore('.'), if (enable) "turn_on" else "turn_off", entity)
     }
 
     private fun setRootCharging(enable: Boolean) {
         val node = ROOT_NODES.firstOrNull { File(it.path).exists() }
-            ?: error("Nessun controllo di ricarica noto trovato su questo tablet")
+            ?: error(ctx.localizedString(R.string.charge_err_no_node))
         val value = if (enable) node.enableValue else node.disableValue
         val proc = Runtime.getRuntime().exec(arrayOf("su", "-c", "echo $value > ${node.path}"))
         val code = proc.waitFor()
-        check(code == 0) { "Comando su fallito (codice $code): root concesso?" }
+        check(code == 0) { ctx.localizedString(R.string.charge_err_su, code) }
     }
 
     private data class Node(val path: String, val enableValue: String, val disableValue: String)
@@ -117,7 +117,7 @@ class ChargeController(private val ctx: Context) {
 }
 
 /** Client minimale per l'API REST di Home Assistant. */
-class HomeAssistantApi(private val p: Prefs) {
+class HomeAssistantApi(private val p: Prefs, private val httpError: (Int) -> String = { "HTTP $it" }) {
 
     fun callService(domain: String, service: String, entityId: String) {
         val url = URL(p.haUrl.trimEnd('/') + "/api/services/$domain/$service")
@@ -133,7 +133,7 @@ class HomeAssistantApi(private val p: Prefs) {
                 it.write(JSONObject().put("entity_id", entityId).toString().toByteArray())
             }
             val code = conn.responseCode
-            check(code in 200..299) { "Home Assistant ha risposto HTTP $code" }
+            check(code in 200..299) { httpError(code) }
         } finally {
             conn.disconnect()
         }

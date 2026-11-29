@@ -8,6 +8,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.net.URLDecoder
+import java.security.MessageDigest
 
 /**
  * Piccolo server web sul tablet (porta predefinita 8080):
@@ -34,9 +35,27 @@ class WebServer(
 
         if (uri == "/" || uri == "/index.html") return asset("index.html", "text/html; charset=utf-8")
         if (!uri.startsWith("/api/")) return notFound()
-        if (!authorized(s)) return json(Response.Status.UNAUTHORIZED, JSONObject().put("error", "PIN errato o mancante"))
+
+        // Informazioni pubbliche per la pagina web (nessun dato sensibile).
+        if (uri == "/api/info") {
+            val p = Prefs(ctx)
+            return json(Response.Status.OK, JSONObject()
+                .put("photo_pin_required", p.uploadPin.isNotEmpty())
+                .put("admin_pin_required", p.webPin.isNotEmpty()))
+        }
+
+        val photoEndpoint = uri == "/api/photos" || uri == "/api/upload" || uri == "/api/auth" ||
+            uri.startsWith("/api/photos/") || uri.startsWith("/api/thumb/") || uri.startsWith("/api/delete/")
+        val access = checkAccess(s, needAdmin = !photoEndpoint)
+        if (access != null) return access
 
         return when {
+            uri == "/api/auth" -> {
+                val p = Prefs(ctx)
+                json(Response.Status.OK, JSONObject()
+                    .put("photos", true)
+                    .put("admin", p.webPin.isEmpty() || pinMatches(givenPin(s), p.webPin)))
+            }
             uri == "/api/status" -> json(Response.Status.OK, status())
             uri == "/api/photos" && method == Method.GET -> json(Response.Status.OK, photos())
             uri == "/api/upload" && method == Method.POST -> upload(s)
@@ -62,11 +81,50 @@ class WebServer(
         }
     }
 
-    private fun authorized(s: IHTTPSession): Boolean {
-        val pin = Prefs(ctx).webPin
-        if (pin.isEmpty()) return true
-        val given = s.headers["x-pin"] ?: s.parameters["pin"]?.firstOrNull()
-        return given == pin
+    // ------------------------------------------------------------ autorizzazione
+
+    private class Attempts(var failures: Int = 0, var lockedUntil: Long = 0)
+    private val attempts = HashMap<String, Attempts>()
+
+    private fun givenPin(s: IHTTPSession): String? = s.headers["x-pin"] ?: s.parameters["pin"]?.firstOrNull()
+
+    private fun pinMatches(given: String?, expected: String): Boolean =
+        given != null && MessageDigest.isEqual(given.toByteArray(), expected.toByteArray())
+
+    /**
+     * Foto: serve il PIN foto (o quello di amministrazione). Controlli/stato: serve il PIN di amministrazione.
+     * Dopo [MAX_FAILURES] PIN sbagliati lo stesso indirizzo IP viene bloccato per [LOCK_MS].
+     * @return null se l'accesso è consentito, altrimenti la risposta di errore.
+     */
+    private fun checkAccess(s: IHTTPSession, needAdmin: Boolean): Response? {
+        val p = Prefs(ctx)
+        val adminPin = p.webPin
+        val photoPin = p.uploadPin
+        val given = givenPin(s)
+        val ok = if (needAdmin) {
+            adminPin.isEmpty() || pinMatches(given, adminPin)
+        } else {
+            photoPin.isEmpty() || pinMatches(given, photoPin) || (adminPin.isNotEmpty() && pinMatches(given, adminPin))
+        }
+        val ip = s.headers["remote-addr"] ?: "?"
+        val now = System.currentTimeMillis()
+        synchronized(attempts) {
+            val a = attempts.getOrPut(ip) { Attempts() }
+            if (a.lockedUntil > now) {
+                return error(Response.Status.TOO_MANY_REQUESTS, "too_many_attempts")
+                    .apply { addHeader("Retry-After", ((a.lockedUntil - now) / 1000 + 1).toString()) }
+            }
+            if (ok) {
+                if (given != null) attempts.remove(ip)
+                return null
+            }
+            if (given != null) {
+                a.failures++
+                if (a.failures >= MAX_FAILURES) { a.failures = 0; a.lockedUntil = now + LOCK_MS }
+                return error(Response.Status.UNAUTHORIZED, "wrong_pin")
+            }
+        }
+        return error(Response.Status.UNAUTHORIZED, "pin_required")
     }
 
     private fun name(uri: String, prefix: String) = URLDecoder.decode(uri.removePrefix(prefix), "UTF-8")
@@ -107,9 +165,13 @@ class WebServer(
     private fun upload(s: IHTTPSession): Response {
         val files = HashMap<String, String>()
         s.parseBody(files)
-        val tmpPath = files["photo"] ?: return json(Response.Status.BAD_REQUEST, JSONObject().put("error", "Campo 'photo' mancante"))
-        val originalName = s.parameters["photo"]?.firstOrNull()?.takeIf { it.isNotBlank() } ?: "foto.jpg"
-        val saved = FileInputStream(File(tmpPath)).use { repo.save(originalName, it) }
+        val tmpPath = files["photo"] ?: return error(Response.Status.BAD_REQUEST, "missing_photo")
+        val originalName = s.parameters["photo"]?.firstOrNull()?.takeIf { it.isNotBlank() } ?: "photo.jpg"
+        val saved = try {
+            FileInputStream(File(tmpPath)).use { repo.save(originalName, it) }
+        } catch (e: IllegalArgumentException) {
+            return error(Response.Status.BAD_REQUEST, "invalid_image")
+        }
         FrameState.post(FrameState.Command.PHOTOS_CHANGED)
         return json(Response.Status.OK, JSONObject().put("ok", true).put("name", saved.name))
     }
@@ -142,8 +204,16 @@ class WebServer(
     }
 
     private fun ok() = json(Response.Status.OK, JSONObject().put("ok", true))
-    private fun notFound() = json(Response.Status.NOT_FOUND, JSONObject().put("error", "Non trovato"))
+    private fun notFound() = error(Response.Status.NOT_FOUND, "not_found")
+
+    /** Errori con codice stabile: la pagina web li traduce nella lingua del browser. */
+    private fun error(status: Response.Status, code: String) = json(status, JSONObject().put("error", code))
 
     private fun json(status: Response.Status, body: JSONObject): Response =
         newFixedLengthResponse(status, "application/json; charset=utf-8", body.toString())
+
+    companion object {
+        private const val MAX_FAILURES = 5
+        private const val LOCK_MS = 5 * 60_000L
+    }
 }

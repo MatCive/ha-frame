@@ -10,6 +10,7 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
 /**
@@ -38,6 +39,12 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
         findViewById<Button>(R.id.retry).setOnClickListener { errorPanel.visibility = View.GONE; HaWebView.reload(this) }
         findViewById<Button>(R.id.back_to_frame).setOnClickListener { finish() }
         findViewById<View>(R.id.close_button).setOnClickListener { finish() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (HaWebView.canGoBack()) HaWebView.goBack() else finish()
+            }
+        })
 
         HaWebView.listener = this
         HaWebView.attach(this, container)
@@ -106,10 +113,6 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
         if (sec > 0) handler.postDelayed(idleRunnable, sec * 1000L)
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        if (HaWebView.canGoBack()) HaWebView.goBack() else finish()
-    }
 
     @Suppress("DEPRECATION")
     private fun hideSystemUi() {

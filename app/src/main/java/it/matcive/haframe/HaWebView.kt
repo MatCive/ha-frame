@@ -84,7 +84,7 @@ object HaWebView {
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                 if (request?.isForMainFrame != true) return
                 loading = false
-                val msg = error?.description?.toString() ?: "errore"
+                val msg = error?.description?.toString() ?: "error"
                 lastError = msg
                 listener?.onError(msg)
             }
@@ -97,7 +97,7 @@ object HaWebView {
     /** Carica Home Assistant in background, se non è già caricato con l'URL attuale. */
     fun preload(ctx: Context) {
         val p = Prefs(ctx)
-        if (!p.keepHaLoaded || p.openMode != "webview" || !p.setupDone) return
+        if (!p.keepHaLoaded || !p.usesWebView || !p.setupDone) return
         // Nascosta da troppo tempo (es. tutta la notte): la aggiorno ora in background, non al tocco.
         val stale = web != null && hiddenSince > 0 && System.currentTimeMillis() - hiddenSince > MAX_HIDDEN_MS
         ensureLoaded(ctx, force = stale)

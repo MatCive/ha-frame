@@ -3,22 +3,26 @@ package it.matcive.haframe
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.text.format.DateFormat
+import android.view.Gravity
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.ConfigurationCompat
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -58,8 +62,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private var resumed = false
     private var loading = false
 
-    private val timeFmt = SimpleDateFormat("HH:mm", Locale.ITALY)
-    private val dateFmt = SimpleDateFormat("EEEE d MMMM", Locale.ITALY)
+    private var cornerQrUrl: String? = null
 
     private val nextRunnable = Runnable { showNext() }
     private val preloadRunnable = Runnable { if (mode != FrameState.Mode.SLEEP) HaWebView.preload(this) }
@@ -96,6 +99,10 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
 
         setupGestures()
+        // Nessuna uscita accidentale con "indietro": la cornice è la schermata principale.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {}
+        })
         FrameService.start(this)
         // Primo avvio: configurazione guidata (indirizzo Home Assistant + QR per le foto).
         if (savedInstanceState == null && !prefs.setupDone) {
@@ -162,10 +169,6 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         if (hasFocus) hideSystemUi()
     }
 
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        // Nessuna uscita accidentale: la cornice è la schermata principale.
-    }
 
     override fun onCommand(cmd: FrameState.Command) {
         when (cmd) {
@@ -232,6 +235,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
             }
         }
         window.attributes = lp
+        updateCornerQr()
     }
 
     // ---------------------------------------------------------------- slideshow
@@ -281,7 +285,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 loading = false
                 if (isFinishing || mode != FrameState.Mode.SLIDESHOW) return@post
                 if (bmp == null) { showNext(); return@post }
-                emptyPanel.visibility = View.GONE
+                if (emptyPanel.visibility != View.GONE) { emptyPanel.visibility = View.GONE; updateCornerQr() }
                 FrameState.currentPhoto = f.name
                 slideshow.show(
                     bmp,
@@ -305,6 +309,11 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     }
 
     private fun updateEmptyView() {
+        updateEmptyViewInner()
+        updateCornerQr()
+    }
+
+    private fun updateEmptyViewInner() {
         val empty = repo.count() == 0 && mode == FrameState.Mode.SLIDESHOW
         emptyPanel.visibility = if (empty) View.VISIBLE else View.GONE
         if (empty) {
@@ -321,8 +330,12 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
     private fun updateClock() {
         val now = Date()
-        val t = timeFmt.format(now)
-        val d = dateFmt.format(now).replaceFirstChar { it.uppercase() }
+        // Formati nella lingua dell'app (es. "Sunday, November 29" / "domenica 29 novembre").
+        val loc = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.getDefault()
+        val timePattern = DateFormat.getBestDateTimePattern(loc, if (DateFormat.is24HourFormat(this)) "Hm" else "hm")
+        val t = SimpleDateFormat(timePattern, loc).format(now)
+        val d = SimpleDateFormat(DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM"), loc).format(now)
+            .replaceFirstChar { it.uppercase(loc) }
         clockSmall.text = t
         clockBig.text = t
         dateSmall.text = d
@@ -336,30 +349,39 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         dateBig.visibility = if (showDate) View.VISIBLE else View.GONE
         clockOverlay.visibility =
             if ((showTime || showDate) && mode == FrameState.Mode.SLIDESHOW) View.VISIBLE else View.GONE
+        updateCornerQr()
+    }
+
+    /** QR code fisso in un angolo (su sfondo bianco) per caricare foto senza entrare nelle impostazioni. */
+    private fun updateCornerQr() {
+        val card = findViewById<View>(R.id.qr_corner)
+        val url = if (prefs.qrCorner) FrameService.uploadUrl(this) else null
+        val visible = url != null && mode != FrameState.Mode.SLEEP && emptyPanel.visibility != View.VISIBLE
+        card.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) return
+        if (url != cornerQrUrl) {
+            findViewById<ImageView>(R.id.qr_corner_image).setImageBitmap(QrCode.bitmap(url!!, 300))
+            cornerQrUrl = url
+        }
+        val lp = card.layoutParams as FrameLayout.LayoutParams
+        val gravity = when (prefs.qrCornerPosition) {
+            "top_left" -> Gravity.TOP or Gravity.START
+            "top_right" -> Gravity.TOP or Gravity.END
+            else -> Gravity.BOTTOM or Gravity.START
+        }
+        if (lp.gravity != gravity) { lp.gravity = gravity; card.layoutParams = lp }
     }
 
     // ---------------------------------------------------------------- navigazione
 
     private fun openHomeAssistant() {
-        if (prefs.openMode == "external") {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse(prefs.haUrl))
-            if (prefs.externalPackage.isNotEmpty()) {
-                packageManager.getLaunchIntentForPackage(prefs.externalPackage)?.let { launch ->
-                    // Molti browser kiosk (es. Kiosk Browser) aprono da soli l'URL configurato.
-                    i.setPackage(prefs.externalPackage)
-                    if (i.resolveActivity(packageManager) == null) {
-                        startActivity(launch); return
-                    }
-                }
-            }
-            try { startActivity(i) } catch (e: Exception) {
-                Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show()
-            }
-        } else {
-            startActivity(Intent(this, HomeAssistantActivity::class.java))
-            @Suppress("DEPRECATION")
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        }
+        val target = prefs.openTarget
+        // Se l'app scelta (es. Kiosk Browser) è stata disinstallata si usa il browser integrato.
+        if (target != "webview" && BrowserApps.open(this, prefs.haUrl, target)) return
+        if (target != "webview") Toast.makeText(this, R.string.external_app_missing, Toast.LENGTH_LONG).show()
+        startActivity(Intent(this, HomeAssistantActivity::class.java))
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
     private fun openSettingsWithPin() {

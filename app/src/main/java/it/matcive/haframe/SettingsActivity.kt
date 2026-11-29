@@ -2,7 +2,6 @@ package it.matcive.haframe
 
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -13,6 +12,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.EditTextPreference
+import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 
@@ -24,16 +24,22 @@ class SettingsActivity : AppCompatActivity() {
                 .replace(android.R.id.content, SettingsFragment())
                 .commit()
         }
+        Insets.applySystemBars(findViewById(android.R.id.content), top = false)
     }
 
     class SettingsFragment : PreferenceFragmentCompat() {
 
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            Prefs(requireContext()).uploadPin      // genera il PIN foto al primo avvio
             setPreferencesFromResource(R.xml.preferences, rootKey)
 
             listOf("slide_interval", "transition_ms", "ha_idle_timeout", "charge_min", "charge_max", "web_port")
                 .forEach { numeric(it) }
-            listOf("web_pin", "settings_pin").forEach { numeric(it, password = true) }
+            pin("web_pin", secret = true, emptySummary = R.string.pref_web_pin_sum)
+            pin("settings_pin", secret = true, emptySummary = R.string.pref_settings_pin_sum)
+            pin("upload_pin", secret = false, emptySummary = R.string.pref_upload_pin_none)
+            setupOpenMode()
+            setupLanguage()
             listOf("slideshow_start", "slideshow_end", "screen_on", "screen_off").forEach { time(it) }
 
             findPreference<EditTextPreference>("ha_token")?.apply {
@@ -71,24 +77,75 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("action_battery_status")?.summary =
                 FrameService.instance?.charge?.status?.let { s ->
                     buildString {
-                        append("${s.level}% · ")
-                        append(if (s.plugged) "collegato" else "non collegato")
-                        if (s.charging) append(" · in carica")
-                        if (s.lastAction.isNotEmpty()) append("\nUltimo comando: ${s.lastAction}")
-                        if (s.lastError.isNotEmpty()) append("\nErrore: ${s.lastError}")
+                        append(getString(R.string.battery_status_fmt, s.level,
+                            getString(if (s.plugged) R.string.battery_plugged else R.string.battery_unplugged)))
+                        if (s.charging) append(getString(R.string.battery_charging))
+                        if (s.lastAction.isNotEmpty()) append(getString(R.string.battery_last_action, s.lastAction))
+                        if (s.lastError.isNotEmpty()) append(getString(R.string.battery_last_error, s.lastError))
                     }
                 } ?: "—"
+            setupOpenMode()   // un'app potrebbe essere stata installata/disinstallata nel frattempo
         }
 
-        private fun numeric(key: String, password: Boolean = false) {
+        /** "Al tocco apri con": browser integrato, browser predefinito e solo le app installate. */
+        private fun setupOpenMode() {
+            val pref = findPreference<ListPreference>("open_mode") ?: return
+            val ctx = requireContext()
+            val apps = BrowserApps.installed(ctx)
+            pref.entries = (listOf(getString(R.string.open_webview), getString(R.string.open_default_browser)) +
+                apps.map { it.label }).toTypedArray()
+            pref.entryValues = (listOf("webview", "browser") + apps.map { it.target }).toTypedArray()
+            // Valore salvato non più valido (es. Kiosk Browser disinstallato): torno al browser integrato.
+            val current = Prefs(ctx).openTarget
+            val valid = if (current in pref.entryValues.map { it.toString() }) current else "webview"
+            if (pref.value != valid) pref.value = valid   // scrive solo se serve (evita di ricaricare HA)
+            pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+        }
+
+        private fun setupLanguage() {
+            val pref = findPreference<ListPreference>("app_language") ?: return
+            pref.entries = AppLanguage.SUPPORTED.map {
+                if (it.isEmpty()) getString(R.string.lang_system) else AppLanguage.nativeName(it)
+            }.toTypedArray()
+            pref.entryValues = AppLanguage.SUPPORTED.toTypedArray()
+            pref.value = AppLanguage.current().takeIf { it in AppLanguage.SUPPORTED } ?: ""
+            pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+            pref.setOnPreferenceChangeListener { _, value ->
+                AppLanguage.set(value.toString())   // l'activity viene ricreata nella nuova lingua
+                true
+            }
+        }
+
+        /** PIN numerico da 4 a 8 cifre (vuoto = disattivato). */
+        private fun pin(key: String, secret: Boolean, emptySummary: Int) {
             findPreference<EditTextPreference>(key)?.apply {
                 setOnBindEditTextListener {
                     it.inputType = InputType.TYPE_CLASS_NUMBER or
-                        (if (password) InputType.TYPE_NUMBER_VARIATION_PASSWORD else 0)
+                        (if (secret) InputType.TYPE_NUMBER_VARIATION_PASSWORD else 0)
                     it.setSelection(it.text.length)
                 }
-                if (password) summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
-                    if (p.text.isNullOrBlank()) getString(R.string.not_set) else "••••"
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
+                    val v = p.text?.trim().orEmpty()
+                    when {
+                        v.isEmpty() -> getString(emptySummary)
+                        key == "upload_pin" -> getString(R.string.pref_upload_pin_sum, v)
+                        else -> "••••"
+                    }
+                }
+                setOnPreferenceChangeListener { _, value ->
+                    val v = value.toString().trim()
+                    val ok = v.isEmpty() || (v.length in 4..8 && v.all { it.isDigit() })
+                    if (!ok) toast(getString(R.string.invalid_pin))
+                    ok
+                }
+            }
+        }
+
+        private fun numeric(key: String) {
+            findPreference<EditTextPreference>(key)?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_NUMBER
+                    it.setSelection(it.text.length)
                 }
             }
         }
@@ -120,6 +177,7 @@ class SettingsActivity : AppCompatActivity() {
             })
         }
 
+        /** Apre l'elenco di sistema (senza permessi speciali, compatibile con le regole del Play Store). */
         private fun requestIgnoreBatteryOptimizations() {
             val ctx = requireContext()
             val pm = ctx.getSystemService(PowerManager::class.java)
@@ -127,15 +185,15 @@ class SettingsActivity : AppCompatActivity() {
                 toast(getString(R.string.battery_opt_ok)); return
             }
             try {
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                    .setData(Uri.parse("package:${ctx.packageName}")))
-            } catch (e: Exception) {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                toast(getString(R.string.battery_opt_hint))
+            } catch (e: Exception) {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
             }
         }
 
         private fun testCharge(enable: Boolean) {
-            val svc = FrameService.instance ?: return toast("Servizio non attivo")
+            val svc = FrameService.instance ?: return toast(getString(R.string.service_not_running))
             val p = Prefs(requireContext())
             if (p.chargeMode == "off") return toast(getString(R.string.charge_mode_off))
             svc.charge.apply(p, enable)
@@ -147,7 +205,9 @@ class SettingsActivity : AppCompatActivity() {
             val url = FrameService.uploadUrl(ctx) ?: return toast(getString(R.string.no_network))
             val view = layoutInflater.inflate(R.layout.dialog_qr, null)
             view.findViewById<ImageView>(R.id.qr_image).setImageBitmap(QrCode.bitmap(url, 600))
-            view.findViewById<TextView>(R.id.qr_url).text = url
+            val pin = Prefs(ctx).uploadPin
+            view.findViewById<TextView>(R.id.qr_url).text =
+                if (pin.isEmpty()) url else url + "\n" + getString(R.string.qr_dialog_pin, pin)
             AlertDialog.Builder(ctx)
                 .setTitle(R.string.qr_dialog_title)
                 .setView(view)

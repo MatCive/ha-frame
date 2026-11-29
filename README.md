@@ -6,9 +6,10 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 | Funzione | Come funziona |
 |---|---|
 | Cornice digitale | Foto a schermo intero con transizioni (dissolvenza, scorrimento, zoom), effetto Ken Burns, sfondo sfocato, ora e data (attivabili separatamente). Fascia oraria opzionale (fuori fascia mostra un orologio). |
-| Caricamento foto da remoto | Il tablet espone una pagina web (`http://IP-TABLET:8080`): trascini le foto da PC o smartphone, le vedi in galleria, le elimini. PIN opzionale. |
+| Caricamento foto da remoto | Il tablet espone una pagina web (`http://IP-TABLET:8080`), raggiungibile anche con un **QR code** (eventualmente fisso in un angolo della cornice): trascini le foto da PC o smartphone, le vedi in galleria, le elimini. Protetta da un **PIN dedicato**. |
 | Batteria sempre in carica | Mantiene la batteria tra due soglie (default **40–80%**) spegnendo e riaccendendo una **presa smart** tramite Home Assistant (oppure, con root, il caricatore). |
-| Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. La dashboard viene **precaricata e tenuta in memoria**, quindi si apre all'istante senza ricaricare. In alternativa apre un'app esterna (es. Kiosk Browser). |
+| Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. La dashboard viene **precaricata e tenuta in memoria**, quindi si apre all'istante senza ricaricare. In alternativa puoi scegliere un browser o un'app kiosk (es. Kiosk Browser, Fully Kiosk): l'elenco mostra solo quelle installate. |
+| Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
 | Schermo on/off programmato | Spegne e riaccende lo schermo agli orari impostati. Se lo accendi a mano fuori orario resta acceso per 3 minuti. |
 
 ## Gesti sulla cornice
@@ -26,8 +27,10 @@ che, al tocco, apre la dashboard di **Home Assistant**.
    - **Passo 1 – Home Assistant**: l'app cerca da sola il server nella rete (mDNS) e mostra gli indirizzi trovati;
      in alternativa scrivi l'indirizzo (basta l'IP: `http://` e la porta `8123` vengono aggiunti in automatico)
      e premi **Prova connessione**;
-   - **Passo 2 – Foto**: un **QR code** da inquadrare con lo smartphone apre la pagina di caricamento;
-     qui scegli anche se mostrare **ora** e **data** sopra le foto.
+   - **Passo 2 – Foto**: un **QR code** da inquadrare con lo smartphone apre la pagina di caricamento.
+     Qui vedi (e puoi cambiare) il **PIN per caricare le foto**, generato automaticamente, e scegli se
+     mostrare **ora**, **data** e il **QR code fisso in un angolo** sopra le foto.
+   - In alto a destra del passo 1 puoi cambiare la **lingua**.
 
    La configurazione si può ripetere da *Impostazioni → Home Assistant → Configurazione guidata*.
 4. Tieni premuto sullo schermo per entrare nelle impostazioni e:
@@ -37,12 +40,25 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 5. In *Impostazioni Android → Sicurezza → Blocco schermo* scegli **Nessuno**: così la riaccensione programmata
    mostra subito le foto senza schermata di sblocco.
 6. Consigliato: aggiorna **Android System WebView** dal Play Store. Se la dashboard di Home Assistant non viene
-   visualizzata bene con la WebView di Android 6, in *Al tocco apri* scegli **App esterna** e indica il pacchetto
-   di Kiosk Browser (`com.procoit.kioskbrowser`).
+   visualizzata bene con la WebView di Android 6, installa un browser kiosk (es. Kiosk Browser) e sceglilo in
+   *Impostazioni → Home Assistant → Al tocco apri con*. Se in seguito lo disinstalli, l'app torna da sola al
+   browser integrato.
 
 L'app parte da sola all'accensione del tablet.
 
 ## Caricare le foto
+
+### PIN e sicurezza
+
+| PIN | Dove si imposta | Cosa protegge |
+|---|---|---|
+| **PIN caricamento foto** | generato al primo avvio; visibile e modificabile nella configurazione guidata e in *Impostazioni → Caricamento foto* | caricare, vedere ed eliminare le foto dalla pagina web |
+| **PIN amministrazione (API)** | *Impostazioni → Sistema* (facoltativo) | stato del tablet e comandi (schermo, ricarica) usati da Home Assistant e dalla pagina web; vale anche per le foto |
+| **PIN impostazioni** | *Impostazioni → Sistema* (facoltativo) | accesso alle impostazioni con la pressione prolungata |
+
+Il QR code può essere visibile a tutti (anche agli ospiti), ma senza PIN la pagina mostra solo la richiesta di PIN.
+Dopo 5 PIN sbagliati lo stesso dispositivo viene bloccato per 5 minuti. Chi entra con il solo PIN foto non vede
+i comandi del tablet.
 
 Dallo smartphone, collegato alla stessa rete Wi‑Fi, inquadra il **QR code**: lo trovi nella schermata della cornice
 finché non ci sono foto e in *Impostazioni → Mostra QR code per caricare le foto*. In alternativa apri nel browser
@@ -70,7 +86,9 @@ al 100% gonfia e rovina la batteria in pochi mesi, quindi HA Frame offre tre mod
 
 ## Integrazione con Home Assistant
 
-Il tablet espone una piccola API REST (aggiungi l'header `X-Pin: <pin>` se hai impostato il PIN):
+Il tablet espone una piccola API REST. Se hai impostato il **PIN amministrazione** aggiungi l'header `X-Pin: <pin>`
+(negli esempi sotto: `headers: { X-Pin: "1234" }` in ogni `rest`/`rest_command`). Le API delle foto richiedono
+il PIN foto o quello di amministrazione.
 
 | Metodo | Percorso | Descrizione |
 |---|---|---|
@@ -153,11 +171,14 @@ Progetto Android Studio (Kotlin, `minSdk 23`, nessuna dipendenza da Google Play 
 ```
 
 Ogni push su `main` viene compilato da GitHub Actions (`.github/workflows/build.yml`).
+Per la pubblicazione sul Google Play Store vedi [PLAY_STORE.md](PLAY_STORE.md).
 
 Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 
 - `MainActivity` – cornice, gesti, modalità foto/orologio/spento
 - `SlideshowView` – transizioni ed effetto Ken Burns
+- `BrowserApps` – browser e app kiosk installati, utilizzabili al posto del browser integrato
+- `AppLanguage` – lingua dell'app (per aggiungerne una: `res/values-XX/strings.xml` + `res/xml/locales_config.xml`)
 - `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
 - `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico
 - `HaWebView` – WebView persistente: precaricata in background e riusata a ogni apertura

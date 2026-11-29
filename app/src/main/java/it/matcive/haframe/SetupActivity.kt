@@ -8,6 +8,7 @@ import android.net.nsd.NsdServiceInfo
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
@@ -16,6 +17,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.edit
@@ -48,6 +51,8 @@ class SetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        // Fisso lo stato "configurazione da completare" prima che vengano salvate altre impostazioni.
+        if (!prefs.sp.contains("setup_done")) prefs.sp.edit { putBoolean("setup_done", prefs.setupDone) }
         setContentView(R.layout.activity_setup)
 
         step1 = findViewById(R.id.step1)
@@ -69,6 +74,10 @@ class SetupActivity : AppCompatActivity() {
         findViewById<Button>(R.id.back_button).setOnClickListener { showStep(1) }
         bindSwitch(R.id.switch_time, "show_clock", prefs.showClock)
         bindSwitch(R.id.switch_date, "show_date", prefs.showDate)
+        bindSwitch(R.id.switch_qr_corner, "qr_corner", prefs.qrCorner)
+        findViewById<Button>(R.id.pin_change).setOnClickListener { changePin() }
+        setupLanguageButton()
+        Insets.applySystemBars(findViewById(R.id.setup_root), top = false)
 
         showStep(savedInstanceState?.getInt("step") ?: 1)
         if (savedInstanceState == null) startDiscovery()
@@ -190,7 +199,50 @@ class SetupActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------ passo 2
 
+    private fun setupLanguageButton() {
+        val current = AppLanguage.current()
+        val b = findViewById<Button>(R.id.language_button)
+        b.text = getString(R.string.setup_language,
+            if (current.isEmpty()) getString(R.string.lang_system) else AppLanguage.nativeName(current))
+        b.setOnClickListener {
+            val tags = AppLanguage.SUPPORTED
+            val names = tags.map { if (it.isEmpty()) getString(R.string.lang_system) else AppLanguage.nativeName(it) }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.pref_language)
+                .setSingleChoiceItems(names.toTypedArray(), tags.indexOf(current).coerceAtLeast(0)) { d, which ->
+                    d.dismiss()
+                    // Salvo l'URL scritto finora: l'activity viene ricreata nella nuova lingua.
+                    normalize(urlInput.text.toString())?.let { prefs.sp.edit { putString("ha_url", it) } }
+                    AppLanguage.set(tags[which])
+                }
+                .show()
+        }
+    }
+
+    private fun changePin() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(prefs.uploadPin)
+            setSelection(text.length)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.setup_pin_title)
+            .setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val v = input.text.toString().trim()
+                if (v.length in 4..8 && v.all { it.isDigit() }) {
+                    prefs.sp.edit { putString("upload_pin", v) }
+                    renderQr()
+                } else {
+                    Toast.makeText(this, R.string.invalid_pin, Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun renderQr() {
+        findViewById<TextView>(R.id.pin_value).text = prefs.uploadPin.ifEmpty { "—" }
         val url = FrameService.uploadUrl(this)
         val qr = findViewById<ImageView>(R.id.qr_image)
         val label = findViewById<TextView>(R.id.qr_url)

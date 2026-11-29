@@ -37,7 +37,7 @@ class PhotoRepository(context: Context) {
             .replace(Regex("[^A-Za-z0-9._-]"), "_")
             .trim('_', '.')
             .take(60)
-            .ifEmpty { "foto" }
+            .ifEmpty { "photo" }
         var target = File(dir, "$base.$ext")
         var i = 1
         while (target.exists()) target = File(dir, "${base}_${i++}.$ext")
@@ -45,7 +45,7 @@ class PhotoRepository(context: Context) {
         tmp.outputStream().use { out -> input.copyTo(out) }
         if (!isDecodable(tmp)) {
             tmp.delete()
-            throw IllegalArgumentException("Il file non è un'immagine valida")
+            throw IllegalArgumentException("invalid_image")
         }
         tmp.renameTo(target)
         return target
