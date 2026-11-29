@@ -51,6 +51,18 @@ class Prefs(context: Context) {
     val screenOn: String get() = str("screen_on", "07:00")
     val screenOff: String get() = str("screen_off", "23:30")
 
+    /** Programmi settimanali (più fasce per giorno). Se mancano derivano dalla fascia unica delle versioni ≤ 0.6. */
+    val photoSchedule: WeeklySchedule
+        get() = sp.getString("photo_windows", null)?.let { WeeklySchedule.parse(it) }
+            ?: WeeklySchedule.everyDay(slideshowStart, slideshowEnd)
+    val screenSchedule: WeeklySchedule
+        get() = sp.getString("screen_windows", null)?.let { WeeklySchedule.parse(it) }
+            ?: WeeklySchedule.everyDay(screenOn, screenOff)
+
+    fun saveSchedule(kind: String, s: WeeklySchedule) {
+        sp.edit().putString(if (kind == "screen") "screen_windows" else "photo_windows", s.serialize()).apply()
+    }
+
     // --- Luminosità ---
     val brightnessMode: String get() = str("brightness_mode", "off")   // off|auto|sensor|camera|ha
     val brightnessMin: Int get() = int("brightness_min", 10).coerceIn(1, 100)

@@ -77,39 +77,12 @@
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/cat_schedule">
-        <SwitchPreferenceCompat
-            app:key="slideshow_schedule"
-            app:title="@string/pref_slideshow_schedule"
-            app:summary="@string/pref_slideshow_schedule_sum"
-            app:defaultValue="false" />
-        <EditTextPreference
-            app:key="slideshow_start"
-            app:dependency="slideshow_schedule"
-            app:title="@string/pref_slideshow_start"
-            app:defaultValue="07:00"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="slideshow_end"
-            app:dependency="slideshow_schedule"
-            app:title="@string/pref_slideshow_end"
-            app:defaultValue="23:00"
-            app:useSimpleSummaryProvider="true" />
-        <SwitchPreferenceCompat
-            app:key="screen_schedule"
-            app:title="@string/pref_screen_schedule"
-            app:defaultValue="false" />
-        <EditTextPreference
-            app:key="screen_on"
-            app:dependency="screen_schedule"
-            app:title="@string/pref_screen_on"
-            app:defaultValue="07:00"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="screen_off"
-            app:dependency="screen_schedule"
-            app:title="@string/pref_screen_off"
-            app:defaultValue="23:30"
-            app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:key="action_schedule_photo"
+            app:title="@string/pref_schedule_photo" />
+        <Preference
+            app:key="action_schedule_screen"
+            app:title="@string/pref_schedule_screen" />
         <Preference
             app:key="action_admin"
             app:title="@string/pref_admin" />

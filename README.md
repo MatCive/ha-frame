@@ -12,7 +12,7 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 | Luminosità automatica | La luminosità segue la luce della stanza: sensore di luce del tablet, fotocamera frontale (se manca il sensore), un sensore di Home Assistant o la posizione del sole; oppure la imposta un'automazione. |
 | Aggiornamenti automatici | Controlla periodicamente un tuo spazio (es. Cloudflare R2), verifica e installa le nuove versioni e riapre la cornice. Verifica e installazione anche a mano da *Impostazioni → Aggiornamenti*. Vedi [UPDATES.md](UPDATES.md). |
 | Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
-| Schermo on/off programmato | Spegne e riaccende lo schermo agli orari impostati. Se lo accendi a mano fuori orario resta acceso per 3 minuti. |
+| Programmi settimanali | Per ogni giorno della settimana **più fasce orarie** per le foto e per l'accensione dello schermo (es. feriali 7–9 e 17–23:30, weekend 8–24). Se accendi lo schermo a mano fuori orario resta acceso per 3 minuti. |
 
 ## Gesti sulla cornice
 
@@ -114,6 +114,7 @@ il PIN foto o quello di amministrazione.
 | GET | `/api/status` | batteria, ricarica, schermo, modalità, numero foto, spazio libero |
 | POST | `/api/screen/on` · `/api/screen/off` | accende / spegne lo schermo |
 | POST | `/api/slideshow/next` · `/api/slideshow/prev` | foto successiva / precedente |
+| GET/POST | `/api/schedule` | programmi settimanali; POST con `screen=`, `photos=`, `screen_enabled=`, `photos_enabled=` (formato `1=07:00-09:00,17:00-23:30;6=08:00-00:00`, 1 = lunedì) |
 | POST | `/api/brightness?value=0..100` · `?value=auto` | imposta la luminosità / torna alla regolazione automatica |
 | POST | `/api/charge/on` · `/api/charge/off` | forza la ricarica (secondo la modalità impostata) |
 | GET | `/api/photos` | elenco foto |

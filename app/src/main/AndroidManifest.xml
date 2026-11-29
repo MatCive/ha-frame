@@ -80,6 +80,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ScheduleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.HAFrame" />
+
+        <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title"

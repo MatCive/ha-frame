@@ -76,6 +76,8 @@ class WebServer(
             uri == "/api/slideshow/next" && method == Method.POST -> { FrameState.post(FrameState.Command.NEXT); ok() }
             uri == "/api/slideshow/prev" && method == Method.POST -> { FrameState.post(FrameState.Command.PREV); ok() }
             uri == "/api/brightness" && method == Method.POST -> brightness(s)
+            uri == "/api/schedule" && method == Method.GET -> json(Response.Status.OK, scheduleJson())
+            uri == "/api/schedule" && method == Method.POST -> setSchedule(s)
             uri == "/api/logs" -> newFixedLengthResponse(
                 Response.Status.OK, "text/plain; charset=utf-8", Diagnostics.report(ctx)
             ).apply { addHeader("Content-Disposition", "attachment; filename=haframe-log.txt") }
@@ -89,6 +91,27 @@ class WebServer(
             uri == "/api/charge/off" && method == Method.POST -> { charge.apply(Prefs(ctx), false); ok() }
             else -> notFound()
         }
+    }
+
+    /** Programmi settimanali nel formato "1=07:00-09:00,17:00-23:30;6=08:00-00:00" (1 = lunedì). */
+    private fun scheduleJson(): JSONObject {
+        val p = Prefs(ctx)
+        return JSONObject()
+            .put("photos_enabled", p.slideshowScheduleEnabled).put("photos", p.photoSchedule.serialize())
+            .put("screen_enabled", p.screenScheduleEnabled).put("screen", p.screenSchedule.serialize())
+    }
+
+    /** POST /api/schedule?screen=...&screen_enabled=true&photos=...&photos_enabled=false (tutti facoltativi). */
+    private fun setSchedule(s: IHTTPSession): Response {
+        val p = Prefs(ctx)
+        fun param(name: String) = s.parameters[name]?.firstOrNull()
+        val edit = p.sp.edit()
+        param("photos")?.let { edit.putString("photo_windows", WeeklySchedule.parse(it).serialize()) }
+        param("screen")?.let { edit.putString("screen_windows", WeeklySchedule.parse(it).serialize()) }
+        param("photos_enabled")?.let { edit.putBoolean("slideshow_schedule", it.toBoolean()) }
+        param("screen_enabled")?.let { edit.putBoolean("screen_schedule", it.toBoolean()) }
+        edit.apply()
+        return json(Response.Status.OK, scheduleJson())
     }
 
     private fun updateStatus(): JSONObject = JSONObject()

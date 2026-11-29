@@ -104,7 +104,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
         when (key) {
             "web_port" -> startServer()
-            "screen_schedule", "screen_on", "screen_off" -> AlarmScheduler.scheduleAll(this)
+            "screen_schedule", "screen_on", "screen_off", "screen_windows" -> AlarmScheduler.scheduleAll(this)
             "ha_url", "open_mode", "keep_ha_loaded" -> HaWebView.reset()
             "brightness_mode", "brightness_min", "brightness_max", "brightness_ha_entity", "ha_token" ->
                 BrightnessController.restart()

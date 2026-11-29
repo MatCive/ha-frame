@@ -66,9 +66,11 @@ object AlarmScheduler {
         am.cancel(wake); am.cancel(sleep)
 
         val p = Prefs(ctx)
-        if (!p.screenScheduleEnabled) return
-        Schedule.nextOccurrence(p.screenOn)?.let { set(am, it, wake) }
-        Schedule.nextOccurrence(p.screenOff)?.let { set(am, it, sleep) }
+        val schedule = p.screenSchedule
+        if (!p.screenScheduleEnabled || schedule.isEmpty) return
+        val now = System.currentTimeMillis()
+        schedule.nextEdge(now, turningOn = true)?.let { set(am, it, wake) }
+        schedule.nextEdge(now, turningOn = false)?.let { set(am, it, sleep) }
     }
 
     private fun set(am: AlarmManager, at: Long, pi: PendingIntent) {

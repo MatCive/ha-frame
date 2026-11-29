@@ -45,9 +45,14 @@ object Schedule {
         return cal.timeInMillis
     }
 
-    fun screenShouldBeOn(p: Prefs): Boolean =
-        !p.screenScheduleEnabled || isWithin(p.screenOn, p.screenOff)
+    /** Programma attivo e non vuoto: altrimenti si considera sempre acceso (mai bloccare il tablet). */
+    fun screenShouldBeOn(p: Prefs): Boolean {
+        val s = p.screenSchedule
+        return !p.screenScheduleEnabled || s.isEmpty || s.isActive()
+    }
 
-    fun slideshowActive(p: Prefs): Boolean =
-        !p.slideshowScheduleEnabled || isWithin(p.slideshowStart, p.slideshowEnd)
+    fun slideshowActive(p: Prefs): Boolean {
+        val s = p.photoSchedule
+        return !p.slideshowScheduleEnabled || s.isEmpty || s.isActive()
+    }
 }

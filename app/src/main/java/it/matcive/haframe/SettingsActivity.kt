@@ -45,7 +45,6 @@ class SettingsActivity : AppCompatActivity() {
             setupBrightness()
             setupUpdates()
             listOf("brightness_min", "brightness_max").forEach { numeric(it) }
-            listOf("slideshow_start", "slideshow_end", "screen_on", "screen_off").forEach { time(it) }
 
             findPreference<EditTextPreference>("ha_token")?.apply {
                 setOnBindEditTextListener {
@@ -56,6 +55,8 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
 
+            action("action_schedule_photo") { openSchedule("photo") }
+            action("action_schedule_screen") { openSchedule("screen") }
             action("action_setup") { startActivity(Intent(requireContext(), SetupActivity::class.java)) }
             action("action_upload_qr") { showUploadQr() }
             action("action_upload_info") { showUploadQr() }
@@ -90,6 +91,7 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 } ?: "—"
             setupOpenMode()   // un'app potrebbe essere stata installata/disinstallata nel frattempo
+            updateScheduleSummaries()
             handler.post(statusRunnable)
         }
 
@@ -110,6 +112,28 @@ class SettingsActivity : AppCompatActivity() {
         private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) toast(getString(R.string.camera_permission_denied))
             BrightnessController.restart()
+        }
+
+        // ------------------------------------------------------------ programmi settimanali
+
+        private fun openSchedule(kind: String) =
+            startActivity(Intent(requireContext(), ScheduleActivity::class.java).putExtra(ScheduleActivity.EXTRA_KIND, kind))
+
+        private fun updateScheduleSummaries() {
+            val p = Prefs(requireContext())
+            val loc = androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0] ?: java.util.Locale.getDefault()
+            val names = java.text.DateFormatSymbols.getInstance(loc).shortWeekdays
+            val first = (java.util.Calendar.getInstance(loc).firstDayOfWeek + 5) % 7 + 1
+            val order = (0..6).map { (first - 1 + it) % 7 + 1 }
+            fun summary(enabled: Boolean, s: WeeklySchedule, offRes: Int) = when {
+                !enabled -> getString(R.string.schedule_disabled)
+                s.isEmpty -> getString(R.string.schedule_empty)
+                else -> s.summary({ names[it % 7 + 1].replaceFirstChar { c -> c.uppercase(loc) } }, order, getString(offRes))
+            }
+            findPreference<Preference>("action_schedule_photo")?.summary =
+                summary(p.slideshowScheduleEnabled, p.photoSchedule, R.string.schedule_off_short_photo)
+            findPreference<Preference>("action_schedule_screen")?.summary =
+                summary(p.screenScheduleEnabled, p.screenSchedule, R.string.schedule_off_short_screen)
         }
 
         // ------------------------------------------------------------ aggiornamenti
@@ -331,20 +355,6 @@ class SettingsActivity : AppCompatActivity() {
                 setOnBindEditTextListener {
                     it.inputType = InputType.TYPE_CLASS_NUMBER
                     it.setSelection(it.text.length)
-                }
-            }
-        }
-
-        private fun time(key: String) {
-            findPreference<EditTextPreference>(key)?.apply {
-                setOnBindEditTextListener {
-                    it.inputType = InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_TIME
-                    it.setSelection(it.text.length)
-                }
-                setOnPreferenceChangeListener { _, value ->
-                    val ok = Schedule.isValid(value.toString())
-                    if (!ok) toast(getString(R.string.invalid_time))
-                    ok
                 }
             }
         }
