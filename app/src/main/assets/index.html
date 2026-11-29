@@ -87,6 +87,7 @@
       <button data-cmd="slideshow/next" data-i18n="next"></button>
       <button data-cmd="screen/on" data-i18n="screen_on"></button>
       <button data-cmd="screen/off" data-i18n="screen_off"></button>
+      <button data-cmd="settings/open" data-i18n="open_settings"></button>
       <button id="logsBtn" data-i18n="logs"></button>
     </div>
   </section>
@@ -130,7 +131,7 @@ const I18N = {
     charge_modes: { off: 'not managed', ha_switch: 'smart plug', root: 'root' },
     mode: 'Mode', screen: 'screen', on: 'on', off: 'off',
     modes: { slideshow: 'Photos', clock: 'Clock', sleep: 'Off' },
-    photos: 'Photos', free: 'Free space', logs: 'Download diagnostic log',
+    photos: 'Photos', free: 'Free space', logs: 'Download diagnostic log', open_settings: 'Open settings on the tablet',
   },
   it: {
     subtitle: 'Cornice digitale e pannello Home Assistant',
@@ -151,7 +152,7 @@ const I18N = {
     charge_modes: { off: 'non gestita', ha_switch: 'presa smart', root: 'root' },
     mode: 'Modalità', screen: 'schermo', on: 'acceso', off: 'spento',
     modes: { slideshow: 'Foto', clock: 'Orologio', sleep: 'Spento' },
-    photos: 'Foto', free: 'Spazio libero', logs: 'Scarica log diagnostico',
+    photos: 'Foto', free: 'Spazio libero', logs: 'Scarica log diagnostico', open_settings: 'Apri impostazioni sul tablet',
   },
 };
 const LANG = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => I18N[l]) || 'en';

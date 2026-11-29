@@ -1,6 +1,7 @@
 package it.matcive.haframe
 
 import android.content.Context
+import android.content.Intent
 import android.os.StatFs
 import fi.iki.elonen.NanoHTTPD
 import org.json.JSONArray
@@ -76,6 +77,14 @@ class WebServer(
             uri == "/api/slideshow/next" && method == Method.POST -> { FrameState.post(FrameState.Command.NEXT); ok() }
             uri == "/api/slideshow/prev" && method == Method.POST -> { FrameState.post(FrameState.Command.PREV); ok() }
             uri == "/api/brightness" && method == Method.POST -> brightness(s)
+            uri == "/api/settings/open" && method == Method.POST -> {
+                // Apre le impostazioni sul tablet (richiede il PIN amministrazione, non quello del menu).
+                FrameState.wakeNow(manualMinutes = if (Schedule.screenShouldBeOn(Prefs(ctx))) 0 else 5)
+                ScreenController.wake(ctx)
+                ctx.startActivity(Intent(ctx, SettingsActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+                ok()
+            }
             uri == "/api/schedule" && method == Method.GET -> json(Response.Status.OK, scheduleJson())
             uri == "/api/schedule" && method == Method.POST -> setSchedule(s)
             uri == "/api/logs" -> newFixedLengthResponse(

@@ -10,7 +10,6 @@ import android.os.Looper
 import android.text.InputType
 import android.text.format.DateFormat
 import android.view.Gravity
-import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -28,7 +27,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
-import kotlin.math.abs
 
 /**
  * Cornice digitale a schermo intero.
@@ -123,34 +121,19 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupGestures() {
-        val detector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent): Boolean {
-                Diagnostics.log("touch down mode=$mode")
-                return true
-            }
-
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+        // Gesti tolleranti ai disturbi del touchscreen (es. con alimentatori/cavi di sola alimentazione).
+        val touch = FrameTouchHandler(
+            this,
+            onTap = {
+                Diagnostics.log("tap mode=$mode")
                 if (mode == FrameState.Mode.SLEEP) FrameState.wakeByUser(prefs) else openHomeAssistant()
-                return true
+            },
+            onLongPress = { openSettingsWithPin() },
+            onSwipe = { toLeft ->
+                if (mode == FrameState.Mode.SLIDESHOW) { if (toLeft) showNext() else showPrevious() }
             }
-
-            override fun onLongPress(e: MotionEvent) {
-                Diagnostics.log("long press → settings")
-                openSettingsWithPin()
-            }
-
-            override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
-                if (mode != FrameState.Mode.SLIDESHOW || e1 == null) return false
-                val dx = e2.x - e1.x
-                if (abs(dx) < 120 || abs(dx) < abs(e2.y - e1.y)) return false
-                if (dx < 0) showNext() else showPrevious()
-                return true
-            }
-        })
-        findViewById<View>(R.id.root).setOnTouchListener { _, ev ->
-            if (ev.actionMasked == MotionEvent.ACTION_CANCEL) Diagnostics.log("touch cancelled")
-            detector.onTouchEvent(ev)
-        }
+        )
+        findViewById<View>(R.id.root).setOnTouchListener { _, ev -> touch.onTouchEvent(ev) }
     }
 
     override fun onResume() {
