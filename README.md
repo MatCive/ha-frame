@@ -9,6 +9,7 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 | Caricamento foto da remoto | Il tablet espone una pagina web (`http://IP-TABLET:8080`), raggiungibile anche con un **QR code** (eventualmente fisso in un angolo della cornice): trascini le foto da PC o smartphone, le vedi in galleria, le elimini. Protetta da un **PIN dedicato**. |
 | Batteria sempre in carica | Mantiene la batteria tra due soglie (default **40–80%**) spegnendo e riaccendendo una **presa smart** tramite Home Assistant (oppure, con root, il caricatore). |
 | Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. La dashboard viene **precaricata e tenuta in memoria**, quindi si apre all'istante senza ricaricare. In alternativa puoi scegliere un browser o un'app kiosk (es. Kiosk Browser, Fully Kiosk): l'elenco mostra solo quelle installate. |
+| Luminosità automatica | La luminosità segue la luce della stanza: sensore di luce del tablet, fotocamera frontale (se manca il sensore), un sensore di Home Assistant o la posizione del sole; oppure la imposta un'automazione. |
 | Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
 | Schermo on/off programmato | Spegne e riaccende lo schermo agli orari impostati. Se lo accendi a mano fuori orario resta acceso per 3 minuti. |
 
@@ -84,6 +85,24 @@ al 100% gonfia e rovina la batteria in pochi mesi, quindi HA Frame offre tre mod
 3. **Disattivato** – lo stato della batteria è comunque disponibile su `/api/status`, così puoi gestire tutto da un'automazione HA
    (esempio sotto).
 
+## Luminosità che segue la luce dell'ambiente
+
+*Impostazioni → Luminosità dello schermo → Segui la luce dell'ambiente*:
+
+| Sorgente | Come funziona | Note |
+|---|---|---|
+| **Automatico** | usa il sensore di luce se c'è, altrimenti la fotocamera | consigliato |
+| **Sensore di luce del tablet** | lo stesso sensore della luminosità automatica di Android | preciso, nessun permesso, consumo trascurabile |
+| **Fotocamera frontale** | una misura al minuto: apre la fotocamera a bassa risoluzione per ~2 s e stima la luce da tempo di esposizione, ISO e luminosità media | serve il permesso fotocamera; nessuna immagine viene salvata o inviata. Su alcune fotocamere vecchie la stima è approssimativa |
+| **Home Assistant** | legge ogni minuto un sensore di illuminamento in lux (es. sensori di movimento Hue/Aqara) oppure `sun.sun` (altezza del sole) | serve il token di Home Assistant |
+
+La luce viene convertita in luminosità con una curva logaritmica (come la percepisce l'occhio) tra la
+**luminosità minima** e **massima** impostate: buio → minima, ~400 lux (stanza ben illuminata) → massima.
+I cambi sono graduali. In modalità orologio la luminosità è dimezzata. La voce *Misura attuale* mostra la lettura in tempo reale.
+
+Home Assistant può anche imporre la luminosità con un'automazione (vedi `rest_command.tablet_luminosita` sotto).
+Funziona sulle schermate dell'app (cornice e dashboard integrata), non su browser esterni.
+
 ## Integrazione con Home Assistant
 
 Il tablet espone una piccola API REST. Se hai impostato il **PIN amministrazione** aggiungi l'header `X-Pin: <pin>`
@@ -95,6 +114,7 @@ il PIN foto o quello di amministrazione.
 | GET | `/api/status` | batteria, ricarica, schermo, modalità, numero foto, spazio libero |
 | POST | `/api/screen/on` · `/api/screen/off` | accende / spegne lo schermo |
 | POST | `/api/slideshow/next` · `/api/slideshow/prev` | foto successiva / precedente |
+| POST | `/api/brightness?value=0..100` · `?value=auto` | imposta la luminosità / torna alla regolazione automatica |
 | POST | `/api/charge/on` · `/api/charge/off` | forza la ricarica (secondo la modalità impostata) |
 | GET | `/api/photos` | elenco foto |
 | POST | `/api/upload` | carica una foto (multipart, campo `photo`) |
@@ -130,6 +150,10 @@ rest_command:
     method: POST
   tablet_schermo_off:
     url: http://192.168.1.50:8080/api/screen/off
+    method: POST
+  tablet_luminosita:
+    # es. azione: rest_command.tablet_luminosita con data: { valore: 30 } oppure { valore: "auto" }
+    url: "http://192.168.1.50:8080/api/brightness?value={{ valore }}"
     method: POST
   tablet_foto_successiva:
     url: http://192.168.1.50:8080/api/slideshow/next
@@ -181,6 +205,7 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 - `AppLanguage` – lingua dell'app (per aggiungerne una: `res/values-XX/strings.xml` + `res/xml/locales_config.xml`)
 - `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
 - `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico
+- `BrightnessController` – luminosità da sensore di luce, fotocamera o Home Assistant
 - `HaWebView` – WebView persistente: precaricata in background e riusata a ogni apertura
 - `FrameService` – servizio sempre attivo: server web, monitor batteria, allarmi
 - `WebServer` – pagina di caricamento (`assets/index.html`) e API REST

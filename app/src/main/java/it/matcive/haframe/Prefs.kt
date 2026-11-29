@@ -51,6 +51,12 @@ class Prefs(context: Context) {
     val screenOn: String get() = str("screen_on", "07:00")
     val screenOff: String get() = str("screen_off", "23:30")
 
+    // --- Luminosità ---
+    val brightnessMode: String get() = str("brightness_mode", "off")   // off|auto|sensor|camera|ha
+    val brightnessMin: Int get() = int("brightness_min", 10).coerceIn(1, 100)
+    val brightnessMax: Int get() = int("brightness_max", 100).coerceIn(1, 100)
+    val brightnessHaEntity: String get() = str("brightness_ha_entity", "sun.sun")
+
     // --- Batteria ---
     val chargeMode: String get() = str("charge_mode", "off")           // off | ha_switch | root
     val chargeMin: Int get() = int("charge_min", 40).coerceIn(5, 95)

@@ -75,10 +75,20 @@ class WebServer(
             }
             uri == "/api/slideshow/next" && method == Method.POST -> { FrameState.post(FrameState.Command.NEXT); ok() }
             uri == "/api/slideshow/prev" && method == Method.POST -> { FrameState.post(FrameState.Command.PREV); ok() }
+            uri == "/api/brightness" && method == Method.POST -> brightness(s)
             uri == "/api/charge/on" && method == Method.POST -> { charge.apply(Prefs(ctx), true); ok() }
             uri == "/api/charge/off" && method == Method.POST -> { charge.apply(Prefs(ctx), false); ok() }
             else -> notFound()
         }
+    }
+
+    /** POST /api/brightness?value=0..100 impone la luminosità; value=auto torna alla regolazione automatica. */
+    private fun brightness(s: IHTTPSession): Response {
+        val v = s.parameters["value"]?.firstOrNull()?.trim()
+            ?: return error(Response.Status.BAD_REQUEST, "missing_value")
+        if (v == "auto") BrightnessController.setOverride(null)
+        else BrightnessController.setOverride((v.toFloatOrNull() ?: return error(Response.Status.BAD_REQUEST, "invalid_value")) / 100f)
+        return ok()
     }
 
     // ------------------------------------------------------------ autorizzazione
@@ -146,6 +156,11 @@ class WebServer(
             .put("charge_last_action", st.lastAction)
             .put("charge_last_error", st.lastError)
             .put("screen_on", ScreenController.isScreenOn(ctx))
+            .put("brightness_mode", p.brightnessMode)
+            .put("brightness", BrightnessController.target()?.let { Math.round(it * 100) } ?: JSONObject.NULL)
+            .put("brightness_override", BrightnessController.override != null)
+            .put("ambient_lux", BrightnessController.lastLux?.toDouble() ?: JSONObject.NULL)
+            .put("ambient_source", BrightnessController.lastSource)
             .put("device_admin", ScreenController.isAdminActive(ctx))
             .put("mode", FrameState.mode.name.lowercase())
             .put("current_photo", FrameState.currentPhoto ?: JSONObject.NULL)

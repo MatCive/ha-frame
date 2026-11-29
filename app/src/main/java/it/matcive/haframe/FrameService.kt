@@ -96,6 +96,8 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
             "web_port" -> startServer()
             "screen_schedule", "screen_on", "screen_off" -> AlarmScheduler.scheduleAll(this)
             "ha_url", "open_mode", "keep_ha_loaded" -> HaWebView.reset()
+            "brightness_mode", "brightness_min", "brightness_max", "brightness_ha_entity", "ha_token" ->
+                BrightnessController.restart()
         }
         FrameState.post(FrameState.Command.REEVALUATE)
     }

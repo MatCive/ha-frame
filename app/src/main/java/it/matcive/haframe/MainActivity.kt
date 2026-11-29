@@ -65,6 +65,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private var cornerQrUrl: String? = null
 
     private val nextRunnable = Runnable { showNext() }
+    private val brightness by lazy { ScreenBrightness(window) }
+    private val brightnessListener = BrightnessController.Listener { applyBrightness() }
     private val preloadRunnable = Runnable { if (mode != FrameState.Mode.SLEEP) HaWebView.preload(this) }
     private val tickRunnable = object : Runnable {
         override fun run() {
@@ -142,6 +144,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         resumed = true
         hideSystemUi()
         FrameState.addListener(this)
+        BrightnessController.start(this)
+        BrightnessController.addListener(brightnessListener)
         mode = null           // forza il ricalcolo
         // Precarico Home Assistant in background, così il tocco lo apre all'istante.
         handler.removeCallbacks(preloadRunnable)
@@ -153,6 +157,9 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     override fun onPause() {
         resumed = false
         FrameState.removeListener(this)
+        BrightnessController.removeListener(brightnessListener)
+        BrightnessController.stop()
+        brightness.cancel()
         handler.removeCallbacks(tickRunnable)
         handler.removeCallbacks(nextRunnable)
         handler.removeCallbacks(preloadRunnable)
@@ -200,7 +207,6 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         when (m) {
             FrameState.Mode.SLIDESHOW -> {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
                 sleepOverlay.visibility = View.GONE
                 clockPanel.visibility = View.GONE
                 slideshow.visibility = View.VISIBLE
@@ -209,7 +215,6 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
             }
             FrameState.Mode.CLOCK -> {
                 window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                lp.screenBrightness = 0.15f
                 handler.removeCallbacks(nextRunnable)
                 slideshow.clear(); index = -1
                 slideshow.visibility = View.GONE
@@ -228,14 +233,27 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 clockOverlay.visibility = View.GONE
                 sleepOverlay.visibility = View.VISIBLE
                 // Senza "amministratore dispositivo" lo schermo resta nero con luminosità minima.
-                lp.screenBrightness = 0.01f
                 if (resumed && previous != null && !ScreenController.turnOff(this)) {
                     Toast.makeText(this, R.string.sleep_no_admin, Toast.LENGTH_LONG).show()
                 }
             }
         }
         window.attributes = lp
+        applyBrightness()
         updateCornerQr()
+    }
+
+    /**
+     * Foto: luminosità che segue l'ambiente (o di sistema se disattivata).
+     * Orologio: metà della luminosità ambiente. Spento senza amministratore: minimo.
+     */
+    private fun applyBrightness() {
+        val ambient = BrightnessController.target()
+        brightness.set(when (mode) {
+            FrameState.Mode.SLEEP -> 0.01f
+            FrameState.Mode.CLOCK -> ambient?.let { (it * 0.5f).coerceAtLeast(0.02f) } ?: 0.15f
+            else -> ambient
+        })
     }
 
     // ---------------------------------------------------------------- slideshow

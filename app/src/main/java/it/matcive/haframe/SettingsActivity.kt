@@ -9,6 +9,7 @@ import android.text.InputType
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.EditTextPreference
@@ -40,6 +41,8 @@ class SettingsActivity : AppCompatActivity() {
             pin("upload_pin", secret = false, emptySummary = R.string.pref_upload_pin_none)
             setupOpenMode()
             setupLanguage()
+            setupBrightness()
+            listOf("brightness_min", "brightness_max").forEach { numeric(it) }
             listOf("slideshow_start", "slideshow_end", "screen_on", "screen_off").forEach { time(it) }
 
             findPreference<EditTextPreference>("ha_token")?.apply {
@@ -85,6 +88,85 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 } ?: "—"
             setupOpenMode()   // un'app potrebbe essere stata installata/disinstallata nel frattempo
+            handler.post(statusRunnable)
+        }
+
+        override fun onPause() {
+            handler.removeCallbacks(statusRunnable)
+            super.onPause()
+        }
+
+        private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        private val statusRunnable = object : Runnable {
+            override fun run() {
+                updateBrightnessStatus()
+                handler.postDelayed(this, 2000)
+            }
+        }
+
+        private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) toast(getString(R.string.camera_permission_denied))
+            BrightnessController.restart()
+        }
+
+        private fun setupBrightness() {
+            val ctx = requireContext()
+            val hasSensor = BrightnessController.hasLightSensor(ctx)
+            findPreference<ListPreference>("brightness_mode")?.apply {
+                entries = arrayOf(
+                    getString(R.string.bright_off),
+                    getString(R.string.bright_auto),
+                    getString(R.string.bright_sensor) + if (hasSensor) "" else getString(R.string.bright_no_sensor_suffix),
+                    getString(R.string.bright_camera),
+                    getString(R.string.bright_ha)
+                )
+                entryValues = arrayOf("off", "auto", "sensor", "camera", "ha")
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                setOnPreferenceChangeListener { _, value ->
+                    val needsCamera = value == "camera" || (value == "auto" && !hasSensor)
+                    if (needsCamera && !BrightnessController.hasCameraPermission(ctx)) {
+                        cameraPermission.launch(android.Manifest.permission.CAMERA)
+                    }
+                    true
+                }
+            }
+            findPreference<EditTextPreference>("brightness_ha_entity")?.summaryProvider =
+                Preference.SummaryProvider<EditTextPreference> { p ->
+                    getString(R.string.pref_brightness_entity_sum, p.text?.ifBlank { null } ?: "sun.sun")
+                }
+        }
+
+        private fun updateBrightnessStatus() {
+            val pref = findPreference<Preference>("action_brightness_status") ?: return
+            val ctx = requireContext()
+            val p = Prefs(ctx)
+            val target = BrightnessController.target()
+            val lux = BrightnessController.lastLux
+            val err = BrightnessController.lastError
+            pref.summary = when {
+                BrightnessController.override != null ->
+                    getString(R.string.bright_status_override, Math.round((target ?: 0f) * 100))
+                p.brightnessMode == "off" -> getString(R.string.bright_off)
+                p.brightnessMode == "sensor" && !BrightnessController.hasLightSensor(ctx) ->
+                    getString(R.string.bright_status_no_sensor)
+                err.isNotEmpty() && lux == null -> when (err) {
+                    "camera_permission", "no_source" -> getString(R.string.camera_permission_denied)
+                    "no_sensor" -> getString(R.string.bright_status_no_sensor)
+                    "token" -> getString(R.string.charge_err_token)
+                    else -> getString(R.string.bright_status_error, err)
+                }
+                lux != null && target != null -> getString(
+                    R.string.bright_status,
+                    if (lux < 10) String.format(java.util.Locale.ROOT, "%.1f", lux) else Math.round(lux).toString(),
+                    getString(when (BrightnessController.lastSource) {
+                        "camera" -> R.string.bright_src_camera
+                        "ha" -> R.string.bright_src_ha
+                        else -> R.string.bright_src_sensor
+                    }),
+                    Math.round(target * 100)
+                )
+                else -> getString(R.string.bright_status_none)
+            }
         }
 
         /** "Al tocco apri con": browser integrato, browser predefinito e solo le app installate. */

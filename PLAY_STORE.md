@@ -40,6 +40,7 @@ Nella Play Console attiva **Play App Signing** e carica l'`.aab`. Conserva la ch
 | **Servizio in primo piano `specialUse`** | Motivo: server web locale per caricare le foto dalla rete di casa e gestione della ricarica di un tablet usato come cornice sempre accesa. La Console chiede anche un breve video che mostri la funzione. |
 | **Amministratore dispositivo** | Usato solo per `force-lock` (spegnere lo schermo agli orari scelti dall'utente). È attivato dall'utente e spiegato nell'app prima della richiesta. |
 | **Allarmi esatti** (`SCHEDULE_EXACT_ALARM`) | Accensione/spegnimento dello schermo agli orari impostati. Se l'utente non concede il permesso l'app usa allarmi non esatti. |
+| **Fotocamera** (`CAMERA`) | Facoltativa: misura della luce ambiente quando il tablet non ha il sensore di luce. Richiesta solo se l'utente sceglie questa modalità; nessuna immagine salvata o trasmessa. Va indicata nella sezione Sicurezza dei dati come “non raccolta”. |
 | **App Home (launcher)** | La categoria HOME è facoltativa: l'utente sceglie se usare HA Frame come schermata principale (kiosk). |
 | **Sicurezza dei dati** | Nessun dato raccolto né condiviso con terzi; tutto resta sul dispositivo e nella rete locale (vedi bozza privacy sotto). |
 | **Destinatari** | Adulti; nessun contenuto per bambini. |
@@ -65,6 +66,8 @@ per dispositivi con root.
 > access token entered by the user are stored only on the device and are sent only to the user's own
 > Home Assistant server. The app has no analytics, advertising or crash-reporting services.
 > The built-in web server is reachable only from the local network and is protected by a PIN.
+> If the user enables the camera-based brightness option, the front camera is opened briefly to measure
+> ambient light; frames are processed in memory only and are never saved or transmitted.
 
 ## 5. Prima della pubblicazione
 

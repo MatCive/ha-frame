@@ -26,6 +26,8 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
     private lateinit var prefs: Prefs
     private val handler = Handler(Looper.getMainLooper())
     private val idleRunnable = Runnable { finish() }
+    private val brightness by lazy { ScreenBrightness(window) }
+    private val brightnessListener = BrightnessController.Listener { brightness.set(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,12 +77,17 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
     override fun onResume() {
         super.onResume()
         FrameState.addListener(this)
+        BrightnessController.start(this)
+        BrightnessController.addListener(brightnessListener)
         hideSystemUi()
         resetIdle()
     }
 
     override fun onPause() {
         FrameState.removeListener(this)
+        BrightnessController.removeListener(brightnessListener)
+        BrightnessController.stop()
+        brightness.cancel()
         handler.removeCallbacks(idleRunnable)
         super.onPause()
     }

@@ -149,6 +149,31 @@
             app:dialogMessage="@string/pref_token_msg" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/cat_brightness">
+        <!-- Voci riempite a runtime (il sensore di luce compare solo se presente) -->
+        <ListPreference
+            app:key="brightness_mode"
+            app:title="@string/pref_brightness_mode"
+            app:defaultValue="off" />
+        <Preference
+            app:key="action_brightness_status"
+            app:title="@string/pref_brightness_status" />
+        <EditTextPreference
+            app:key="brightness_min"
+            app:title="@string/pref_brightness_min"
+            app:defaultValue="10"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="brightness_max"
+            app:title="@string/pref_brightness_max"
+            app:defaultValue="100"
+            app:useSimpleSummaryProvider="true" />
+        <EditTextPreference
+            app:key="brightness_ha_entity"
+            app:title="@string/pref_brightness_entity"
+            app:defaultValue="sun.sun" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/cat_battery">
         <Preference
             app:key="action_battery_status"
