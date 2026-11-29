@@ -43,6 +43,9 @@
     <string name="setup_step2_label">Passo 2 di 2</string>
     <string name="setup_step2_title">Carica le tue foto</string>
     <string name="setup_step2_text">Inquadra il QR code con la fotocamera dello smartphone (collegato alla stessa rete Wi‑Fi) per aprire la pagina da cui caricare le foto. Lo trovi anche nelle impostazioni.</string>
+    <string name="setup_overlay_title">Sopra le foto</string>
+    <string name="setup_show_time">Mostra l\'ora</string>
+    <string name="setup_show_date">Mostra la data</string>
     <string name="setup_back">Indietro</string>
     <string name="setup_finish">Inizia</string>
 

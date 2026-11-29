@@ -5,10 +5,10 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 
 | Funzione | Come funziona |
 |---|---|
-| Cornice digitale | Foto a schermo intero con transizioni (dissolvenza, scorrimento, zoom), effetto Ken Burns, sfondo sfocato, orologio. Fascia oraria opzionale (fuori fascia mostra un orologio). |
+| Cornice digitale | Foto a schermo intero con transizioni (dissolvenza, scorrimento, zoom), effetto Ken Burns, sfondo sfocato, ora e data (attivabili separatamente). Fascia oraria opzionale (fuori fascia mostra un orologio). |
 | Caricamento foto da remoto | Il tablet espone una pagina web (`http://IP-TABLET:8080`): trascini le foto da PC o smartphone, le vedi in galleria, le elimini. PIN opzionale. |
 | Batteria sempre in carica | Mantiene la batteria tra due soglie (default **40–80%**) spegnendo e riaccendendo una **presa smart** tramite Home Assistant (oppure, con root, il caricatore). |
-| Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. In alternativa apre un'app esterna (es. Kiosk Browser). |
+| Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. La dashboard viene **precaricata e tenuta in memoria**, quindi si apre all'istante senza ricaricare. In alternativa apre un'app esterna (es. Kiosk Browser). |
 | Schermo on/off programmato | Spegne e riaccende lo schermo agli orari impostati. Se lo accendi a mano fuori orario resta acceso per 3 minuti. |
 
 ## Gesti sulla cornice
@@ -26,7 +26,8 @@ che, al tocco, apre la dashboard di **Home Assistant**.
    - **Passo 1 – Home Assistant**: l'app cerca da sola il server nella rete (mDNS) e mostra gli indirizzi trovati;
      in alternativa scrivi l'indirizzo (basta l'IP: `http://` e la porta `8123` vengono aggiunti in automatico)
      e premi **Prova connessione**;
-   - **Passo 2 – Foto**: un **QR code** da inquadrare con lo smartphone apre la pagina di caricamento.
+   - **Passo 2 – Foto**: un **QR code** da inquadrare con lo smartphone apre la pagina di caricamento;
+     qui scegli anche se mostrare **ora** e **data** sopra le foto.
 
    La configurazione si può ripetere da *Impostazioni → Home Assistant → Configurazione guidata*.
 4. Tieni premuto sullo schermo per entrare nelle impostazioni e:
@@ -158,7 +159,8 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 - `MainActivity` – cornice, gesti, modalità foto/orologio/spento
 - `SlideshowView` – transizioni ed effetto Ken Burns
 - `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
-- `HomeAssistantActivity` – WebView a schermo intero con ritorno automatico
+- `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico
+- `HaWebView` – WebView persistente: precaricata in background e riusata a ogni apertura
 - `FrameService` – servizio sempre attivo: server web, monitor batteria, allarmi
 - `WebServer` – pagina di caricamento (`assets/index.html`) e API REST
 - `ChargeController` – logica 40–80% con presa smart HA o root

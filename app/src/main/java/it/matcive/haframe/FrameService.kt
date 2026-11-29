@@ -95,6 +95,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         when (key) {
             "web_port" -> startServer()
             "screen_schedule", "screen_on", "screen_off" -> AlarmScheduler.scheduleAll(this)
+            "ha_url", "open_mode", "keep_ha_loaded" -> HaWebView.reset()
         }
         FrameState.post(FrameState.Command.REEVALUATE)
     }

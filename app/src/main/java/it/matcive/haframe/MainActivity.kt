@@ -38,6 +38,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private lateinit var repo: PhotoRepository
     private lateinit var slideshow: SlideshowView
     private lateinit var clockSmall: TextView
+    private lateinit var dateSmall: TextView
+    private lateinit var clockOverlay: View
     private lateinit var clockBig: TextView
     private lateinit var dateBig: TextView
     private lateinit var clockPanel: View
@@ -60,6 +62,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private val dateFmt = SimpleDateFormat("EEEE d MMMM", Locale.ITALY)
 
     private val nextRunnable = Runnable { showNext() }
+    private val preloadRunnable = Runnable { if (mode != FrameState.Mode.SLEEP) HaWebView.preload(this) }
     private val tickRunnable = object : Runnable {
         override fun run() {
             updateClock()
@@ -75,6 +78,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         setContentView(R.layout.activity_main)
         slideshow = findViewById(R.id.slideshow)
         clockSmall = findViewById(R.id.clock_small)
+        dateSmall = findViewById(R.id.date_small)
+        clockOverlay = findViewById(R.id.clock_overlay)
         clockBig = findViewById(R.id.clock_big)
         dateBig = findViewById(R.id.date_big)
         clockPanel = findViewById(R.id.clock_panel)
@@ -131,6 +136,9 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         hideSystemUi()
         FrameState.addListener(this)
         mode = null           // forza il ricalcolo
+        // Precarico Home Assistant in background, così il tocco lo apre all'istante.
+        handler.removeCallbacks(preloadRunnable)
+        handler.postDelayed(preloadRunnable, PRELOAD_DELAY_MS)
         handler.removeCallbacks(tickRunnable)
         handler.post(tickRunnable)
     }
@@ -140,6 +148,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         FrameState.removeListener(this)
         handler.removeCallbacks(tickRunnable)
         handler.removeCallbacks(nextRunnable)
+        handler.removeCallbacks(preloadRunnable)
         super.onPause()
     }
 
@@ -203,7 +212,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 slideshow.visibility = View.GONE
                 sleepOverlay.visibility = View.GONE
                 clockPanel.visibility = View.VISIBLE
-                clockSmall.visibility = View.GONE
+                clockOverlay.visibility = View.GONE
                 emptyPanel.visibility = View.GONE
                 updateClock()
             }
@@ -213,7 +222,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 slideshow.clear(); index = -1
                 clockPanel.visibility = View.GONE
                 emptyPanel.visibility = View.GONE
-                clockSmall.visibility = View.GONE
+                clockOverlay.visibility = View.GONE
                 sleepOverlay.visibility = View.VISIBLE
                 // Senza "amministratore dispositivo" lo schermo resta nero con luminosità minima.
                 lp.screenBrightness = 0.01f
@@ -313,11 +322,20 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     private fun updateClock() {
         val now = Date()
         val t = timeFmt.format(now)
+        val d = dateFmt.format(now).replaceFirstChar { it.uppercase() }
         clockSmall.text = t
         clockBig.text = t
-        dateBig.text = dateFmt.format(now).replaceFirstChar { it.uppercase() }
-        clockSmall.visibility =
-            if (prefs.showClock && mode == FrameState.Mode.SLIDESHOW) View.VISIBLE else View.GONE
+        dateSmall.text = d
+        dateBig.text = d
+        val showTime = prefs.showClock
+        val showDate = prefs.showDate
+        clockSmall.visibility = if (showTime) View.VISIBLE else View.GONE
+        dateSmall.visibility = if (showDate) View.VISIBLE else View.GONE
+        // Data più grande se l'ora è nascosta.
+        dateSmall.textSize = if (showTime) 22f else 34f
+        dateBig.visibility = if (showDate) View.VISIBLE else View.GONE
+        clockOverlay.visibility =
+            if ((showTime || showDate) && mode == FrameState.Mode.SLIDESHOW) View.VISIBLE else View.GONE
     }
 
     // ---------------------------------------------------------------- navigazione
@@ -339,6 +357,8 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
             }
         } else {
             startActivity(Intent(this, HomeAssistantActivity::class.java))
+            @Suppress("DEPRECATION")
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
     }
 
@@ -368,5 +388,9 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
             or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             or View.SYSTEM_UI_FLAG_FULLSCREEN)
+    }
+
+    companion object {
+        private const val PRELOAD_DELAY_MS = 4000L
     }
 }

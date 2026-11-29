@@ -22,6 +22,8 @@ class Prefs(context: Context) {
     val openMode: String get() = str("open_mode", "webview")          // webview | external
     val externalPackage: String get() = str("external_package", "")
     val haIdleTimeoutSec: Int get() = int("ha_idle_timeout", 120)
+    /** Tiene Home Assistant caricato in memoria (apertura immediata). */
+    val keepHaLoaded: Boolean get() = sp.getBoolean("keep_ha_loaded", true)
 
     // --- Cornice ---
     val slideIntervalSec: Int get() = int("slide_interval", 15).coerceAtLeast(3)
@@ -31,6 +33,7 @@ class Prefs(context: Context) {
     val fillScreen: Boolean get() = sp.getBoolean("fill_screen", false)
     val shuffle: Boolean get() = sp.getBoolean("shuffle", true)
     val showClock: Boolean get() = sp.getBoolean("show_clock", true)
+    val showDate: Boolean get() = sp.getBoolean("show_date", true)
 
     // --- Orari ---
     val slideshowScheduleEnabled: Boolean get() = sp.getBoolean("slideshow_schedule", false)

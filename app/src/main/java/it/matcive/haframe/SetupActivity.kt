@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.edit
 import java.net.HttpURLConnection
 import java.net.URL
@@ -66,6 +67,8 @@ class SetupActivity : AppCompatActivity() {
         findViewById<Button>(R.id.next_button).setOnClickListener { saveAndContinue() }
         findViewById<Button>(R.id.finish_button).setOnClickListener { finishSetup() }
         findViewById<Button>(R.id.back_button).setOnClickListener { showStep(1) }
+        bindSwitch(R.id.switch_time, "show_clock", prefs.showClock)
+        bindSwitch(R.id.switch_date, "show_date", prefs.showDate)
 
         showStep(savedInstanceState?.getInt("step") ?: 1)
         if (savedInstanceState == null) startDiscovery()
@@ -86,6 +89,13 @@ class SetupActivity : AppCompatActivity() {
         step1.visibility = if (n == 1) View.VISIBLE else View.GONE
         step2.visibility = if (n == 2) View.VISIBLE else View.GONE
         if (n == 2) renderQr()
+    }
+
+    private fun bindSwitch(id: Int, key: String, value: Boolean) {
+        findViewById<SwitchCompat>(id).apply {
+            isChecked = value
+            setOnCheckedChangeListener { _, checked -> prefs.sp.edit { putBoolean(key, checked) } }
+        }
     }
 
     // ------------------------------------------------------------ passo 1

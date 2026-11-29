@@ -55,7 +55,12 @@
             app:defaultValue="true" />
         <SwitchPreferenceCompat
             app:key="show_clock"
-            app:title="Mostra l'orologio"
+            app:title="Mostra l'ora"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="show_date"
+            app:title="Mostra la data"
+            app:summary="Es. Domenica 29 novembre, sotto l'ora"
             app:defaultValue="true" />
     </PreferenceCategory>
 
@@ -122,6 +127,11 @@
             app:key="external_package"
             app:title="Pacchetto app esterna"
             app:summary="Es. com.procoit.kioskbrowser (vuoto = browser predefinito)" />
+        <SwitchPreferenceCompat
+            app:key="keep_ha_loaded"
+            app:title="Apertura immediata"
+            app:summary="Precarica Home Assistant e lo tiene in memoria tra un'apertura e l'altra (usa un po' più di RAM)"
+            app:defaultValue="true" />
         <EditTextPreference
             app:key="ha_idle_timeout"
             app:title="Ritorno alla cornice dopo (secondi di inattività)"
