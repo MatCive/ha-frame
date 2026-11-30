@@ -128,6 +128,13 @@
             app:key="brightness_mode"
             app:title="@string/pref_brightness_mode"
             app:defaultValue="off" />
+        <ListPreference
+            app:key="brightness_interval"
+            app:title="@string/pref_brightness_interval"
+            app:defaultValue="60"
+            app:entries="@array/brightness_interval_entries"
+            app:entryValues="@array/brightness_interval_values"
+            app:useSimpleSummaryProvider="true" />
         <Preference
             app:key="action_brightness_status"
             app:title="@string/pref_brightness_status" />
@@ -231,6 +238,9 @@
         <Preference
             app:key="action_battery_opt"
             app:title="@string/pref_battery_opt" />
+        <Preference
+            app:key="action_about"
+            app:title="@string/pref_about" />
         <Preference
             app:key="action_close"
             app:title="@string/pref_close" />

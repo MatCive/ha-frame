@@ -68,6 +68,8 @@ class Prefs(context: Context) {
     val brightnessMin: Int get() = int("brightness_min", 10).coerceIn(1, 100)
     val brightnessMax: Int get() = int("brightness_max", 100).coerceIn(1, 100)
     val brightnessHaEntity: String get() = str("brightness_ha_entity", "sun.sun")
+    /** Ogni quanto misurare con fotocamera o sensore di Home Assistant (il sensore di luce è continuo). */
+    val brightnessIntervalSec: Int get() = int("brightness_interval", 60).coerceIn(15, 3600)
 
     // --- Aggiornamenti (solo variante sideload) ---
     /** URL di latest.json; vuoto = quello impostato in fase di build (BuildConfig.UPDATE_URL). */
