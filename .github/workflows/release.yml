@@ -37,7 +37,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # serve il messaggio del tag per le note di rilascio
 
@@ -58,12 +58,12 @@ jobs:
             echo "::error::Il tag $TAG non corrisponde a versionName $version in app/build.gradle.kts"; exit 1
           fi
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Chiave di firma
         env:
