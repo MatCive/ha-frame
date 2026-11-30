@@ -155,6 +155,22 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
             action("action_update_check") { onUpdateClick() }
+            // "Installa con root": attivabile solo se il tablet ha davvero il root.
+            findPreference<androidx.preference.SwitchPreferenceCompat>("update_use_root")?.setOnPreferenceChangeListener { pref, value ->
+                if (value != true) return@setOnPreferenceChangeListener true
+                toast(getString(R.string.root_checking))
+                Thread {
+                    val ok = RootShell.isAvailable(force = true)
+                    activity?.runOnUiThread {
+                        if (!ok) {
+                            (pref as androidx.preference.SwitchPreferenceCompat).isChecked = false
+                            toast(getString(R.string.root_not_available))
+                        } else toast(getString(R.string.root_ok))
+                        updateUpdateStatus()
+                    }
+                }.start()
+                true
+            }
             action("action_update_method") { showDeviceOwnerHelp() }
             action("action_device_owner_clear") { clearDeviceOwner() }
         }
@@ -202,6 +218,7 @@ class SettingsActivity : AppCompatActivity() {
                     "no_url" -> getString(R.string.update_url_missing)
                     "install_permission" -> getString(R.string.update_err_permission)
                     "sha256_mismatch", "invalid_apk" -> getString(R.string.update_err_invalid)
+                    "root_not_available", "root_timeout" -> getString(R.string.root_not_available)
                     else -> getString(R.string.update_err, Updater.lastError)
                 }
                 Updater.State.IDLE -> getString(R.string.update_installed, v)

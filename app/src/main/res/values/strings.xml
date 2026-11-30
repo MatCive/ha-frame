@@ -210,6 +210,9 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
     <string name="about_report">Report a problem or an idea</string>
     <string name="about_libraries">Open source libraries</string>
     <string name="about_not_affiliated">Not affiliated with the Home Assistant project.</string>
+    <string name="root_checking">Checking root access…</string>
+    <string name="root_ok">Root available: updates will be installed silently</string>
+    <string name="root_not_available">This tablet has no root access: updates are installed with confirmation</string>
     <string name="cat_battery">Battery (always plugged in)</string>
     <string name="pref_battery_status">Battery status</string>
     <string name="pref_charge_mode">Charge control</string>
