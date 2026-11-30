@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">HA Frame</string>
+    <string name="settings_title">HA Frame settings</string>
+    <string name="pin_hint" translatable="false">PIN</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="no_network">network not available</string>
+    <string name="external_app_missing">The selected app is not installed: opening the built-in browser</string>
+    <string name="empty_photos">No photos yet.\n\nScan the QR code with your smartphone (same Wi‑Fi network)\nor open %1$s\nto upload your photos.\n\nLong press for settings, tap for Home Assistant.</string>
+    <string name="sleep_no_admin">To really turn the screen off, enable HA Frame as device administrator in the settings.</string>
+    <string name="ha_error">Unable to open Home Assistant\n%1$s\n\n%2$s</string>
+    <string name="retry">Retry</string>
+    <string name="back_to_frame">Back to the frame</string>
+    <string name="not_set">Not set</string>
+    <string name="token_set">Set</string>
+    <string name="invalid_pin">The PIN must be 4 to 8 digits</string>
+    <string name="admin_on">Active: the screen can be turned off</string>
+    <string name="admin_off">Not active: tap to allow turning the screen off</string>
+    <string name="admin_explanation">Only used to turn the screen off at the scheduled times.</string>
+    <string name="battery_opt_ok">Battery optimization already disabled</string>
+    <string name="battery_opt_hint">Select HA Frame and choose “Don\'t optimize”</string>
+    <string name="charge_mode_off">Charge control is disabled</string>
+    <string name="command_sent">Command sent, check the status in a few seconds</string>
+    <string name="service_not_running">Service not running</string>
+    <string name="battery_status_fmt">%1$d%% · %2$s</string>
+    <string name="battery_plugged">plugged in</string>
+    <string name="battery_unplugged">not plugged in</string>
+    <string name="battery_charging"> · charging</string>
+    <string name="battery_last_action">\nLast command: %1$s</string>
+    <string name="battery_last_error">\nError: %1$s</string>
+    <string name="notif_battery"> · battery %1$d%%</string>
+    <string name="charge_on">charging ON</string>
+    <string name="charge_off">charging OFF</string>
+    <string name="charge_err_disabled">Charge control is disabled</string>
+    <string name="charge_err_entity">Smart plug entity not set (e.g. switch.tablet_plug)</string>
+    <string name="charge_err_token">Home Assistant token missing</string>
+    <string name="charge_err_no_node">No known charge control found on this tablet</string>
+    <string name="charge_err_su">su command failed (code %1$d): root granted?</string>
+    <string name="charge_err_http">Home Assistant replied HTTP %1$d</string>
+    <string name="qr_description">QR code of the photo upload page</string>
+    <string name="qr_dialog_title">Upload photos from your smartphone</string>
+    <string name="qr_dialog_pin">Upload PIN: %1$s</string>
+    <string name="qr_corner_label">Upload photos</string>
+    <string name="setup_title">Setup</string>
+    <string name="setup_language">Language: %1$s</string>
+    <string name="setup_step1_label">Step 1 of 2</string>
+    <string name="setup_step1_title">Where is Home Assistant?</string>
+    <string name="setup_step1_text">Enter the address of your Home Assistant server or pick one of those found automatically on your network. If you type only the IP address, port 8123 is added.</string>
+    <string name="setup_url_hint">e.g. http://192.168.1.10:8123</string>
+    <string name="setup_url_invalid">Invalid address</string>
+    <string name="setup_test">Test connection</string>
+    <string name="setup_test_ok">✓ Home Assistant reachable</string>
+    <string name="setup_test_not_ha">The server answers (HTTP %1$d) but it does not look like Home Assistant</string>
+    <string name="setup_test_fail">Not reachable: %1$s</string>
+    <string name="setup_found_title">Found on your network</string>
+    <string name="setup_found_item">Use %1$s</string>
+    <string name="setup_none_found">No server found automatically: enter the address manually.</string>
+    <string name="setup_search">Search again</string>
+    <string name="setup_searching">Searching…</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_step2_label">Step 2 of 2</string>
+    <string name="setup_step2_title">Upload your photos</string>
+    <string name="setup_step2_text">Scan the QR code with your smartphone camera (connected to the same Wi‑Fi network) to open the page where you can upload photos. You can also find it in the settings.</string>
+    <string name="setup_pin_title">Upload PIN</string>
+    <string name="setup_pin_text">Whoever uploads photos must enter this PIN: share it only with people you trust.</string>
+    <string name="setup_pin_change">Change</string>
+    <string name="setup_overlay_title">On top of the photos</string>
+    <string name="setup_show_time">Show the time</string>
+    <string name="setup_show_date">Show the date</string>
+    <string name="setup_show_qr">QR code in a corner</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_finish">Start</string>
+    <string name="lang_system">System language</string>
+    <string name="cat_upload">Photo upload</string>
+    <string name="pref_upload_address">Upload page address</string>
+    <string name="pref_upload_qr">Show the upload QR code</string>
+    <string name="pref_upload_qr_sum">Scan it with your smartphone to open the page</string>
+    <string name="pref_upload_pin">Photo upload PIN</string>
+    <string name="pref_upload_pin_sum">PIN: %1$s · required to upload, view and delete photos</string>
+    <string name="pref_upload_pin_none">No PIN: anyone on your network can upload photos</string>
+    <string name="pref_qr_corner">QR code always visible</string>
+    <string name="pref_qr_corner_sum">Small QR code on a white background in a corner of the frame</string>
+    <string name="pref_qr_corner_pos">QR code position</string>
+    <string name="pref_web_port">Web server port</string>
+    <string name="cat_frame">Digital frame</string>
+    <string name="pref_slide_interval">Duration of each photo (seconds)</string>
+    <string name="pref_transition">Transition effect</string>
+    <string name="pref_transition_ms">Transition duration (milliseconds)</string>
+    <string name="pref_ken_burns">Ken Burns effect</string>
+    <string name="pref_ken_burns_sum">Slow zoom and pan while a photo is shown</string>
+    <string name="pref_fill">Fill the screen</string>
+    <string name="pref_fill_sum">Crop the photos; when off the whole photo is shown on a blurred background</string>
+    <string name="pref_shuffle">Random order</string>
+    <string name="pref_show_clock">Show the time</string>
+    <string name="pref_show_date">Show the date</string>
+    <string name="pref_show_date_sum">Below the time</string>
+    <string name="cat_schedule">Schedule</string>
+    <string name="pref_schedule_photo">Photo times</string>
+    <string name="pref_schedule_screen">Screen on/off times</string>
+    <string name="schedule_disabled">Off: always active</string>
+    <string name="schedule_empty">No time window: always active</string>
+    <string name="schedule_off_short_photo">clock</string>
+    <string name="schedule_off_short_screen">off</string>
+    <string name="schedule_photo_title">Photo times</string>
+    <string name="schedule_screen_title">Screen on/off times</string>
+    <string name="schedule_enable_photo">Show photos only at these times</string>
+    <string name="schedule_enable_screen">Turn the screen on and off at these times</string>
+    <string name="schedule_photo_help">Outside these times, with the screen on, a large clock is shown. You can add several time windows for each day.</string>
+    <string name="schedule_screen_help">The screen is on during these times and off otherwise. A window ending after midnight continues into the next day. If you turn the screen on by hand outside these times it stays on for 3 minutes.</string>
+    <string name="schedule_add">+ Time</string>
+    <string name="schedule_copy">Copy to…</string>
+    <string name="schedule_copy_title">Copy %1$s to</string>
+    <string name="schedule_copy_weekdays">Mon–Fri</string>
+    <string name="schedule_delete">Delete</string>
+    <string name="schedule_day_off_photo">No photos (clock all day)</string>
+    <string name="schedule_day_off_screen">Screen off all day</string>
+    <string name="schedule_next_day">(next day)</string>
+    <string name="schedule_all_day">(24 hours)</string>
+    <string name="schedule_pick_start">%1$s · start</string>
+    <string name="schedule_pick_end">%1$s · end</string>
+    <string name="pref_admin">Device administrator</string>
+    <string name="pref_test_off">Test: turn the screen off now</string>
+    <string name="cat_ha" translatable="false">Home Assistant</string>
+    <string name="pref_setup">Setup wizard</string>
+    <string name="pref_setup_sum">Find Home Assistant on your network and test the connection</string>
+    <string name="pref_ha_url">Home Assistant address</string>
+    <string name="pref_open_mode">On tap open with</string>
+    <string name="open_webview">Built-in browser (recommended)</string>
+    <string name="open_default_browser">Default browser</string>
+    <string name="pref_keep_loaded">Instant opening</string>
+    <string name="pref_keep_loaded_sum">Preloads Home Assistant and keeps it in memory between openings (uses a bit more RAM)</string>
+    <string name="pref_idle">Back to the frame after (seconds of inactivity)</string>
+    <string name="pref_token">Long-lived access token</string>
+    <string name="pref_token_msg">Home Assistant user profile → Security → Long-lived access tokens. Needed to control the smart plug.</string>
+    <string name="cat_brightness">Screen brightness</string>
+    <string name="pref_brightness_mode">Follow ambient light</string>
+    <string name="bright_off">Off (system brightness)</string>
+    <string name="bright_auto">Automatic (best available source)</string>
+    <string name="bright_sensor">Tablet light sensor</string>
+    <string name="bright_camera">Front camera (one reading per minute)</string>
+    <string name="bright_ha">Home Assistant sensor or sun position</string>
+    <string name="pref_brightness_min">Minimum brightness (%)</string>
+    <string name="pref_brightness_max">Maximum brightness (%)</string>
+    <string name="pref_brightness_entity">Home Assistant entity</string>
+    <string name="pref_brightness_entity_sum">%1$s · an illuminance sensor in lux (e.g. sensor.living_room_illuminance) or sun.sun</string>
+    <string name="pref_brightness_status">Current reading</string>
+    <string name="bright_status">%1$s lux (%2$s) → brightness %3$d%%</string>
+    <string name="bright_status_override">Set by Home Assistant: %1$d%%</string>
+    <string name="bright_status_none">No reading yet: it updates while the frame is visible</string>
+    <string name="bright_status_no_sensor">This tablet has no light sensor: choose the camera or Home Assistant</string>
+    <string name="bright_status_error">Error: %1$s</string>
+    <string name="bright_src_sensor">sensor</string>
+    <string name="bright_src_camera">camera</string>
+    <string name="bright_src_ha">Home Assistant</string>
+    <string name="bright_no_sensor_suffix"> (not present)</string>
+    <string name="camera_permission_denied">Without camera permission the brightness cannot follow ambient light</string>
+    <string name="cat_updates">Updates</string>
+    <string name="pref_update_check">Check for updates</string>
+    <string name="pref_update_mode">Automatic updates</string>
+    <string name="pref_update_url">Update address (latest.json)</string>
+    <string name="pref_update_method">Installation method</string>
+    <string name="pref_update_root">Install with root</string>
+    <string name="pref_update_root_sum">Silent installation on rooted tablets (pm install via su)</string>
+    <string name="pref_device_owner_clear">Remove device owner</string>
+    <string name="pref_device_owner_clear_sum">Needed before uninstalling HA Frame. Silent updates will stop working.</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_available_title">Update %1$s available</string>
+    <string name="update_tap_to_install">Tap to install</string>
+    <string name="update_chip">⬆ Update %1$s available · tap to install</string>
+    <string name="update_chip_downloading">Downloading update… %1$d%%</string>
+    <string name="update_chip_installing">Installing update…</string>
+    <string name="update_done">Updated to version %1$s</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">No updates: %1$s is the latest version</string>
+    <string name="update_available">Version %1$s available: tap to install</string>
+    <string name="update_installed">Installed version %1$s · tap to check</string>
+    <string name="update_waiting_confirm">Confirm the installation in the system window</string>
+    <string name="update_url_missing">Set the update address first</string>
+    <string name="update_err_permission">Allow HA Frame to install apps, then try again</string>
+    <string name="update_err_invalid">The downloaded update is not valid and was discarded</string>
+    <string name="update_err">Error: %1$s</string>
+    <string name="update_dialog_versions">Installed: %1$s
+New: %2$s</string>
+    <string name="update_dialog_confirm_hint">Android will ask you to confirm the installation. The frame restarts by itself when done.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_method_owner">Silent (device owner) · tap for details</string>
+    <string name="update_method_root">Silent (root) · tap for details</string>
+    <string name="update_method_prompt">With confirmation · tap to see how to make it silent</string>
+    <string name="update_owner_help_title">Silent updates</string>
+    <string name="update_owner_help">Android lets an app update itself without confirmation only if it is the device owner (or with root).
+
+1. Remove all accounts from the tablet (Settings → Accounts), you can add them back afterwards.
+2. Enable USB debugging and connect the tablet to a computer.
+3. Run:
+adb shell dpm set-device-owner %1$s/.AdminReceiver
+
+To uninstall HA Frame later, first use “Remove device owner”.</string>
+    <string name="cat_battery">Battery (always plugged in)</string>
+    <string name="pref_battery_status">Battery status</string>
+    <string name="pref_charge_mode">Charge control</string>
+    <string name="pref_charge_min">Resume charging below (%)</string>
+    <string name="pref_charge_max">Stop charging at (%)</string>
+    <string name="pref_charge_entity">Smart plug entity</string>
+    <string name="pref_charge_entity_sum">e.g. switch.tablet_plug</string>
+    <string name="pref_test_charge_off">Test: stop charging</string>
+    <string name="pref_test_charge_on">Test: resume charging</string>
+    <string name="cat_system">System</string>
+    <string name="pref_language">Language</string>
+    <string name="pref_web_pin">Administration PIN (API)</string>
+    <string name="pref_web_pin_sum">Protects the tablet controls (screen, charging, status) used by Home Assistant and the web page</string>
+    <string name="pref_settings_pin">Settings PIN</string>
+    <string name="pref_settings_pin_sum">Asked on long press on the frame</string>
+    <string name="pref_home">Set as Home screen (kiosk)</string>
+    <string name="pref_home_sum">Choose HA Frame as the default Home app</string>
+    <string name="pref_battery_opt">Exclude from battery optimization</string>
+    <string name="pref_close">Back to the frame</string>
+    <string-array name="transition_entries">
+        <item>Random</item>
+        <item>Fade</item>
+        <item>Slide</item>
+        <item>Zoom</item>
+    </string-array>
+    <string-array name="charge_mode_entries">
+        <item>Disabled</item>
+        <item>Smart plug via Home Assistant (recommended)</item>
+        <item>Root (writes to the kernel, some tablets only)</item>
+    </string-array>
+    <string-array name="update_mode_entries">
+        <item>Off</item>
+        <item>Notify only</item>
+        <item>Download and install</item>
+    </string-array>
+    <string-array name="qr_position_entries">
+        <item>Bottom left</item>
+        <item>Top left</item>
+        <item>Top right</item>
+    </string-array>
+    <string-array name="transition_values" translatable="false">
+        <item>random</item>
+        <item>fade</item>
+        <item>slide</item>
+        <item>zoom</item>
+    </string-array>
+    <string-array name="charge_mode_values" translatable="false">
+        <item>off</item>
+        <item>ha_switch</item>
+        <item>root</item>
+    </string-array>
+    <string-array name="update_mode_values" translatable="false">
+        <item>off</item>
+        <item>notify</item>
+        <item>install</item>
+    </string-array>
+    <string-array name="qr_position_values" translatable="false">
+        <item>bottom_left</item>
+        <item>top_left</item>
+        <item>top_right</item>
+    </string-array>
+</resources>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HA Frame</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --text: #1c2228; --muted: #6b7680;
+    --accent: #03a9f4; --accent-dark: #0288d1; --danger: #e53935; --border: #e1e6ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111417; --card: #1b2025; --text: #e8edf1; --muted: #8d98a3; --border: #2a3138; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--accent); color: #fff; padding: 18px 16px; }
+  header h1 { margin: 0; font-size: 1.3rem; font-weight: 600; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 1.25rem; }
+  .stat span { color: var(--muted); font-size: .8rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; cursor: pointer; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-dark); }
+  button:disabled { opacity: .5; cursor: default; }
+  #drop { border: 2px dashed var(--border); border-radius: 14px; padding: 28px 16px; text-align: center; cursor: pointer; transition: .15s; }
+  #drop.over { border-color: var(--accent); background: rgba(3,169,244,.08); }
+  #drop p { margin: 6px 0; color: var(--muted); }
+  label.opt { display: flex; gap: 8px; align-items: center; margin-top: 12px; color: var(--muted); font-size: .9rem; }
+  .queue { margin-top: 12px; display: grid; gap: 6px; }
+  .qi { display: grid; grid-template-columns: 1fr 120px; gap: 10px; align-items: center; font-size: .85rem; }
+  .qi .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .qi.err .bar i { background: var(--danger); width: 100%; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .ph { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--bg); }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph button { position: absolute; top: 6px; right: 6px; padding: 4px 9px; background: rgba(0,0,0,.6); color: #fff; border: 0; font-size: .8rem; }
+  .ph.current { outline: 3px solid var(--accent); }
+  .muted { color: var(--muted); font-size: .9rem; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+  #lock { max-width: 360px; margin: 40px auto; text-align: center; }
+  #lock h2 { margin: 0 0 6px; }
+  #lock input[type=password] { width: 100%; font-size: 1.8rem; letter-spacing: .5em; text-align: center; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin: 16px 0 8px; }
+  #lock .err { color: var(--danger); min-height: 1.3em; font-size: .9rem; }
+  #lock button { width: 100%; padding: 12px; font-size: 1rem; }
+  .hidden { display: none !important; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  header button { background: rgba(255,255,255,.2); color: #fff; border: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>HA Frame</h1>
+    <p data-i18n="subtitle"></p>
+  </div>
+  <button id="logout" class="hidden" data-i18n="lock"></button>
+</header>
+
+<section id="lock" class="card hidden">
+  <h2 data-i18n="lock_title"></h2>
+  <p class="muted" data-i18n="lock_text"></p>
+  <form id="lockForm">
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="12" required>
+    <div class="err" id="lockErr"></div>
+    <label class="opt" style="justify-content:center"><input type="checkbox" id="remember" checked> <span data-i18n="remember"></span></label>
+    <p></p>
+    <button class="primary" type="submit" data-i18n="unlock"></button>
+  </form>
+</section>
+
+<main id="app" class="hidden">
+  <section class="card hidden" id="adminCard">
+    <h2 data-i18n="status_title"></h2>
+    <div class="stats" id="stats"></div>
+    <div class="actions">
+      <button data-cmd="slideshow/prev" data-i18n="prev"></button>
+      <button data-cmd="slideshow/next" data-i18n="next"></button>
+      <button data-cmd="screen/on" data-i18n="screen_on"></button>
+      <button data-cmd="screen/off" data-i18n="screen_off"></button>
+      <button data-cmd="settings/open" data-i18n="open_settings"></button>
+      <button id="logsBtn" data-i18n="logs"></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="upload_title"></h2>
+    <div id="drop">
+      <strong data-i18n="drop_title"></strong>
+      <p data-i18n="drop_text"></p>
+      <input id="file" type="file" accept="image/*" multiple hidden>
+    </div>
+    <label class="opt"><input type="checkbox" id="resize" checked> <span data-i18n="resize"></span></label>
+    <div class="queue" id="queue"></div>
+  </section>
+
+  <section class="card">
+    <h2><span data-i18n="photos_title"></span> <span class="muted" id="count"></span></h2>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const I18N = {
+  en: {
+    subtitle: 'Digital photo frame and Home Assistant panel',
+    lock: 'Lock', lock_title: 'Enter the PIN', unlock: 'Unlock',
+    lock_text: 'The PIN is shown in the frame settings (Photo upload PIN).',
+    remember: 'Remember on this device',
+    wrong_pin: 'Wrong PIN', pin_required: 'PIN required',
+    too_many_attempts: 'Too many attempts: try again in a few minutes',
+    status_title: 'Tablet status', prev: '◀ Previous photo', next: 'Next photo ▶',
+    screen_on: 'Screen on', screen_off: 'Screen off',
+    upload_title: 'Upload photos', drop_title: 'Drop your photos here', drop_text: 'or tap to choose them',
+    resize: 'Resize to 1920 px before sending (faster, uses less space)',
+    photos_title: 'Photos on the tablet', no_photos: 'No photos yet.',
+    delete_q: 'Delete this photo?', delete: 'Delete', done: 'Done', uploaded: n => n + ' photo(s) uploaded',
+    network_error: 'Network error', invalid_image: 'Not a valid image', missing_photo: 'No file received',
+    not_found: 'Not found',
+    battery: 'Battery', charging: 'charging', plugged: 'plugged in', charge: 'Charging',
+    charge_modes: { off: 'not managed', ha_switch: 'smart plug', root: 'root' },
+    mode: 'Mode', screen: 'screen', on: 'on', off: 'off',
+    modes: { slideshow: 'Photos', clock: 'Clock', sleep: 'Off' },
+    photos: 'Photos', free: 'Free space', logs: 'Download diagnostic log', open_settings: 'Open settings on the tablet',
+  },
+  it: {
+    subtitle: 'Cornice digitale e pannello Home Assistant',
+    lock: 'Blocca', lock_title: 'Inserisci il PIN', unlock: 'Sblocca',
+    lock_text: 'Il PIN si trova nelle impostazioni della cornice (PIN caricamento foto).',
+    remember: 'Ricorda su questo dispositivo',
+    wrong_pin: 'PIN errato', pin_required: 'PIN richiesto',
+    too_many_attempts: 'Troppi tentativi: riprova tra qualche minuto',
+    status_title: 'Stato del tablet', prev: '◀ Foto precedente', next: 'Foto successiva ▶',
+    screen_on: 'Accendi schermo', screen_off: 'Spegni schermo',
+    upload_title: 'Carica foto', drop_title: 'Trascina qui le foto', drop_text: 'oppure tocca per sceglierle',
+    resize: "Ridimensiona a 1920 px prima dell'invio (più veloce, occupa meno spazio)",
+    photos_title: 'Foto sul tablet', no_photos: 'Nessuna foto ancora.',
+    delete_q: 'Eliminare questa foto?', delete: 'Elimina', done: 'Fatto', uploaded: n => n + ' foto caricate',
+    network_error: 'Errore di rete', invalid_image: "Il file non è un'immagine valida", missing_photo: 'Nessun file ricevuto',
+    not_found: 'Non trovato',
+    battery: 'Batteria', charging: 'in carica', plugged: 'collegato', charge: 'Ricarica',
+    charge_modes: { off: 'non gestita', ha_switch: 'presa smart', root: 'root' },
+    mode: 'Modalità', screen: 'schermo', on: 'acceso', off: 'spento',
+    modes: { slideshow: 'Foto', clock: 'Orologio', sleep: 'Spento' },
+    photos: 'Foto', free: 'Spazio libero', logs: 'Scarica log diagnostico', open_settings: 'Apri impostazioni sul tablet',
+  },
+};
+const LANG = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => I18N[l]) || 'en';
+const T = I18N[LANG];
+document.documentElement.lang = LANG;
+document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = T[el.dataset.i18n]);
+
+const PIN_KEY = 'haframe_pin';
+let pin = localStorage.getItem(PIN_KEY) || sessionStorage.getItem(PIN_KEY) || '';
+let isAdmin = false;
+let current = null;
+const $ = id => document.getElementById(id);
+
+class ApiError extends Error { constructor(code, status) { super(T[code] || code); this.code = code; this.status = status; } }
+
+function withPin(url) {
+  return pin ? url + (url.includes('?') ? '&' : '?') + 'pin=' + encodeURIComponent(pin) : url;
+}
+
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers, pin ? { 'X-Pin': pin } : {});
+  let r;
+  try { r = await fetch('/api/' + path, opts); } catch (e) { throw new ApiError('network_error', 0); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(data.error || ('HTTP ' + r.status), r.status);
+  return data;
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fmtBytes(b) {
+  if (b > 1e9) return (b / 1e9).toFixed(1) + ' GB';
+  if (b > 1e6) return (b / 1e6).toFixed(0) + ' MB';
+  return (b / 1e3).toFixed(0) + ' KB';
+}
+
+// --- accesso ---
+function showLock(errCode) {
+  $('app').classList.add('hidden');
+  $('logout').classList.add('hidden');
+  $('lock').classList.remove('hidden');
+  $('lockErr').textContent = errCode ? (T[errCode] || errCode) : '';
+  $('pinInput').value = '';
+  $('pinInput').focus();
+}
+
+async function enter() {
+  let auth;
+  try { auth = await api('auth'); }
+  catch (e) {
+    if (e.status === 401 || e.status === 429) {
+      localStorage.removeItem(PIN_KEY); sessionStorage.removeItem(PIN_KEY);
+      return showLock(pin ? e.code : null);
+    }
+    return toast(e.message);
+  }
+  isAdmin = auth.admin;
+  $('lock').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('logout').classList.toggle('hidden', !pin);
+  $('adminCard').classList.toggle('hidden', !isAdmin);
+  if (isAdmin) loadStatus();
+  loadPhotos();
+}
+
+$('lockForm').onsubmit = e => {
+  e.preventDefault();
+  pin = $('pinInput').value.trim();
+  ($('remember').checked ? localStorage : sessionStorage).setItem(PIN_KEY, pin);
+  enter();
+};
+$('logout').onclick = () => {
+  pin = ''; localStorage.removeItem(PIN_KEY); sessionStorage.removeItem(PIN_KEY);
+  showLock();
+};
+
+// --- stato (solo amministrazione) ---
+async function loadStatus() {
+  if (!isAdmin) return;
+  try {
+    const s = await api('status');
+    current = s.current_photo;
+    const stats = [
+      [s.battery_level + '%', T.battery + (s.charging ? ' · ' + T.charging : s.plugged ? ' · ' + T.plugged : '')],
+      [s.charge_min + '–' + s.charge_max + '%', T.charge + ' · ' + (T.charge_modes[s.charge_mode] || s.charge_mode)],
+      [T.modes[s.mode] || s.mode, T.mode + ' · ' + T.screen + ' ' + (s.screen_on ? T.on : T.off)],
+      [s.photo_count, T.photos + ' (' + fmtBytes(s.photos_bytes) + ')'],
+      [fmtBytes(s.free_bytes), T.free],
+    ];
+    $('stats').innerHTML = '';
+    for (const [v, l] of stats) {
+      const d = document.createElement('div'); d.className = 'stat';
+      d.innerHTML = '<b></b><span></span>';
+      d.querySelector('b').textContent = v; d.querySelector('span').textContent = l;
+      $('stats').appendChild(d);
+    }
+    document.querySelectorAll('.ph').forEach(el => el.classList.toggle('current', el.dataset.name === current));
+  } catch (e) { /* stato non essenziale */ }
+}
+
+document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = async () => {
+  try { await api(b.dataset.cmd, { method: 'POST' }); toast(T.done); setTimeout(loadStatus, 800); }
+  catch (e) { toast(e.message); }
+});
+
+$('logsBtn').onclick = () => { window.location = withPin('/api/logs'); };
+
+// --- galleria ---
+async function loadPhotos() {
+  let photos;
+  try { ({ photos } = await api('photos')); }
+  catch (e) { if (e.status === 401) return showLock(e.code); return toast(e.message); }
+  $('count').textContent = '(' + photos.length + ')';
+  const grid = $('grid');
+  grid.innerHTML = '';
+  if (!photos.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = T.no_photos; grid.appendChild(p); }
+  for (const p of photos) {
+    const d = document.createElement('div');
+    d.className = 'ph' + (p.name === current ? ' current' : '');
+    d.dataset.name = p.name;
+    d.innerHTML = '<img loading="lazy" alt=""><button>✕</button>';
+    const img = d.querySelector('img');
+    img.src = withPin('/api/thumb/' + encodeURIComponent(p.name));
+    img.onclick = () => window.open(withPin('/api/photos/' + encodeURIComponent(p.name)));
+    const del = d.querySelector('button');
+    del.title = T.delete;
+    del.onclick = async () => {
+      if (!confirm(T.delete_q)) return;
+      try { await api('photos/' + encodeURIComponent(p.name), { method: 'DELETE' }); d.remove(); loadStatus(); }
+      catch (e) { toast(e.message); }
+    };
+    grid.appendChild(d);
+  }
+}
+
+// --- caricamento ---
+function resizeImage(file, max = 1920) {
+  return new Promise((resolve) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return resolve(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      if (scale === 1 && file.type === 'image/jpeg') { URL.revokeObjectURL(img.src); return resolve(file); }
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      c.toBlob(b => resolve(b ? new File([b], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file),
+        'image/jpeg', 0.88);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function uploadOne(file, row) {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append('photo', file, file.name);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload');
+    if (pin) xhr.setRequestHeader('X-Pin', pin);
+    xhr.upload.onprogress = e => { if (e.lengthComputable) row.querySelector('i').style.width = (e.loaded / e.total * 100) + '%'; };
+    xhr.onload = () => {
+      if (xhr.status === 200) return resolve();
+      let code = 'HTTP ' + xhr.status;
+      try { code = JSON.parse(xhr.responseText).error || code; } catch (_) {}
+      reject(new ApiError(code, xhr.status));
+    };
+    xhr.onerror = () => reject(new ApiError('network_error', 0));
+    xhr.send(fd);
+  });
+}
+
+async function handleFiles(list) {
+  const files = [...list].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  const queue = $('queue');
+  const rows = files.map(f => {
+    const r = document.createElement('div');
+    r.className = 'qi';
+    r.innerHTML = '<span class="name"></span><div class="bar"><i></i></div>';
+    r.querySelector('.name').textContent = f.name;
+    queue.appendChild(r);
+    return r;
+  });
+  let ok = 0;
+  for (let i = 0; i < files.length; i++) {
+    try {
+      const f = $('resize').checked ? await resizeImage(files[i]) : files[i];
+      await uploadOne(f, rows[i]);
+      rows[i].querySelector('i').style.width = '100%';
+      ok++;
+    } catch (e) {
+      rows[i].classList.add('err');
+      rows[i].querySelector('.name').textContent = files[i].name + ' — ' + e.message;
+      if (e.status === 401 || e.status === 429) { showLock(e.code); break; }
+    }
+  }
+  toast(T.uploaded(ok));
+  setTimeout(() => rows.forEach(r => !r.classList.contains('err') && r.remove()), 3000);
+  loadPhotos(); loadStatus();
+}
+
+const drop = $('drop');
+const input = $('file');
+drop.onclick = () => input.click();
+input.onchange = () => { handleFiles(input.files); input.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFiles(e.dataTransfer.files); };
+
+enter();
+setInterval(loadStatus, 15000);
+</script>
+</body>
+</html>

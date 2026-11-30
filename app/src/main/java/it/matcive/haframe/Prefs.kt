@@ -1,0 +1,114 @@
+package it.matcive.haframe
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.preference.PreferenceManager
+
+/**
+ * Accesso tipizzato alle impostazioni (salvate con androidx.preference,
+ * le chiavi corrispondono a res/xml/preferences.xml).
+ */
+class Prefs(context: Context) {
+
+    val sp: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+
+    // --- Configurazione iniziale ---
+    /** Le installazioni precedenti con URL già impostato non ripetono la configurazione. */
+    val setupDone: Boolean get() = sp.getBoolean("setup_done", sp.contains("ha_url"))
+
+    // --- Home Assistant ---
+    val haUrl: String get() = str("ha_url", "http://homeassistant.local:8123")
+    val haToken: String get() = str("ha_token", "")
+    /**
+     * Con cosa aprire Home Assistant: "webview" (integrato), "browser" (browser predefinito)
+     * oppure il nome di pacchetto di un'app installata (es. com.procoit.kioskbrowser).
+     * Il vecchio valore "external" (v0.1–0.3) viene convertito automaticamente.
+     */
+    val openTarget: String get() {
+        val mode = str("open_mode", "webview")
+        return if (mode == "external") str("external_package", "browser") else mode
+    }
+    val usesWebView: Boolean get() = openTarget == "webview"
+    val haIdleTimeoutSec: Int get() = int("ha_idle_timeout", 120)
+    /** Tiene Home Assistant caricato in memoria (apertura immediata). */
+    val keepHaLoaded: Boolean get() = sp.getBoolean("keep_ha_loaded", true)
+
+    // --- Cornice ---
+    val slideIntervalSec: Int get() = int("slide_interval", 15).coerceAtLeast(3)
+    val transition: String get() = str("transition", "random")      // fade|slide|zoom|random
+    val transitionMs: Int get() = int("transition_ms", 1200).coerceIn(200, 5000)
+    val kenBurns: Boolean get() = sp.getBoolean("ken_burns", true)
+    val fillScreen: Boolean get() = sp.getBoolean("fill_screen", false)
+    val shuffle: Boolean get() = sp.getBoolean("shuffle", true)
+    val showClock: Boolean get() = sp.getBoolean("show_clock", true)
+    val showDate: Boolean get() = sp.getBoolean("show_date", true)
+
+    // --- Orari ---
+    val slideshowScheduleEnabled: Boolean get() = sp.getBoolean("slideshow_schedule", false)
+    val slideshowStart: String get() = str("slideshow_start", "07:00")
+    val slideshowEnd: String get() = str("slideshow_end", "23:00")
+    val screenScheduleEnabled: Boolean get() = sp.getBoolean("screen_schedule", false)
+    val screenOn: String get() = str("screen_on", "07:00")
+    val screenOff: String get() = str("screen_off", "23:30")
+
+    /** Programmi settimanali (più fasce per giorno). Se mancano derivano dalla fascia unica delle versioni ≤ 0.6. */
+    val photoSchedule: WeeklySchedule
+        get() = sp.getString("photo_windows", null)?.let { WeeklySchedule.parse(it) }
+            ?: WeeklySchedule.everyDay(slideshowStart, slideshowEnd)
+    val screenSchedule: WeeklySchedule
+        get() = sp.getString("screen_windows", null)?.let { WeeklySchedule.parse(it) }
+            ?: WeeklySchedule.everyDay(screenOn, screenOff)
+
+    fun saveSchedule(kind: String, s: WeeklySchedule) {
+        sp.edit().putString(if (kind == "screen") "screen_windows" else "photo_windows", s.serialize()).apply()
+    }
+
+    // --- Luminosità ---
+    val brightnessMode: String get() = str("brightness_mode", "off")   // off|auto|sensor|camera|ha
+    val brightnessMin: Int get() = int("brightness_min", 10).coerceIn(1, 100)
+    val brightnessMax: Int get() = int("brightness_max", 100).coerceIn(1, 100)
+    val brightnessHaEntity: String get() = str("brightness_ha_entity", "sun.sun")
+
+    // --- Aggiornamenti (solo variante sideload) ---
+    /** URL di latest.json; vuoto = quello impostato in fase di build (BuildConfig.UPDATE_URL). */
+    val updateUrl: String get() = str("update_url", "")
+    val updateMode: String get() = str("update_mode", "install")        // off | notify | install
+    val updateUseRoot: Boolean get() = sp.getBoolean("update_use_root", false)
+
+    // --- Batteria ---
+    val chargeMode: String get() = str("charge_mode", "off")           // off | ha_switch | root
+    val chargeMin: Int get() = int("charge_min", 40).coerceIn(5, 95)
+    val chargeMax: Int get() = int("charge_max", 80).coerceIn(10, 100)
+    val chargeSwitchEntity: String get() = str("charge_switch_entity", "")
+
+    // --- Server web ---
+    val webPort: Int get() = int("web_port", 8080).coerceIn(1024, 65535)
+    /** PIN amministrazione: protegge l'API di controllo (schermo, ricarica, stato). */
+    val webPin: String get() = str("web_pin", "")
+
+    /**
+     * PIN per caricare/vedere/eliminare le foto dalla pagina web. Generato al primo uso,
+     * così chi inquadra il QR code non può caricare foto senza conoscerlo. Vuoto = nessuna protezione.
+     */
+    val uploadPin: String get() {
+        if (!sp.contains("upload_pin")) {
+            val pin = (1000 + java.security.SecureRandom().nextInt(9000)).toString()
+            sp.edit().putString("upload_pin", pin).apply()
+            return pin
+        }
+        return sp.getString("upload_pin", "")?.trim() ?: ""
+    }
+
+    // --- QR code fisso sulla cornice ---
+    val qrCorner: Boolean get() = sp.getBoolean("qr_corner", false)
+    val qrCornerPosition: String get() = str("qr_corner_position", "bottom_left") // bottom_left|top_left|top_right
+
+    // --- Sicurezza ---
+    val settingsPin: String get() = str("settings_pin", "")
+
+    private fun str(key: String, def: String): String =
+        sp.getString(key, def)?.trim()?.takeIf { it.isNotEmpty() } ?: def
+
+    private fun int(key: String, def: Int): Int =
+        sp.getString(key, null)?.trim()?.toIntOrNull() ?: def
+}

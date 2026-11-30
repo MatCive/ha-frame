@@ -1,0 +1,415 @@
+package it.matcive.haframe
+
+import android.app.admin.DevicePolicyManager
+import android.content.Intent
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.text.InputType
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.EditTextPreference
+import androidx.preference.ListPreference
+import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
+import androidx.preference.PreferenceFragmentCompat
+
+class SettingsActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .replace(android.R.id.content, SettingsFragment())
+                .commit()
+        }
+        Insets.applySystemBars(findViewById(android.R.id.content), top = false)
+    }
+
+    class SettingsFragment : PreferenceFragmentCompat() {
+
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            Prefs(requireContext()).uploadPin      // genera il PIN foto al primo avvio
+            setPreferencesFromResource(R.xml.preferences, rootKey)
+
+            listOf("slide_interval", "transition_ms", "ha_idle_timeout", "charge_min", "charge_max", "web_port")
+                .forEach { numeric(it) }
+            pin("web_pin", secret = true, emptySummary = R.string.pref_web_pin_sum)
+            pin("settings_pin", secret = true, emptySummary = R.string.pref_settings_pin_sum)
+            pin("upload_pin", secret = false, emptySummary = R.string.pref_upload_pin_none)
+            setupOpenMode()
+            setupLanguage()
+            setupBrightness()
+            setupUpdates()
+            listOf("brightness_min", "brightness_max").forEach { numeric(it) }
+
+            findPreference<EditTextPreference>("ha_token")?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                }
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
+                    if (p.text.isNullOrBlank()) getString(R.string.not_set) else getString(R.string.token_set)
+                }
+            }
+
+            action("action_schedule_photo") { openSchedule("photo") }
+            action("action_schedule_screen") { openSchedule("screen") }
+            action("action_setup") { startActivity(Intent(requireContext(), SetupActivity::class.java)) }
+            action("action_upload_qr") { showUploadQr() }
+            action("action_upload_info") { showUploadQr() }
+            action("action_admin") { requestAdmin() }
+            action("action_home") { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+            action("action_battery_opt") { requestIgnoreBatteryOptimizations() }
+            action("action_test_off") {
+                if (!ScreenController.turnOff(requireContext()))
+                    toast(getString(R.string.sleep_no_admin))
+            }
+            action("action_test_charge_on") { testCharge(true) }
+            action("action_test_charge_off") { testCharge(false) }
+            action("action_close") { requireActivity().finish() }
+        }
+
+        override fun onResume() {
+            super.onResume()
+            val ctx = requireContext()
+            findPreference<Preference>("action_upload_info")?.summary =
+                FrameService.uploadUrl(ctx) ?: getString(R.string.no_network)
+            findPreference<Preference>("action_admin")?.summary = getString(
+                if (ScreenController.isAdminActive(ctx)) R.string.admin_on else R.string.admin_off
+            )
+            findPreference<Preference>("action_battery_status")?.summary =
+                FrameService.instance?.charge?.status?.let { s ->
+                    buildString {
+                        append(getString(R.string.battery_status_fmt, s.level,
+                            getString(if (s.plugged) R.string.battery_plugged else R.string.battery_unplugged)))
+                        if (s.charging) append(getString(R.string.battery_charging))
+                        if (s.lastAction.isNotEmpty()) append(getString(R.string.battery_last_action, s.lastAction))
+                        if (s.lastError.isNotEmpty()) append(getString(R.string.battery_last_error, s.lastError))
+                    }
+                } ?: "—"
+            setupOpenMode()   // un'app potrebbe essere stata installata/disinstallata nel frattempo
+            updateScheduleSummaries()
+            handler.post(statusRunnable)
+        }
+
+        override fun onPause() {
+            handler.removeCallbacks(statusRunnable)
+            super.onPause()
+        }
+
+        private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        private val statusRunnable = object : Runnable {
+            override fun run() {
+                updateBrightnessStatus()
+                updateUpdateStatus()
+                handler.postDelayed(this, 2000)
+            }
+        }
+
+        private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) toast(getString(R.string.camera_permission_denied))
+            BrightnessController.restart()
+        }
+
+        // ------------------------------------------------------------ programmi settimanali
+
+        private fun openSchedule(kind: String) =
+            startActivity(Intent(requireContext(), ScheduleActivity::class.java).putExtra(ScheduleActivity.EXTRA_KIND, kind))
+
+        private fun updateScheduleSummaries() {
+            val p = Prefs(requireContext())
+            val loc = androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0] ?: java.util.Locale.getDefault()
+            val names = java.text.DateFormatSymbols.getInstance(loc).shortWeekdays
+            val first = (java.util.Calendar.getInstance(loc).firstDayOfWeek + 5) % 7 + 1
+            val order = (0..6).map { (first - 1 + it) % 7 + 1 }
+            fun summary(enabled: Boolean, s: WeeklySchedule, offRes: Int) = when {
+                !enabled -> getString(R.string.schedule_disabled)
+                s.isEmpty -> getString(R.string.schedule_empty)
+                else -> s.summary({ names[it % 7 + 1].replaceFirstChar { c -> c.uppercase(loc) } }, order, getString(offRes))
+            }
+            findPreference<Preference>("action_schedule_photo")?.summary =
+                summary(p.slideshowScheduleEnabled, p.photoSchedule, R.string.schedule_off_short_photo)
+            findPreference<Preference>("action_schedule_screen")?.summary =
+                summary(p.screenScheduleEnabled, p.screenSchedule, R.string.schedule_off_short_screen)
+        }
+
+        // ------------------------------------------------------------ aggiornamenti
+
+        private fun setupUpdates() {
+            val ctx = requireContext()
+            findPreference<PreferenceCategory>("cat_updates")?.isVisible = Updater.enabled
+            if (!Updater.enabled) return
+            findPreference<EditTextPreference>("update_url")?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                    if (it.text.isEmpty()) it.setText(BuildConfig.UPDATE_URL)
+                }
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> {
+                    Updater.manifestUrl(Prefs(ctx)).ifEmpty { getString(R.string.update_url_missing) }
+                }
+            }
+            action("action_update_check") { onUpdateClick() }
+            action("action_update_method") { showDeviceOwnerHelp() }
+            action("action_device_owner_clear") { clearDeviceOwner() }
+        }
+
+        private fun onUpdateClick() {
+            val ctx = requireContext()
+            val r = Updater.release
+            if (r != null && Updater.state in setOf(Updater.State.AVAILABLE, Updater.State.READY, Updater.State.ERROR)) {
+                showUpdateDialog(r); return
+            }
+            Updater.checkNow(ctx) { found ->
+                if (!isAdded) return@checkNow
+                if (found != null) showUpdateDialog(found)
+                else if (Updater.state == Updater.State.UP_TO_DATE) toast(getString(R.string.update_none, BuildConfig.VERSION_NAME))
+            }
+        }
+
+        private fun showUpdateDialog(r: Updater.Release) {
+            val msg = buildString {
+                append(getString(R.string.update_dialog_versions, BuildConfig.VERSION_NAME, r.versionName))
+                if (r.notes.isNotBlank()) append("\n\n").append(r.notes)
+                if (!Updater.isSilent(requireContext())) append("\n\n").append(getString(R.string.update_dialog_confirm_hint))
+            }
+            AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.update_available_title, r.versionName))
+                .setMessage(msg)
+                .setPositiveButton(R.string.update_install) { _, _ -> Updater.downloadAndInstall(requireContext()) }
+                .setNegativeButton(R.string.update_later, null)
+                .show()
+        }
+
+        private fun updateUpdateStatus() {
+            if (!Updater.enabled) return
+            val ctx = requireContext()
+            val v = BuildConfig.VERSION_NAME
+            val r = Updater.release
+            findPreference<Preference>("action_update_check")?.summary = when (Updater.state) {
+                Updater.State.CHECKING -> getString(R.string.update_checking)
+                Updater.State.UP_TO_DATE -> getString(R.string.update_none, v)
+                Updater.State.AVAILABLE, Updater.State.READY -> getString(R.string.update_available, r?.versionName ?: "?")
+                Updater.State.DOWNLOADING -> getString(R.string.update_chip_downloading, Updater.progress)
+                Updater.State.INSTALLING -> getString(R.string.update_chip_installing)
+                Updater.State.WAITING_CONFIRM -> getString(R.string.update_waiting_confirm)
+                Updater.State.ERROR -> when (Updater.lastError) {
+                    "no_url" -> getString(R.string.update_url_missing)
+                    "install_permission" -> getString(R.string.update_err_permission)
+                    "sha256_mismatch", "invalid_apk" -> getString(R.string.update_err_invalid)
+                    else -> getString(R.string.update_err, Updater.lastError)
+                }
+                Updater.State.IDLE -> getString(R.string.update_installed, v)
+            }
+            val method = Updater.installMethod(ctx)
+            findPreference<Preference>("action_update_method")?.summary = getString(when (method) {
+                "device_owner" -> R.string.update_method_owner
+                "root" -> R.string.update_method_root
+                else -> R.string.update_method_prompt
+            })
+            findPreference<Preference>("action_device_owner_clear")?.isVisible = method == "device_owner"
+        }
+
+        private fun showDeviceOwnerHelp() {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.update_owner_help_title)
+                .setMessage(getString(R.string.update_owner_help, requireContext().packageName))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+
+        @Suppress("DEPRECATION")
+        private fun clearDeviceOwner() {
+            val ctx = requireContext()
+            AlertDialog.Builder(ctx)
+                .setMessage(R.string.pref_device_owner_clear_sum)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val dpm = ctx.getSystemService(DevicePolicyManager::class.java)
+                    try { dpm.clearDeviceOwnerApp(ctx.packageName) } catch (e: Exception) { toast(e.message ?: "error") }
+                    updateUpdateStatus()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        // ------------------------------------------------------------ luminosità
+
+        private fun setupBrightness() {
+            val ctx = requireContext()
+            val hasSensor = BrightnessController.hasLightSensor(ctx)
+            findPreference<ListPreference>("brightness_mode")?.apply {
+                entries = arrayOf(
+                    getString(R.string.bright_off),
+                    getString(R.string.bright_auto),
+                    getString(R.string.bright_sensor) + if (hasSensor) "" else getString(R.string.bright_no_sensor_suffix),
+                    getString(R.string.bright_camera),
+                    getString(R.string.bright_ha)
+                )
+                entryValues = arrayOf("off", "auto", "sensor", "camera", "ha")
+                summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                setOnPreferenceChangeListener { _, value ->
+                    val needsCamera = value == "camera" || (value == "auto" && !hasSensor)
+                    if (needsCamera && !BrightnessController.hasCameraPermission(ctx)) {
+                        cameraPermission.launch(android.Manifest.permission.CAMERA)
+                    }
+                    true
+                }
+            }
+            findPreference<EditTextPreference>("brightness_ha_entity")?.summaryProvider =
+                Preference.SummaryProvider<EditTextPreference> { p ->
+                    getString(R.string.pref_brightness_entity_sum, p.text?.ifBlank { null } ?: "sun.sun")
+                }
+        }
+
+        private fun updateBrightnessStatus() {
+            val pref = findPreference<Preference>("action_brightness_status") ?: return
+            val ctx = requireContext()
+            val p = Prefs(ctx)
+            val target = BrightnessController.target()
+            val lux = BrightnessController.lastLux
+            val err = BrightnessController.lastError
+            pref.summary = when {
+                BrightnessController.override != null ->
+                    getString(R.string.bright_status_override, Math.round((target ?: 0f) * 100))
+                p.brightnessMode == "off" -> getString(R.string.bright_off)
+                p.brightnessMode == "sensor" && !BrightnessController.hasLightSensor(ctx) ->
+                    getString(R.string.bright_status_no_sensor)
+                err.isNotEmpty() && lux == null -> when (err) {
+                    "camera_permission", "no_source" -> getString(R.string.camera_permission_denied)
+                    "no_sensor" -> getString(R.string.bright_status_no_sensor)
+                    "token" -> getString(R.string.charge_err_token)
+                    else -> getString(R.string.bright_status_error, err)
+                }
+                lux != null && target != null -> getString(
+                    R.string.bright_status,
+                    if (lux < 10) String.format(java.util.Locale.ROOT, "%.1f", lux) else Math.round(lux).toString(),
+                    getString(when (BrightnessController.lastSource) {
+                        "camera" -> R.string.bright_src_camera
+                        "ha" -> R.string.bright_src_ha
+                        else -> R.string.bright_src_sensor
+                    }),
+                    Math.round(target * 100)
+                )
+                else -> getString(R.string.bright_status_none)
+            }
+        }
+
+        /** "Al tocco apri con": browser integrato, browser predefinito e solo le app installate. */
+        private fun setupOpenMode() {
+            val pref = findPreference<ListPreference>("open_mode") ?: return
+            val ctx = requireContext()
+            val apps = BrowserApps.installed(ctx)
+            pref.entries = (listOf(getString(R.string.open_webview), getString(R.string.open_default_browser)) +
+                apps.map { it.label }).toTypedArray()
+            pref.entryValues = (listOf("webview", "browser") + apps.map { it.target }).toTypedArray()
+            // Valore salvato non più valido (es. Kiosk Browser disinstallato): torno al browser integrato.
+            val current = Prefs(ctx).openTarget
+            val valid = if (current in pref.entryValues.map { it.toString() }) current else "webview"
+            if (pref.value != valid) pref.value = valid   // scrive solo se serve (evita di ricaricare HA)
+            pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+        }
+
+        private fun setupLanguage() {
+            val pref = findPreference<ListPreference>("app_language") ?: return
+            pref.entries = AppLanguage.SUPPORTED.map {
+                if (it.isEmpty()) getString(R.string.lang_system) else AppLanguage.nativeName(it)
+            }.toTypedArray()
+            pref.entryValues = AppLanguage.SUPPORTED.toTypedArray()
+            pref.value = AppLanguage.current().takeIf { it in AppLanguage.SUPPORTED } ?: ""
+            pref.summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+            pref.setOnPreferenceChangeListener { _, value ->
+                AppLanguage.set(value.toString())   // l'activity viene ricreata nella nuova lingua
+                true
+            }
+        }
+
+        /** PIN numerico da 4 a 8 cifre (vuoto = disattivato). */
+        private fun pin(key: String, secret: Boolean, emptySummary: Int) {
+            findPreference<EditTextPreference>(key)?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_NUMBER or
+                        (if (secret) InputType.TYPE_NUMBER_VARIATION_PASSWORD else 0)
+                    it.setSelection(it.text.length)
+                }
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
+                    val v = p.text?.trim().orEmpty()
+                    when {
+                        v.isEmpty() -> getString(emptySummary)
+                        key == "upload_pin" -> getString(R.string.pref_upload_pin_sum, v)
+                        else -> "••••"
+                    }
+                }
+                setOnPreferenceChangeListener { _, value ->
+                    val v = value.toString().trim()
+                    val ok = v.isEmpty() || (v.length in 4..8 && v.all { it.isDigit() })
+                    if (!ok) toast(getString(R.string.invalid_pin))
+                    ok
+                }
+            }
+        }
+
+        private fun numeric(key: String) {
+            findPreference<EditTextPreference>(key)?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_NUMBER
+                    it.setSelection(it.text.length)
+                }
+            }
+        }
+
+        private fun action(key: String, block: () -> Unit) {
+            findPreference<Preference>(key)?.setOnPreferenceClickListener { block(); true }
+        }
+
+        private fun requestAdmin() {
+            val ctx = requireContext()
+            if (ScreenController.isAdminActive(ctx)) { toast(getString(R.string.admin_on)); return }
+            startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ScreenController.adminComponent(ctx))
+                putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_explanation))
+            })
+        }
+
+        /** Apre l'elenco di sistema (senza permessi speciali, compatibile con le regole del Play Store). */
+        private fun requestIgnoreBatteryOptimizations() {
+            val ctx = requireContext()
+            val pm = ctx.getSystemService(PowerManager::class.java)
+            if (pm.isIgnoringBatteryOptimizations(ctx.packageName)) {
+                toast(getString(R.string.battery_opt_ok)); return
+            }
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                toast(getString(R.string.battery_opt_hint))
+            } catch (e: Exception) {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            }
+        }
+
+        private fun testCharge(enable: Boolean) {
+            val svc = FrameService.instance ?: return toast(getString(R.string.service_not_running))
+            val p = Prefs(requireContext())
+            if (p.chargeMode == "off") return toast(getString(R.string.charge_mode_off))
+            svc.charge.apply(p, enable)
+            toast(getString(R.string.command_sent))
+        }
+
+        private fun showUploadQr() {
+            val ctx = requireContext()
+            val url = FrameService.uploadUrl(ctx) ?: return toast(getString(R.string.no_network))
+            val view = layoutInflater.inflate(R.layout.dialog_qr, null)
+            view.findViewById<ImageView>(R.id.qr_image).setImageBitmap(QrCode.bitmap(url, 600))
+            val pin = Prefs(ctx).uploadPin
+            view.findViewById<TextView>(R.id.qr_url).text =
+                if (pin.isEmpty()) url else url + "\n" + getString(R.string.qr_dialog_pin, pin)
+            AlertDialog.Builder(ctx)
+                .setTitle(R.string.qr_dialog_title)
+                .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+
+        private fun toast(msg: String) = Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+    }
+}

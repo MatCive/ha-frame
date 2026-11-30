@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Beta testing guide (English)
+    url: https://github.com/MatCive/ha-frame/blob/main/TESTING.md
+    about: How to install, set up and test HA Frame
+  - name: 📖 Guida per i beta tester (italiano)
+    url: https://github.com/MatCive/ha-frame/blob/main/TESTING.it.md
+    about: Come installare, configurare e provare HA Frame

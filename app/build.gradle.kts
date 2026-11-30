@@ -1,0 +1,102 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+// Chiave di firma per il Play Store: keystore.properties (NON va nel repository), es.
+//   storeFile=/percorso/upload-key.jks
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+android {
+    namespace = "it.matcive.haframe"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "it.matcive.haframe"
+        minSdk = 23          // Android 6.0 Marshmallow
+        targetSdk = 36
+        versionCode = 11
+        versionName = "0.8.0"
+    }
+
+    // sideload: APK distribuito da te, con aggiornamenti automatici (Cloudflare R2 o altro server).
+    // play:     per il Google Play Store, senza auto-aggiornamento (vietato dalle regole dello Store).
+    flavorDimensions += "dist"
+    productFlavors {
+        create("sideload") {
+            dimension = "dist"
+            isDefault = true
+            buildConfigField("boolean", "UPDATES_ENABLED", "true")
+            // URL predefinito di latest.json: -Phaframe.updateUrl=... oppure in gradle.properties
+            val updateUrl = (project.findProperty("haframe.updateUrl") as String?).orEmpty()
+            buildConfigField("String", "UPDATE_URL", "\"$updateUrl\"")
+        }
+        create("play") {
+            dimension = "dist"
+            buildConfigField("boolean", "UPDATES_ENABLED", "false")
+            buildConfigField("String", "UPDATE_URL", "\"\"")
+        }
+    }
+
+    signingConfigs {
+        if (keystoreProps.containsKey("storeFile")) {
+            create("upload") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            // Con keystore.properties: firma per il Play Store; altrimenti chiave di debug (sideload).
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    // Solo le lingue tradotte davvero (altrimenti lo Store elenca anche quelle delle librerie AndroidX).
+    androidResources {
+        localeFilters += listOf("en", "it")
+    }
+    // La lingua si sceglie dentro l'app: il bundle del Play Store deve contenere tutte le lingue.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    lint {
+        abortOnError = false
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.preference:preference-ktx:1.2.1")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation("com.google.zxing:core:3.5.3")
+
+    testImplementation("junit:junit:4.13.2")
+}
