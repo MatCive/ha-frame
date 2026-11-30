@@ -1,0 +1,21 @@
+# Aggiornamenti automatici delle dipendenze (pull request settimanali, raggruppate).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      androidx:
+        patterns: ["androidx.*"]
+      build-tools:
+        patterns: ["com.android.*", "org.jetbrains.kotlin*"]
