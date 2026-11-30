@@ -84,7 +84,8 @@ object Updater {
         val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         return when {
             dpm.isDeviceOwnerApp(ctx.packageName) -> "device_owner"
-            Prefs(ctx).updateUseRoot -> "root"
+            // "Installa con root" vale solo se il root c'è davvero (su presente sul tablet).
+            Prefs(ctx).updateUseRoot && RootShell.suPath() != null && !RootShell.knownUnavailable -> "root"
             else -> "prompt"
         }
     }
@@ -257,7 +258,16 @@ object Updater {
         set(State.INSTALLING)
         io.execute {
             try {
-                if (installMethod(app) == "root") installWithRoot(f) else installWithSession(app, f)
+                if (installMethod(app) == "root") {
+                    try {
+                        installWithRoot(f)
+                    } catch (e: Exception) {
+                        // Root negato o non funzionante: si ripiega sull'installazione con conferma.
+                        Log.w(TAG, "Installazione con root fallita, uso la conferma di Android", e)
+                        RootShell.markUnavailable()
+                        installWithSession(app, f)
+                    }
+                } else installWithSession(app, f)
             } catch (e: Exception) {
                 Log.w(TAG, "Installazione fallita", e)
                 set(State.ERROR, e.message ?: e.javaClass.simpleName)
@@ -268,11 +278,9 @@ object Updater {
     private fun installWithRoot(f: File) {
         val tmp = "/data/local/tmp/haframe-update.apk"
         val cmd = "cp '${f.absolutePath}' $tmp && chmod 644 $tmp && pm install -r $tmp; r=\$?; rm -f $tmp; exit \$r"
-        val p = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
-        val out = p.inputStream.bufferedReader().readText() + p.errorStream.bufferedReader().readText()
-        val code = p.waitFor()
+        val r = RootShell.run(cmd)
         // Se l'installazione riesce il processo viene chiuso da Android prima di arrivare qui.
-        check(code == 0 && !out.contains("Failure")) { out.trim().ifEmpty { "su: $code" } }
+        check(r.code == 0 && !r.output.contains("Failure")) { r.output.ifEmpty { "su: ${r.code}" } }
     }
 
     private fun installWithSession(ctx: Context, f: File) {

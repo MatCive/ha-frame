@@ -90,9 +90,9 @@ class ChargeController(private val ctx: Context) {
         val node = ROOT_NODES.firstOrNull { File(it.path).exists() }
             ?: error(ctx.localizedString(R.string.charge_err_no_node))
         val value = if (enable) node.enableValue else node.disableValue
-        val proc = Runtime.getRuntime().exec(arrayOf("su", "-c", "echo $value > ${node.path}"))
-        val code = proc.waitFor()
-        check(code == 0) { ctx.localizedString(R.string.charge_err_su, code) }
+        check(RootShell.suPath() != null) { ctx.localizedString(R.string.root_not_available) }
+        val r = RootShell.run("echo $value > ${node.path}", timeoutSec = 30)
+        check(r.code == 0) { ctx.localizedString(R.string.charge_err_su, r.code) }
     }
 
     private data class Node(val path: String, val enableValue: String, val disableValue: String)

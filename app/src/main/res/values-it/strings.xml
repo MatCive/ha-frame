@@ -207,6 +207,9 @@ Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositi
     <string name="about_report">Segnala un problema o un\'idea</string>
     <string name="about_libraries">Librerie open source</string>
     <string name="about_not_affiliated">Non affiliata al progetto Home Assistant.</string>
+    <string name="root_checking">Verifica dei permessi di root…</string>
+    <string name="root_ok">Root disponibile: gli aggiornamenti verranno installati senza conferma</string>
+    <string name="root_not_available">Questo tablet non ha i permessi di root: gli aggiornamenti si installano con conferma</string>
     <string name="cat_battery">Batteria (uso sempre in carica)</string>
     <string name="pref_battery_status">Stato batteria</string>
     <string name="pref_charge_mode">Controllo ricarica</string>
