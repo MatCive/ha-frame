@@ -43,6 +43,18 @@ class Prefs(context: Context) {
     val showClock: Boolean get() = sp.getBoolean("show_clock", true)
     val showDate: Boolean get() = sp.getBoolean("show_date", true)
 
+    // --- Immich ---
+    val immichEnabled: Boolean get() = sp.getBoolean("immich_enabled", false)
+    val immichUrl: String get() = str("immich_url", "")
+    val immichKey: String get() = str("immich_key", "")
+    /** Id degli album scelti (separati da virgola) e relativi nomi, solo per il riepilogo. */
+    val immichAlbums: List<String> get() = str("immich_albums", "").split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val immichAlbumNames: String get() = str("immich_album_names", "")
+    val immichMemories: Boolean get() = sp.getBoolean("immich_memories", true)
+    val immichFavorites: Boolean get() = sp.getBoolean("immich_favorites", false)
+    val immichMax: Int get() = int("immich_max", 300).coerceIn(10, 5000)
+    val immichLastSync: Long get() = sp.getLong("immich_last_sync", 0L)
+
     // --- Orari ---
     val slideshowScheduleEnabled: Boolean get() = sp.getBoolean("slideshow_schedule", false)
     val slideshowStart: String get() = str("slideshow_start", "07:00")

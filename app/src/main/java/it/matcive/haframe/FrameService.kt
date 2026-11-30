@@ -44,6 +44,14 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
             handler.postDelayed(this, UPDATE_INTERVAL_MS)
         }
     }
+    /** Sincronizzazione periodica con Immich (i "Ricordi" cambiano ogni giorno). */
+    private val immichRunnable = object : Runnable {
+        override fun run() {
+            if (prefs.immichEnabled) Immich.syncAsync(this@FrameService)
+            handler.postDelayed(this, IMMICH_INTERVAL_MS)
+        }
+    }
+    private val immichChangedRunnable = Runnable { Immich.syncAsync(this) }
     private var server: WebServer? = null
     private var serverPort = -1
     private lateinit var prefs: Prefs
@@ -85,6 +93,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         startServer()
         AlarmScheduler.scheduleAll(this)
         if (Updater.enabled) handler.postDelayed(updateRunnable, UPDATE_FIRST_CHECK_MS)
+        handler.postDelayed(immichRunnable, IMMICH_FIRST_SYNC_MS)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -97,6 +106,8 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         runCatching { unregisterReceiver(screenReceiver) }
         server?.stop()
         handler.removeCallbacks(updateRunnable)
+        handler.removeCallbacks(immichRunnable)
+        handler.removeCallbacks(immichChangedRunnable)
         instance = null
         super.onDestroy()
     }
@@ -108,6 +119,11 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
             "ha_url", "open_mode", "keep_ha_loaded" -> HaWebView.reset()
             "brightness_mode", "brightness_min", "brightness_max", "brightness_ha_entity", "brightness_interval", "ha_token" ->
                 BrightnessController.restart()
+            "immich_enabled", "immich_url", "immich_key", "immich_albums", "immich_memories", "immich_favorites", "immich_max" -> {
+                // attendo qualche secondo: l'utente sta probabilmente cambiando più impostazioni
+                handler.removeCallbacks(immichChangedRunnable)
+                handler.postDelayed(immichChangedRunnable, 3_000)
+            }
         }
         FrameState.post(FrameState.Command.REEVALUATE)
     }
@@ -162,6 +178,8 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         private const val NOTIF_ID = 1
         private const val UPDATE_FIRST_CHECK_MS = 2 * 60_000L
         private const val UPDATE_INTERVAL_MS = 6 * 60 * 60_000L
+        private const val IMMICH_FIRST_SYNC_MS = 20_000L
+        private const val IMMICH_INTERVAL_MS = 60 * 60_000L
 
         @Volatile var instance: FrameService? = null
             private set

@@ -262,7 +262,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     // ---------------------------------------------------------------- slideshow
 
     private fun refillPlaylist() {
-        val all = repo.list()
+        val all = repo.list() + Immich.list(this)
         playlist = (if (prefs.shuffle) all.shuffled() else all.sortedBy { it.name }).toMutableList()
         // evita di ripetere subito l'ultima foto mostrata
         val last = history.lastOrNull()
@@ -335,7 +335,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     }
 
     private fun updateEmptyViewInner() {
-        val empty = repo.count() == 0 && mode == FrameState.Mode.SLIDESHOW
+        val empty = repo.count() == 0 && Immich.list(this).isEmpty() && mode == FrameState.Mode.SLIDESHOW
         emptyPanel.visibility = if (empty) View.VISIBLE else View.GONE
         if (empty) {
             val url = FrameService.uploadUrl(this)

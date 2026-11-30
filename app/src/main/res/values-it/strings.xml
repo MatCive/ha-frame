@@ -229,6 +229,37 @@ Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositi
     <string name="pref_home_sum">Scegli HA Frame come app Home predefinita</string>
     <string name="pref_battery_opt">Escludi dall\'ottimizzazione batteria</string>
     <string name="pref_close">Torna alla cornice</string>
+    <!-- Immich -->
+    <string name="cat_immich">Immich</string>
+    <string name="pref_immich_enabled">Foto da Immich</string>
+    <string name="pref_immich_enabled_sum">Mostra le foto del tuo server Immich insieme a quelle caricate</string>
+    <string name="pref_immich_url">Indirizzo del server Immich</string>
+    <string name="pref_immich_url_msg">Es. 192.168.1.20 (la porta 2283 viene aggiunta in automatico) oppure https://foto.esempio.it</string>
+    <string name="pref_immich_key">Chiave API</string>
+    <string name="pref_immich_key_msg">In Immich: Impostazioni account → Chiavi API → Nuova chiave API. Permessi necessari: tutti, oppure almeno asset.read, asset.view, album.read, memory.read, user.read.</string>
+    <string name="pref_immich_test">Prova connessione</string>
+    <string name="pref_immich_albums">Album</string>
+    <string name="pref_immich_albums_none">Nessun album scelto</string>
+    <string name="pref_immich_memories">Ricordi (in questo giorno)</string>
+    <string name="pref_immich_memories_sum">Le foto scattate in questo giorno negli anni passati</string>
+    <string name="pref_immich_favorites">Preferite</string>
+    <string name="pref_immich_favorites_sum">Tutte le foto contrassegnate come preferite</string>
+    <string name="pref_immich_max">Numero massimo di foto sul tablet</string>
+    <string name="pref_immich_sync">Sincronizza ora</string>
+    <string name="immich_testing">Connessione in corso…</string>
+    <string name="immich_test_ok">Connesso come %1$s</string>
+    <string name="immich_err">Errore: %1$s</string>
+    <string name="immich_err_url">Inserisci l\'indirizzo del server Immich</string>
+    <string name="immich_err_key">Inserisci la chiave API</string>
+    <string name="immich_err_auth">Chiave API rifiutata (o permessi mancanti)</string>
+    <string name="immich_err_download">%1$d foto non sono state scaricate</string>
+    <string name="immich_loading_albums">Caricamento album…</string>
+    <string name="immich_no_albums">Nessun album trovato</string>
+    <string name="immich_album_fmt">%1$s (%2$d)</string>
+    <string name="immich_syncing">Sincronizzazione… %1$s</string>
+    <string name="immich_status">%1$d foto sul tablet · ultima sincronizzazione %2$s</string>
+    <string name="immich_status_never">%1$d foto sul tablet · tocca per sincronizzare</string>
+    <string name="immich_disabled">Disattivato</string>
     <string-array name="transition_entries">
         <item>Casuale</item>
         <item>Dissolvenza</item>

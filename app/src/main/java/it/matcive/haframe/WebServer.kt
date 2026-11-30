@@ -217,6 +217,7 @@ class WebServer(
             .put("mode", FrameState.mode.name.lowercase())
             .put("current_photo", FrameState.currentPhoto ?: JSONObject.NULL)
             .put("photo_count", repo.count())
+            .put("immich_count", Immich.list(ctx).size)
             .put("photos_bytes", repo.totalBytes())
             .put("free_bytes", stat.availableBytes)
     }
