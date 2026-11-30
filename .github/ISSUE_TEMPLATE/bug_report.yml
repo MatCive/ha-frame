@@ -1,0 +1,66 @@
+name: 🐞 Bug report / Segnala un problema
+description: Something doesn't work as expected · Qualcosa non funziona come dovrebbe
+labels: ["bug", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing HA Frame! English or Italian are both fine. · Grazie! Puoi scrivere in italiano o in inglese.
+  - type: input
+    id: device
+    attributes:
+      label: Tablet model / Modello del tablet
+      placeholder: e.g. Samsung Galaxy Tab A 10.1 (2016)
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version / Versione di Android
+      placeholder: e.g. 6.0.1
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HA Frame version / Versione di HA Frame
+      description: Settings → Updates · Impostazioni → Aggiornamenti
+      placeholder: e.g. 0.8.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Cosa è successo?
+      description: What did you do, what did you expect, what happened instead · Cosa hai fatto, cosa ti aspettavi, cosa è successo invece
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Installation / Installazione
+        - Setup wizard / Configurazione guidata
+        - Slideshow / Cornice
+        - Photo upload / Caricamento foto
+        - Home Assistant dashboard
+        - Schedules / Orari
+        - Screen on-off / Accensione schermo
+        - Brightness / Luminosità
+        - Battery-charging / Batteria-ricarica
+        - Updates / Aggiornamenti
+        - Other / Altro
+  - type: textarea
+    id: log
+    attributes:
+      label: Diagnostic log / Log diagnostico
+      description: |
+        Tablet web page → Download diagnostic log (attach the file or paste it). · Pagina web del tablet → Scarica log diagnostico (allega il file o incollalo).
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Foto dello schermo
+      description: Optional · Facoltativo

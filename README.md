@@ -1,5 +1,7 @@
 # HA Frame
 
+> 🧪 **Beta testers:** [installation & testing guide](TESTING.md) · [guida per i tester](TESTING.it.md) · [download](https://github.com/MatCive/ha-frame/releases/latest)
+
 App Android per trasformare un vecchio tablet (anche **Android 6.0**) in una **cornice digitale** sempre accesa
 che, al tocco, apre la dashboard di **Home Assistant**.
 
@@ -34,7 +36,8 @@ di contatto “trema” di qualche millimetro). In alternativa le impostazioni s
 
 ## Installazione
 
-1. Scarica l'APK dalle **Releases** del repository (o dal tuo spazio aggiornamenti, vedi [UPDATES.md](UPDATES.md)).
+1. Scarica l'APK dall'[ultima Release](https://github.com/MatCive/ha-frame/releases/latest).
+   Guida per i beta tester: [italiano](TESTING.it.md) · [English](TESTING.md).
 2. Sul tablet abilita *Impostazioni → Sicurezza → Origini sconosciute* e installa l'APK.
 3. Al primo avvio si apre la **configurazione guidata**:
    - **Passo 1 – Home Assistant**: l'app cerca da sola il server nella rete (mDNS) e mostra gli indirizzi trovati;

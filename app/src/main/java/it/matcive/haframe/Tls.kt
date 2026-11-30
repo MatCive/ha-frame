@@ -12,8 +12,8 @@ import javax.net.ssl.TrustManagerFactory
 
 /**
  * Connessioni HTTPS che funzionano anche su Android 6: il sistema non conosce le autorità radice
- * più recenti (es. ISRG Root X1 di Let's Encrypt, Google Trust Services) usate da Cloudflare,
- * Nabu Casa ecc. Ai certificati di sistema si aggiungono quelli in res/raw/extra_roots.pem.
+ * più recenti (es. ISRG Root X1 di Let's Encrypt, Google Trust Services, USERTrust/Sectigo,
+ * DigiCert G2/G3) usate da GitHub, Cloudflare, Nabu Casa ecc. Ai certificati di sistema si aggiungono quelli in res/raw/extra_roots.pem.
  * La verifica (catena e nome host) resta quella standard: nessun certificato viene ignorato.
  */
 object Tls {

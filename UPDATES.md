@@ -1,14 +1,13 @@
 # Aggiornamenti automatici (fuori dal Play Store)
 
 La variante **sideload** di HA Frame controlla ogni 6 ore (e 2 minuti dopo l'avvio) un file `latest.json`
-su un tuo spazio pubblico, scarica la nuova versione, ne verifica l'integrità e la installa.
+sulle Release di GitHub (o su un tuo spazio, es. Cloudflare R2), scarica la nuova versione, ne verifica l'integrità e la installa.
 Dopo l'installazione Android riavvia l'app e la cornice si riapre da sola.
 
 ```
-Cloudflare R2 (bucket pubblico)
-└── haframe/
-    ├── latest.json          ← il tablet legge solo questo
-    └── HAFrame-0.6.0.apk
+Release su GitHub (o bucket Cloudflare R2)
+├── latest.json          ← il tablet legge solo questo
+└── HAFrame-0.8.0.apk
 ```
 
 ## Sicurezza
@@ -30,47 +29,63 @@ sui tablet: se li perdi, i tablet andranno disinstallati e reinstallati a mano.
   attuale senza perdere impostazioni e foto.
 - Per la variante Play Store si userà una chiave diversa (Play App Signing).
 
-## 1. Preparare Cloudflare R2 (una volta)
+## 1. Pubblicare con le Release di GitHub (predefinito)
 
-1. Dashboard Cloudflare → **R2** → *Create bucket*, es. `haframe-updates`.
-2. Nel bucket → *Settings* → **Public access**:
-   - meglio un **dominio personalizzato** (es. `updates.tuodominio.it`, se il dominio è già su Cloudflare), oppure
-   - l'indirizzo **r2.dev** (comodo, ma Cloudflare lo limita e lo sconsiglia per uso continuativo).
-3. *Manage API tokens* → **Create API token** con permesso *Object Read & Write* solo su quel bucket
-   (oppure un token account con *Workers R2 Storage: Edit*). Annota token e **Account ID**.
+L'app cerca gli aggiornamenti in
+`https://github.com/MatCive/ha-frame/releases/latest/download/latest.json`
+(impostato in `gradle.properties`, chiave `haframe.updateUrl`). Ogni Release contiene l'APK firmato e `latest.json`,
+creati dal workflow `.github/workflows/release.yml`.
 
-L'URL da mettere nell'app sarà, ad esempio: `https://updates.tuodominio.it/haframe/latest.json`.
+### Una volta: i secrets del repository
 
-## 2. Pubblicare una versione
+GitHub → repository → *Settings → Secrets and variables → Actions*:
 
-1. Aumenta `versionCode` e `versionName` in `app/build.gradle.kts`.
-2. Dal computer (serve Node.js) con `keystore.properties` nella cartella del progetto:
+| Tipo | Nome | Valore |
+|---|---|---|
+| Secret | `SIGNING_KEYSTORE_B64` | il file `haframe-release.p12` in base64 (vedi sotto) |
+| Secret | `SIGNING_STORE_PASSWORD` | `storePassword` di `keystore.properties` |
+| Secret | `SIGNING_KEY_PASSWORD` | `keyPassword` di `keystore.properties` |
+| Variable | `SIGNING_KEY_ALIAS` | `haframe` (facoltativa, è il predefinito) |
+| Variable | `SIGNING_CERT_SHA256` | `d3c3b064f23a66e7c37e16bcfc551ad0f17ab0525f65df22c35b6b9369273dbf` (facoltativa: blocca un rilascio firmato con la chiave sbagliata) |
 
-```bash
-export CLOUDFLARE_API_TOKEN=...
-export CLOUDFLARE_ACCOUNT_ID=...
-export R2_BUCKET=haframe-updates
-export HAFRAME_UPDATE_URL=https://updates.tuodominio.it/haframe/latest.json
-export NOTES_IT="Novità di questa versione"
-export NOTES_EN="What's new in this version"
-scripts/publish-update.sh
-```
-
-Con `DRY_RUN=1` lo script prepara i file in `build/update/` senza caricarli.
-
-### Oppure automaticamente con GitHub Actions
-
-Imposta una volta i *secrets* e le *variables* elencati in `.github/workflows/release.yml`, poi per ogni versione:
+Il base64 del keystore si ottiene con:
 
 ```bash
-git tag v0.6.0
+base64 -w0 haframe-release.p12 > haframe-release.p12.b64
+```
+
+(su macOS: `base64 -i haframe-release.p12 -o haframe-release.p12.b64`; su Windows PowerShell:
+`[Convert]::ToBase64String([IO.File]::ReadAllBytes("haframe-release.p12")) | Out-File haframe-release.p12.b64`)
+
+### Ogni versione
+
+1. Aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e porta la modifica su `main`.
+2. Crea un tag **annotato** uguale a `versionName` con un `v` davanti: il messaggio del tag diventa la nota di rilascio
+   mostrata sui tablet.
+
+```bash
+git tag -a v0.8.1 -m "Correzioni e miglioramenti"
 ```
 
 ```bash
-git push origin v0.6.0
+git push origin v0.8.1
 ```
 
-Il workflow compila, firma, carica su R2 e allega l'APK alla release di GitHub.
+Il workflow controlla che tag e versione coincidano, compila, verifica la firma e crea la Release.
+I tablet la trovano entro 6 ore (o subito con *Verifica aggiornamenti*).
+
+## 2. In alternativa: Cloudflare R2
+
+Se preferisci un tuo spazio (es. un dominio personale):
+
+1. Dashboard Cloudflare → **R2** → *Create bucket*, es. `haframe-updates`; nel bucket → *Settings* →
+   **Public access** con un dominio personalizzato (o l'indirizzo r2.dev).
+2. Crea un token API con permesso di scrittura su quel bucket.
+3. Nel repository aggiungi i secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e le variables `R2_BUCKET`
+   (e se vuoi `R2_PREFIX`), più `HAFRAME_UPDATE_URL` con l'URL pubblico di `latest.json`: il workflow carica anche lì.
+
+Da computer, senza GitHub Actions: `scripts/publish-update.sh` con le stesse variabili d'ambiente
+(`DRY_RUN=1` prepara solo i file in `build/update/`).
 
 ## 3. Sul tablet
 
@@ -111,7 +126,10 @@ Da quel momento gli aggiornamenti si installano in silenzio. Per disinstallare H
 
 Se un aggiornamento silenzioso arriva mentre la dashboard di Home Assistant è aperta, l'installazione aspetta il controllo successivo.
 
-### Prima installazione della 0.6.0
+### Tablet con versioni precedenti
 
-Le versioni fino alla 0.5.0 non contengono l'aggiornamento automatico: la **0.6.0 va installata a mano una volta**
-(si installa sopra la 0.5.0 mantenendo impostazioni e foto). Dalla 0.6.0 in poi gli aggiornamenti arrivano da soli.
+- **0.8.0 e successive** hanno già l'indirizzo delle Release di GitHub: si aggiornano da sole.
+- **0.6.x–0.7.x** sanno aggiornarsi ma non hanno un indirizzo predefinito: installa a mano la 0.8.0 una volta
+  (si installa sopra, mantenendo foto e impostazioni), oppure scrivi l'indirizzo sopra in
+  *Impostazioni → Aggiornamenti → Indirizzo aggiornamenti*.
+- **0.5.x e precedenti** non hanno l'aggiornamento automatico: installa a mano la 0.8.0.
