@@ -1,8 +1,9 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    // Kotlin è integrato in AGP 9: il plugin org.jetbrains.kotlin.android non va più applicato.
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 // Chiave di firma per il Play Store: keystore.properties (NON va nel repository), es.
@@ -69,9 +70,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         buildConfig = true
     }
@@ -87,6 +85,12 @@ android {
     }
     lint {
         abortOnError = false
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
