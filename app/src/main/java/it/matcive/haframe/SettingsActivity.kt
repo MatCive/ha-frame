@@ -70,6 +70,9 @@ class SettingsActivity : AppCompatActivity() {
             action("action_test_charge_on") { testCharge(true) }
             action("action_test_charge_off") { testCharge(false) }
             action("action_close") { requireActivity().finish() }
+            action("action_about") { showAbout() }
+            findPreference<Preference>("action_about")?.summary =
+                getString(R.string.about_summary, BuildConfig.VERSION_NAME)
         }
 
         override fun onResume() {
@@ -406,6 +409,39 @@ class SettingsActivity : AppCompatActivity() {
             AlertDialog.Builder(ctx)
                 .setTitle(R.string.qr_dialog_title)
                 .setView(view)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+
+        /** Informazioni: versione, licenza GPL-3.0, codice sorgente e librerie usate. */
+        private fun showAbout() {
+            val ctx = requireContext()
+            val repo = "https://github.com/MatCive/ha-frame"
+            val guide = if (AppLanguage.current().ifEmpty { java.util.Locale.getDefault().language } == "it")
+                "$repo/blob/main/TESTING.it.md" else "$repo/blob/main/TESTING.md"
+            val html = buildString {
+                append("<b>").append(getString(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+                append("</b><br>").append(getString(if (Updater.enabled) R.string.about_variant_sideload else R.string.about_variant_play))
+                append("<br><br>").append(getString(R.string.about_description))
+                append("<br><br>").append(getString(R.string.about_license))
+                append("<br><br>• <a href=\"$repo\">").append(getString(R.string.about_source)).append("</a>")
+                append("<br>• <a href=\"$repo/blob/main/LICENSE\">").append(getString(R.string.about_license_link)).append("</a>")
+                append("<br>• <a href=\"$guide\">").append(getString(R.string.about_guide)).append("</a>")
+                append("<br>• <a href=\"$repo/issues/new/choose\">").append(getString(R.string.about_report)).append("</a>")
+                append("<br><br><b>").append(getString(R.string.about_libraries)).append("</b><br>")
+                append("AndroidX, Kotlin — Apache 2.0<br>ZXing — Apache 2.0<br>NanoHTTPD — BSD 3-Clause")
+                append("<br><br><small>").append(getString(R.string.about_not_affiliated)).append("</small>")
+            }
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            val text = TextView(ctx).apply {
+                this.text = androidx.core.text.HtmlCompat.fromHtml(html, androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY)
+                movementMethod = android.text.method.LinkMovementMethod.getInstance()
+                setPadding(pad, pad / 2, pad, 0)
+                textSize = 15f
+            }
+            AlertDialog.Builder(ctx)
+                .setTitle(R.string.app_name)
+                .setView(android.widget.ScrollView(ctx).apply { addView(text) })
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
         }

@@ -193,6 +193,20 @@ Nuova: %2$s</string>
 adb shell dpm set-device-owner %1$s/.AdminReceiver
 
 Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositivo”.</string>
+    <string name="pref_brightness_interval">Intervallo di misura (fotocamera e Home Assistant)</string>
+    <string name="pref_about">Informazioni</string>
+    <string name="about_summary">Versione %1$s · open source (GPL-3.0)</string>
+    <string name="about_version">Versione %1$s (%2$d)</string>
+    <string name="about_variant_sideload">Distribuita tramite GitHub, con aggiornamenti automatici</string>
+    <string name="about_variant_play">Edizione Google Play</string>
+    <string name="about_description">Cornice digitale e pannello a parete per Home Assistant.</string>
+    <string name="about_license">HA Frame è software libero: puoi usarlo, studiarlo, modificarlo e ridistribuirlo secondo i termini della GNU General Public License versione 3. Viene fornito SENZA ALCUNA GARANZIA.</string>
+    <string name="about_source">Codice sorgente</string>
+    <string name="about_license_link">Testo completo della licenza (GPL-3.0)</string>
+    <string name="about_guide">Guida per i tester</string>
+    <string name="about_report">Segnala un problema o un\'idea</string>
+    <string name="about_libraries">Librerie open source</string>
+    <string name="about_not_affiliated">Non affiliata al progetto Home Assistant.</string>
     <string name="cat_battery">Batteria (uso sempre in carica)</string>
     <string name="pref_battery_status">Stato batteria</string>
     <string name="pref_charge_mode">Controllo ricarica</string>
@@ -222,6 +236,14 @@ Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositi
         <item>Disattivato</item>
         <item>Presa smart via Home Assistant (consigliato)</item>
         <item>Root (scrive nel kernel, solo alcuni tablet)</item>
+    </string-array>
+    <string-array name="brightness_interval_entries">
+        <item>15 secondi</item>
+        <item>30 secondi</item>
+        <item>1 minuto (predefinito)</item>
+        <item>2 minuti</item>
+        <item>5 minuti</item>
+        <item>10 minuti</item>
     </string-array>
     <string-array name="update_mode_entries">
         <item>Disattivati</item>

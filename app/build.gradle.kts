@@ -23,8 +23,8 @@ android {
         applicationId = "it.matcive.haframe"
         minSdk = 23          // Android 6.0 Marshmallow
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.8.0"
+        versionCode = 12
+        versionName = "0.8.1"
     }
 
     // sideload: APK distribuito da te, con aggiornamenti automatici (Cloudflare R2 o altro server).

@@ -222,7 +222,7 @@ object BrightnessController {
                 Log.w(TAG, "Lettura luminosità da Home Assistant fallita: $lastError")
             }
         }
-        if (activeSource == "ha") scheduleHa(HA_INTERVAL_MS)
+        if (activeSource == "ha") scheduleHa(intervalMs(ctx))
     }
 
     /** Luce stimata dall'altezza del sole: notte ~1 lux, crepuscolo civile, giorno pieno in casa ~500. */
@@ -254,7 +254,7 @@ object BrightnessController {
     private fun measureWithCamera() {
         val ctx = appCtx ?: return
         if (activeSource != "camera") return
-        scheduleCamera(CAMERA_INTERVAL_MS)
+        scheduleCamera(intervalMs(ctx))
         if (!hasCameraPermission(ctx)) { lastError = "camera_permission"; return }
         val cm = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         val id = try {
@@ -370,6 +370,6 @@ object BrightnessController {
     private const val TAG = "Brightness"
     /** Luce (lux) a cui si raggiunge la luminosità massima: stanza ben illuminata. */
     private const val LUX_FULL = 400f
-    private const val CAMERA_INTERVAL_MS = 60_000L
-    private const val HA_INTERVAL_MS = 60_000L
+    /** Intervallo tra le misure di fotocamera e Home Assistant (impostazione, predefinito 1 minuto). */
+    private fun intervalMs(ctx: Context) = Prefs(ctx).brightnessIntervalSec * 1000L
 }
