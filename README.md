@@ -233,3 +233,13 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 - `WebServer` – pagina di caricamento (`assets/index.html`) e API REST
 - `ChargeController` – logica 40–80% con presa smart HA o root
 - `ScreenController`, `Receivers` – spegnimento/accensione schermo e orari
+
+## Licenza · License
+
+HA Frame è software libero distribuito con licenza **GNU General Public License v3.0**: puoi usarlo, studiarlo,
+modificarlo e ridistribuirlo, a condizione che anche le versioni modificate restino libere con la stessa licenza.
+Testo completo in [LICENSE](LICENSE).
+
+HA Frame is free software released under the **GNU GPL v3.0** – see [LICENSE](LICENSE).
+Security issues: see [SECURITY.md](SECURITY.md). Not affiliated with the Home Assistant project.
+
