@@ -14,6 +14,14 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 | Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
 | Programmi settimanali | Per ogni giorno della settimana **più fasce orarie** per le foto e per l'accensione dello schermo (es. feriali 7–9 e 17–23:30, weekend 8–24). Se accendi lo schermo a mano fuori orario resta acceso per 3 minuti. |
 
+## Screenshot
+
+| | |
+|---|---|
+| ![Panoramica](docs/screenshots/01_overview.png) | ![Cornice](docs/screenshots/02_slideshow.png) |
+| ![Configurazione](docs/screenshots/04_setup_home_assistant.png) | ![QR e PIN](docs/screenshots/05_setup_qr_pin.png) |
+| ![Orari settimanali](docs/screenshots/06_weekly_schedule.png) | ![Pagina di caricamento](docs/screenshots/08_phone_upload.png) |
+
 ## Gesti sulla cornice
 
 - **tocco**: apre Home Assistant

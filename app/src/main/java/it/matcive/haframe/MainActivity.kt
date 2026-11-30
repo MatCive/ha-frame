@@ -109,10 +109,6 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
             override fun handleOnBackPressed() {}
         })
         FrameService.start(this)
-        // Primo avvio: configurazione guidata (indirizzo Home Assistant + QR per le foto).
-        if (savedInstanceState == null && !prefs.setupDone) {
-            startActivity(Intent(this, SetupActivity::class.java))
-        }
         // Avvio manuale dell'app fuori orario: resto acceso qualche minuto.
         if (savedInstanceState == null && FrameState.desiredMode(prefs) == FrameState.Mode.SLEEP) {
             FrameState.wakeByUser(prefs)
@@ -139,6 +135,12 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
     override fun onResume() {
         super.onResume()
         resumed = true
+        // Configurazione guidata finché non è completata. Va controllato a ogni ritorno in primo piano:
+        // la cornice è l'app Home (singleTask) e riportarla davanti (tasto Home, riavvio dopo un
+        // aggiornamento) chiude le schermate sopra di lei, compresa la configurazione.
+        if (!prefs.setupDone) {
+            startActivity(Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
         hideSystemUi()
         FrameState.addListener(this)
         BrightnessController.start(this)

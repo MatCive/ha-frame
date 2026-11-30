@@ -79,6 +79,14 @@ class SetupActivity : AppCompatActivity() {
         setupLanguageButton()
         Insets.applySystemBars(findViewById(R.id.setup_root), top = false)
 
+        // Indietro: dal passo 2 torna al passo 1; dal passo 1 salta la configurazione
+        // (si può ripetere da Impostazioni → Configurazione guidata).
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (step2.visibility == View.VISIBLE) showStep(1) else finishSetup()
+            }
+        })
+
         showStep(savedInstanceState?.getInt("step") ?: 1)
         if (savedInstanceState == null) startDiscovery()
     }
