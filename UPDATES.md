@@ -60,8 +60,12 @@ base64 -w0 haframe-release.p12 > haframe-release.p12.b64
 ### Ogni versione
 
 1. Aumenta `versionCode` e `versionName` in `app/build.gradle.kts` e porta la modifica su `main`.
-2. Crea un tag **annotato** uguale a `versionName` con un `v` davanti: il messaggio del tag diventa la nota di rilascio
-   mostrata sui tablet.
+2. **Dal sito GitHub** (il modo più semplice): *Releases → Draft a new release* → *Choose a tag* → scrivi `v0.8.1`
+   (uguale a `versionName` con una `v` davanti) → *Create new tag on publish*, target `main` → scrivi le note
+   (sono quelle mostrate sui tablet) → **Publish release**. Dopo qualche minuto il workflow allega APK e `latest.json`.
+
+   Oppure **da terminale**:
+   crea un tag **annotato** uguale a `versionName` con un `v` davanti (il messaggio del tag diventa la nota di rilascio):
 
 ```bash
 git tag -a v0.8.1 -m "Correzioni e miglioramenti"

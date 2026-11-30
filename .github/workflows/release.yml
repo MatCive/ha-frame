@@ -1,9 +1,12 @@
 name: Release
 
-# Un tag v* (es. v0.8.0, uguale a versionName in app/build.gradle.kts) compila la variante sideload
-# firmata e crea la Release su GitHub con l'APK e latest.json. I tablet leggono
-#   https://github.com/<owner>/<repo>/releases/latest/download/latest.json
-# e si aggiornano da soli. Le note di rilascio sono il messaggio del tag (git tag -a).
+# Due modi equivalenti per pubblicare una versione (il nome del tag è versionName di
+# app/build.gradle.kts con una "v" davanti, es. v0.8.0):
+#   - dal sito: Releases → Draft a new release → nuovo tag v0.8.0 su main → note → Publish release
+#   - da terminale: git tag -a v0.8.0 -m "note" && git push origin v0.8.0
+# Il workflow compila la variante sideload firmata e allega alla Release l'APK e latest.json.
+# I tablet leggono https://github.com/<owner>/<repo>/releases/latest/download/latest.json
+# e si aggiornano da soli. Note di rilascio: il testo della Release o il messaggio del tag.
 #
 # Secrets (Settings → Secrets and variables → Actions → Secrets), obbligatori:
 #   SIGNING_KEYSTORE_B64    keystore di rilascio in base64
@@ -19,9 +22,16 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
+
+# Se partono sia il tag sia la Release, le esecuzioni vanno in fila (APK e latest.json restano coerenti).
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -73,8 +83,17 @@ jobs:
       - name: Note di rilascio
         env:
           TAG: ${{ github.ref_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          notes=$(git for-each-ref "refs/tags/$TAG" --format='%(contents)' | sed '/-----BEGIN PGP/,$d')
+          # 1) Release creata dal sito: il suo testo; 2) Release già esistente per questo tag;
+          # 3) messaggio del tag annotato; 4) messaggio del commit. Si scarta la parte aggiunta da questo workflow.
+          body="$RELEASE_BODY"
+          [ -n "$body" ] || body=$(gh release view "$TAG" --json body --jq .body 2>/dev/null || true)
+          notes=$(printf '%s\n' "$body" | sed '/^---$/,$d')
+          if [ -z "$(printf '%s' "$notes" | tr -d '[:space:]')" ] && [ "$(git cat-file -t "refs/tags/$TAG")" = "tag" ]; then
+            notes=$(git for-each-ref "refs/tags/$TAG" --format='%(contents)' | sed '/-----BEGIN PGP/,$d')
+          fi
           [ -n "$notes" ] || notes=$(git log -1 --format=%B)
           { echo "NOTES<<__END__"; echo "$notes"; echo "__END__"; } >> "$GITHUB_ENV"
 
