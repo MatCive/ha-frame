@@ -92,7 +92,7 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
