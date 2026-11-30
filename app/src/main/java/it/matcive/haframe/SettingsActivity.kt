@@ -44,6 +44,7 @@ class SettingsActivity : AppCompatActivity() {
             setupLanguage()
             setupBrightness()
             setupUpdates()
+            setupImmich()
             listOf("brightness_min", "brightness_max").forEach { numeric(it) }
 
             findPreference<EditTextPreference>("ha_token")?.apply {
@@ -108,6 +109,7 @@ class SettingsActivity : AppCompatActivity() {
             override fun run() {
                 updateBrightnessStatus()
                 updateUpdateStatus()
+                updateImmichStatus()
                 handler.postDelayed(this, 2000)
             }
         }
@@ -137,6 +139,108 @@ class SettingsActivity : AppCompatActivity() {
                 summary(p.slideshowScheduleEnabled, p.photoSchedule, R.string.schedule_off_short_photo)
             findPreference<Preference>("action_schedule_screen")?.summary =
                 summary(p.screenScheduleEnabled, p.screenSchedule, R.string.schedule_off_short_screen)
+        }
+
+        // ------------------------------------------------------------ Immich
+
+        private fun setupImmich() {
+            findPreference<EditTextPreference>("immich_url")?.apply {
+                setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI }
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
+                    p.text?.let { Immich.normalizeUrl(it) } ?: getString(R.string.not_set)
+                }
+                setOnPreferenceChangeListener { _, value ->
+                    val v = value.toString()
+                    val ok = v.isBlank() || Immich.normalizeUrl(v) != null
+                    if (!ok) toast(getString(R.string.immich_err_url))
+                    ok
+                }
+            }
+            findPreference<EditTextPreference>("immich_key")?.apply {
+                setOnBindEditTextListener {
+                    it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                }
+                summaryProvider = Preference.SummaryProvider<EditTextPreference> { p ->
+                    if (p.text.isNullOrBlank()) getString(R.string.not_set) else getString(R.string.token_set)
+                }
+            }
+            action("action_immich_test") { testImmich() }
+            action("action_immich_albums") { chooseImmichAlbums() }
+            action("action_immich_sync") { Immich.syncAsync(requireContext()); updateImmichStatus() }
+            updateImmichAlbumsSummary()
+        }
+
+        private fun immichError(e: Throwable?): String = when {
+            e?.message == "url" -> getString(R.string.immich_err_url)
+            e?.message == "key" -> getString(R.string.immich_err_key)
+            e is Immich.ApiException && (e.code == 401 || e.code == 403) -> getString(R.string.immich_err_auth)
+            else -> getString(R.string.immich_err, e?.message ?: e?.javaClass?.simpleName ?: "?")
+        }
+
+        private fun testImmich() {
+            val pref = findPreference<Preference>("action_immich_test") ?: return
+            val ctx = requireContext().applicationContext
+            pref.summary = getString(R.string.immich_testing)
+            Immich.background({ Immich.testConnection(ctx) }) { r ->
+                if (!isAdded) return@background
+                pref.summary = r.fold({ getString(R.string.immich_test_ok, it) }, { immichError(it) })
+            }
+        }
+
+        private fun chooseImmichAlbums() {
+            val ctx = requireContext().applicationContext
+            toast(getString(R.string.immich_loading_albums))
+            Immich.background({ Immich.albums(ctx) }) { r ->
+                if (!isAdded) return@background
+                val albums = r.getOrElse { toast(immichError(it)); return@background }
+                if (albums.isEmpty()) { toast(getString(R.string.immich_no_albums)); return@background }
+                val p = Prefs(ctx)
+                val selected = albums.map { it.id in p.immichAlbums }.toBooleanArray()
+                AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.pref_immich_albums)
+                    .setMultiChoiceItems(
+                        albums.map { getString(R.string.immich_album_fmt, it.name, it.count) }.toTypedArray(), selected
+                    ) { _, which, checked -> selected[which] = checked }
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        val chosen = albums.filterIndexed { i, _ -> selected[i] }
+                        p.sp.edit()
+                            .putString("immich_album_names", chosen.joinToString(", ") { it.name })
+                            .putString("immich_albums", chosen.joinToString(",") { it.id })
+                            .apply()
+                        updateImmichAlbumsSummary()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+
+        private fun updateImmichAlbumsSummary() {
+            findPreference<Preference>("action_immich_albums")?.summary =
+                Prefs(requireContext()).immichAlbumNames.ifEmpty { getString(R.string.pref_immich_albums_none) }
+        }
+
+        private fun updateImmichStatus() {
+            val pref = findPreference<Preference>("action_immich_sync") ?: return
+            val ctx = requireContext()
+            val p = Prefs(ctx)
+            val count = Immich.list(ctx).size
+            val last = p.immichLastSync
+            pref.summary = when {
+                !p.immichEnabled -> getString(R.string.immich_disabled)
+                Immich.state == Immich.State.SYNCING -> getString(R.string.immich_syncing, Immich.progress)
+                Immich.state == Immich.State.ERROR -> when (Immich.lastError) {
+                    "url" -> getString(R.string.immich_err_url)
+                    "key" -> getString(R.string.immich_err_key)
+                    "auth" -> getString(R.string.immich_err_auth)
+                    else -> getString(R.string.immich_err, Immich.lastError)
+                }
+                last == 0L -> getString(R.string.immich_status_never, count)
+                else -> getString(R.string.immich_status, count,
+                    android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(),
+                        android.text.format.DateUtils.MINUTE_IN_MILLIS)) +
+                    (Immich.lastError.removePrefix("download:").toIntOrNull()
+                        ?.let { "\n" + getString(R.string.immich_err_download, it) } ?: "")
+            }
         }
 
         // ------------------------------------------------------------ aggiornamenti

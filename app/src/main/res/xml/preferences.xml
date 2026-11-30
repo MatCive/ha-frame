@@ -33,6 +33,56 @@
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/cat_immich">
+        <SwitchPreferenceCompat
+            app:key="immich_enabled"
+            app:title="@string/pref_immich_enabled"
+            app:summary="@string/pref_immich_enabled_sum"
+            app:defaultValue="false" />
+        <EditTextPreference
+            app:key="immich_url"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_url"
+            app:dialogMessage="@string/pref_immich_url_msg" />
+        <EditTextPreference
+            app:key="immich_key"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_key"
+            app:dialogMessage="@string/pref_immich_key_msg" />
+        <Preference
+            app:key="action_immich_test"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_test" />
+        <Preference
+            app:key="action_immich_albums"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_albums" />
+        <SwitchPreferenceCompat
+            app:key="immich_memories"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_memories"
+            app:summary="@string/pref_immich_memories_sum"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="immich_favorites"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_favorites"
+            app:summary="@string/pref_immich_favorites_sum"
+            app:defaultValue="false" />
+        <ListPreference
+            app:key="immich_max"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_max"
+            app:defaultValue="300"
+            app:entries="@array/immich_max_values"
+            app:entryValues="@array/immich_max_values"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            app:key="action_immich_sync"
+            app:dependency="immich_enabled"
+            app:title="@string/pref_immich_sync" />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/cat_frame">
         <EditTextPreference
             app:key="slide_interval"

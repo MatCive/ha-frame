@@ -229,6 +229,37 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
     <string name="pref_home_sum">Choose HA Frame as the default Home app</string>
     <string name="pref_battery_opt">Exclude from battery optimization</string>
     <string name="pref_close">Back to the frame</string>
+    <!-- Immich -->
+    <string name="cat_immich">Immich</string>
+    <string name="pref_immich_enabled">Photos from Immich</string>
+    <string name="pref_immich_enabled_sum">Shows photos from your Immich server together with the uploaded ones</string>
+    <string name="pref_immich_url">Immich server address</string>
+    <string name="pref_immich_url_msg">E.g. 192.168.1.20 (port 2283 is added automatically) or https://photos.example.com</string>
+    <string name="pref_immich_key">API key</string>
+    <string name="pref_immich_key_msg">In Immich: Account settings → API keys → New API key. Permissions needed: all, or at least asset.read, asset.view, album.read, memory.read, user.read.</string>
+    <string name="pref_immich_test">Test connection</string>
+    <string name="pref_immich_albums">Albums</string>
+    <string name="pref_immich_albums_none">No album selected</string>
+    <string name="pref_immich_memories">Memories (on this day)</string>
+    <string name="pref_immich_memories_sum">Photos taken on this day in previous years</string>
+    <string name="pref_immich_favorites">Favorites</string>
+    <string name="pref_immich_favorites_sum">All photos marked as favorite</string>
+    <string name="pref_immich_max">Maximum number of photos on the tablet</string>
+    <string name="pref_immich_sync">Sync now</string>
+    <string name="immich_testing">Connecting…</string>
+    <string name="immich_test_ok">Connected as %1$s</string>
+    <string name="immich_err">Error: %1$s</string>
+    <string name="immich_err_url">Enter the Immich server address</string>
+    <string name="immich_err_key">Enter the API key</string>
+    <string name="immich_err_auth">API key rejected (or missing permissions)</string>
+    <string name="immich_err_download">%1$d photos could not be downloaded</string>
+    <string name="immich_loading_albums">Loading albums…</string>
+    <string name="immich_no_albums">No albums found</string>
+    <string name="immich_album_fmt">%1$s (%2$d)</string>
+    <string name="immich_syncing">Syncing… %1$s</string>
+    <string name="immich_status">%1$d photos on the tablet · last sync %2$s</string>
+    <string name="immich_status_never">%1$d photos on the tablet · tap to sync</string>
+    <string name="immich_disabled">Disabled</string>
     <string-array name="transition_entries">
         <item>Random</item>
         <item>Fade</item>
@@ -286,5 +317,11 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
         <item>bottom_left</item>
         <item>top_left</item>
         <item>top_right</item>
+    </string-array>
+    <string-array name="immich_max_values" translatable="false">
+        <item>100</item>
+        <item>300</item>
+        <item>500</item>
+        <item>1000</item>
     </string-array>
 </resources>
