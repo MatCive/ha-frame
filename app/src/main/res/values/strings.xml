@@ -349,7 +349,7 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
     <string name="pref_log_level">Log detail</string>
     <string name="pref_log_retention">Keep the log for</string>
     <string name="pref_log_send">Send the log</string>
-    <string name="pref_log_send_sum">To the developer, for troubleshooting (e-mail, Telegram, Drive…)</string>
+    <string name="pref_log_send_sum">To the developer, for troubleshooting (e-mail, Telegram, Drive…). Addresses, names, e-mails, keys and photo names are removed.</string>
     <string name="pref_log_view">Show the log</string>
     <string name="pref_log_clear">Delete the log</string>
     <string name="log_clear_confirm">Delete all the log saved on the tablet?</string>

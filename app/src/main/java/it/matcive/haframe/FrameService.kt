@@ -116,6 +116,10 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
         when (key) {
             "web_port" -> startServer()
+            "ha_url", "ha_token", "immich_url", "immich_key", "immich_album_names", "charge_switch_entity",
+            "brightness_ha_entity", "web_pin", "upload_pin", "settings_pin", "update_url" -> AppLog.reload(prefs)
+        }
+        when (key) {
             "log_level", "log_retention_days" -> {
                 AppLog.reload(prefs)
                 AppLog.i("Log: livello ${prefs.logLevel}, conservato ${prefs.logRetentionDays} giorni")

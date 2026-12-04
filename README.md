@@ -16,7 +16,7 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 | Luminosità automatica | La luminosità segue la luce della stanza: sensore di luce del tablet, fotocamera frontale (se manca il sensore), un sensore di Home Assistant o la posizione del sole; oppure la imposta un'automazione. |
 | Aggiornamenti automatici | Controlla periodicamente un tuo spazio (es. Cloudflare R2), verifica e installa le nuove versioni e riapre la cornice. Verifica e installazione anche a mano da *Impostazioni → Aggiornamenti*. Vedi [UPDATES.md](UPDATES.md). |
 | Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
-| Diagnostica e log | Registro su file con dettaglio a scelta (**nessuno**, **solo errori**, **tutto**) e giorni di conservazione (1–30). Da *Impostazioni → Diagnostica e log* lo si visualizza, lo si elimina o lo si **invia allo sviluppatore** (e-mail, Telegram, Drive…); si scarica anche dalla pagina web del tablet. |
+| Diagnostica e log | Registro su file con dettaglio a scelta (**nessuno**, **solo errori**, **tutto**) e giorni di conservazione (1–30). Da *Impostazioni → Diagnostica e log* lo si visualizza, lo si elimina o lo si **invia allo sviluppatore** (e-mail, Telegram, Drive…); si scarica anche dalla pagina web del tablet. **Nessun dato personale**: indirizzi, nomi di host, entità e album, e-mail, telefoni, IP pubblici, token, chiavi, PIN e nomi delle foto vengono oscurati prima della scrittura (`Privacy`), e il rapporto include solo le righe di HA Frame, non i messaggi della dashboard. |
 | Novità | *Impostazioni → Novità* elenca le modifiche di ogni versione; dopo un aggiornamento la cornice mostra da sola quelle nuove. Elenco completo in [CHANGELOG.md](CHANGELOG.md). |
 | Programmi settimanali | Per ogni giorno della settimana **più fasce orarie** per le foto e per l'accensione dello schermo (es. feriali 7–9 e 17–23:30, weekend 8–24). Se accendi lo schermo a mano fuori orario resta acceso per 3 minuti. |
 
@@ -236,6 +236,7 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 - `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
 - `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico (anche aperta in automatico tra le foto)
 - `SettingsActivity` – impostazioni su due livelli: le sezioni sono `PreferenceScreen` annidate in `res/xml/preferences.xml`
+- `Privacy` – filtro GDPR applicato a ogni riga del log e al rapporto (nessun dato personale)
 - `AppLog`, `Diagnostics` – registro su file (livello e conservazione configurabili) e rapporto da inviare o scaricare
 - `Changelog` – novità di ogni versione da `assets/changelog.json`
 - `Updater` – aggiornamenti: latest.json, verifica SHA-256, installazione (proprietario dispositivo, root o conferma)

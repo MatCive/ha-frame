@@ -37,8 +37,13 @@ object Diagnostics {
 
     fun log(msg: String) = AppLog.i(msg)
 
-    /** Rapporto testuale: dispositivo, versione, ultimo crash e log recente dell'app. */
-    fun report(ctx: Context): String = buildString {
+    /**
+     * Rapporto testuale: dispositivo, versione, ultimo crash e log recente dell'app.
+     * Tutto passa dal filtro privacy ([Privacy]): niente indirizzi, nomi, e-mail, token o nomi di foto.
+     */
+    fun report(ctx: Context): String = AppLog.sanitize(rawReport(ctx))
+
+    private fun rawReport(ctx: Context): String = buildString {
         val p = Prefs(ctx)
         appendLine("HA Frame ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.FLAVOR} ${BuildConfig.BUILD_TYPE}")
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
@@ -58,8 +63,10 @@ object Diagnostics {
         appendLine()
         appendLine("===== System log (this app) =====")
         try {
-            // Da Android 4.1 un'app legge solo il proprio log: nessun dato di altre app.
-            val proc = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "3000"))
+            // Da Android 4.1 un'app legge solo il proprio log. In più si prendono solo le righe di HA Frame
+            // e i crash: niente messaggi della WebView (la dashboard può mostrare nomi di persone e dispositivi).
+            val proc = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "3000",
+                "${AppLog.TAG}:V", "AndroidRuntime:E", "*:S"))
             append(proc.inputStream.bufferedReader().readText())
             proc.waitFor()
         } catch (e: Exception) {

@@ -6,6 +6,7 @@
     "it": [
       "Home Assistant tra le foto: ogni N foto la cornice mostra la dashboard per alcuni secondi, poi torna alle foto (Impostazioni → Cornice digitale).",
       "Registro (log) su file con livello di dettaglio a scelta: nessuno, solo errori, tutto; giorni di conservazione configurabili.",
+      "Il log non contiene dati personali: indirizzi, nomi di host ed entità, e-mail, telefoni, token, chiavi, PIN e nomi delle foto vengono oscurati automaticamente.",
       "Invio del registro allo sviluppatore per le verifiche direttamente dal tablet (Impostazioni → Diagnostica e log).",
       "Schermata Novità con l'elenco delle modifiche di ogni versione, mostrata anche dopo ogni aggiornamento.",
       "Impostazioni riorganizzate in sezioni: niente più un'unica pagina lunghissima."
@@ -13,6 +14,7 @@
     "en": [
       "Home Assistant between photos: every N photos the frame shows the dashboard for a few seconds, then goes back to the photos (Settings → Digital frame).",
       "File log with selectable detail level: none, errors only, everything; configurable retention days.",
+      "The log contains no personal data: addresses, host and entity names, e-mails, phone numbers, tokens, keys, PINs and photo names are masked automatically.",
       "Send the log to the developer for troubleshooting directly from the tablet (Settings → Diagnostics and log).",
       "What's new screen listing the changes of every version, also shown after each update.",
       "Settings reorganized into sections: no more one very long page."

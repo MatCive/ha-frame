@@ -80,7 +80,8 @@ for bugs, the **diagnostic log**:
    Alternatively, on a computer or phone open the tablet page (the address under the QR code, e.g.
    `http://192.168.1.50:8080`), enter the PIN and tap **Download diagnostic log** (requires the administration PIN, if you set one).
 
-The log contains only HA Frame's own messages and device information, no photos and no passwords.
+The log contains only HA Frame's own messages and device information: no photos, no passwords, and no personal
+data (addresses, host and entity names, e-mails, tokens, keys, PINs and photo names are masked automatically).
 Look through it before sharing if you like.
 
 ## 6. Updates

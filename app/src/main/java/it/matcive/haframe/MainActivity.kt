@@ -461,7 +461,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
     private fun openSettingsWithPin() {
         val pin = prefs.settingsPin
-        Diagnostics.log("open settings (pin=${pin.isNotEmpty()})")
+        Diagnostics.log("open settings (settingsPin=${pin.isNotEmpty()})")
         if (pin.isEmpty()) { startActivity(Intent(this, SettingsActivity::class.java)); return }
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD

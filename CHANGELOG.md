@@ -7,6 +7,9 @@ Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `a
 - **Home Assistant tra le foto**: ogni N foto la cornice mostra la dashboard per alcuni secondi, poi torna alle foto
   (*Impostazioni → Cornice digitale*). Se qualcuno la tocca resta aperta come al solito.
 - **Registro (log) su file** con livello di dettaglio a scelta (nessuno, solo errori, tutto) e giorni di conservazione.
+- **Privacy (GDPR)**: il log non contiene dati personali. Indirizzi di Home Assistant/Immich, nomi di host,
+  entità, album, e-mail, numeri di telefono, IP pubblici, token, chiavi, PIN e nomi delle foto vengono oscurati
+  prima di essere scritti; il rapporto include solo le righe di HA Frame (nessun messaggio della dashboard).
 - **Invio del log** allo sviluppatore direttamente dal tablet (*Impostazioni → Diagnostica e log*); il log su file
   è incluso anche nel rapporto scaricabile dalla pagina web.
 - **Novità**: elenco delle modifiche di ogni versione, mostrato anche dopo ogni aggiornamento.
@@ -18,6 +21,8 @@ Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `a
 - **Home Assistant between photos**: every N photos the frame shows the dashboard for a few seconds, then goes back
   to the photos (*Settings → Digital frame*). If someone touches it, it stays open as usual.
 - **File log** with selectable detail level (none, errors only, everything) and retention days.
+- **Privacy (GDPR)**: the log contains no personal data. Addresses, host, entity and album names, e-mails, phone
+  numbers, public IPs, tokens, keys, PINs and photo names are masked before being written.
 - **Send the log** to the developer directly from the tablet (*Settings → Diagnostics and log*); the file log is also
   included in the report downloadable from the web page.
 - **What's new**: list of the changes of every version, also shown after each update.

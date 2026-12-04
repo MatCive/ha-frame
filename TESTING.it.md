@@ -80,8 +80,9 @@ e, per i problemi, il **log diagnostico**:
    In alternativa, da computer o smartphone apri la pagina del tablet (l'indirizzo sotto il QR code, es.
    `http://192.168.1.50:8080`), inserisci il PIN e tocca **Scarica log diagnostico** (serve il PIN amministrazione, se l'hai impostato).
 
-Il log contiene solo i messaggi di HA Frame e le informazioni sul dispositivo, nessuna foto e nessuna
-password. Se vuoi, controllalo prima di condividerlo.
+Il log contiene solo i messaggi di HA Frame e le informazioni sul dispositivo: nessuna foto, nessuna password e
+nessun dato personale (indirizzi, nomi di host ed entità, e-mail, token, chiavi, PIN e nomi delle foto vengono
+oscurati automaticamente). Se vuoi, controllalo prima di condividerlo.
 
 ## 6. Aggiornamenti
 

@@ -311,7 +311,7 @@ Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositi
     <string name="pref_log_level">Dettaglio del log</string>
     <string name="pref_log_retention">Conserva il log per</string>
     <string name="pref_log_send">Invia il log</string>
-    <string name="pref_log_send_sum">Allo sviluppatore, per le verifiche (e-mail, Telegram, Drive…)</string>
+    <string name="pref_log_send_sum">Allo sviluppatore, per le verifiche (e-mail, Telegram, Drive…). Indirizzi, nomi, e-mail, chiavi e nomi delle foto vengono rimossi.</string>
     <string name="pref_log_view">Mostra il log</string>
     <string name="pref_log_clear">Elimina il log</string>
     <string name="log_clear_confirm">Eliminare tutto il log salvato sul tablet?</string>
