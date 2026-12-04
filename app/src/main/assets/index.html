@@ -55,6 +55,29 @@
   .hidden { display: none !important; }
   header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   header button { background: rgba(255,255,255,.2); color: #fff; border: 0; }
+  details.sec { border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; }
+  details.sec > summary { cursor: pointer; padding: 12px 14px; font-weight: 600; list-style: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: '▸'; display: inline-block; width: 1.1em; transition: transform .15s; }
+  details.sec[open] > summary::before { transform: rotate(90deg); }
+  details.sec > summary small { display: block; font-weight: 400; color: var(--muted); margin-left: 1.1em; }
+  .sec form { padding: 0 14px 14px; }
+  .cat { margin: 14px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+  .field:first-child { border-top: 0; }
+  .field .lbl b { font-weight: 500; display: block; }
+  .field .lbl span { color: var(--muted); font-size: .8rem; }
+  .field input[type=text], .field input[type=password], .field input[type=number], .field select, #setupUrl {
+    width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+  .field input[type=checkbox] { width: 22px; height: 22px; justify-self: start; }
+  .field.off { opacity: .45; }
+  .field .err { grid-column: 1 / -1; color: var(--danger); font-size: .85rem; }
+  .field .clear { grid-column: 2; color: var(--muted); font-size: .8rem; display: flex; gap: 6px; align-items: center; }
+  @media (max-width: 560px) { .field { grid-template-columns: 1fr; } .field .clear { grid-column: 1; } }
+  #setupCard { border-color: var(--accent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row #setupUrl { flex: 1 1 240px; width: auto; }
+  .ok { color: #2e7d32; } .ko { color: var(--danger); }
 </style>
 </head>
 <body>
@@ -89,7 +112,26 @@
       <button data-cmd="screen/off" data-i18n="screen_off"></button>
       <button data-cmd="settings/open" data-i18n="open_settings"></button>
       <button id="logsBtn" data-i18n="logs"></button>
+      <button id="uploadLogBtn" class="hidden" data-i18n="upload_log"></button>
     </div>
+  </section>
+
+  <section class="card hidden" id="setupCard">
+    <h2 data-i18n="setup_title"></h2>
+    <p class="muted" data-i18n="setup_text"></p>
+    <div class="row">
+      <input id="setupUrl" type="text" inputmode="url" autocomplete="off" placeholder="http://homeassistant.local:8123">
+      <button id="setupTest" data-i18n="setup_test"></button>
+      <button id="setupSave" class="primary" data-i18n="save"></button>
+    </div>
+    <p id="setupResult" class="muted"></p>
+    <div class="actions"><button id="setupFinish" class="primary" data-i18n="setup_finish"></button></div>
+  </section>
+
+  <section class="card hidden" id="settingsCard">
+    <h2 data-i18n="settings_title"></h2>
+    <p class="muted" data-i18n="settings_text"></p>
+    <div id="sections"></div>
   </section>
 
   <section class="card">
@@ -132,6 +174,18 @@ const I18N = {
     mode: 'Mode', screen: 'screen', on: 'on', off: 'off',
     modes: { slideshow: 'Photos', clock: 'Clock', sleep: 'Off' },
     photos: 'Photos', free: 'Free space', logs: 'Download diagnostic log', open_settings: 'Open settings on the tablet',
+    upload_log: 'Upload log for support', upload_log_q: 'The diagnostic log will be sent to the HA Frame support server, where only the developer can read it. Addresses, names, e-mails, keys and photo names are removed beforehand. It is deleted automatically after 30 days. Send it?',
+    upload_log_done: c => 'Log sent. Pass this code on to whoever is checking the problem: ' + c,
+    too_many_uploads: 'Too many uploads: try again in a few minutes', upload_failed: 'Upload failed: check the tablet connection',
+    setup_title: 'Guided setup in progress', setup_text: 'The frame is waiting for its first setup. You can complete it here: enter the Home Assistant address, check it and finish. The other settings are below.',
+    setup_test: 'Test', setup_finish: 'Finish setup', setup_ok: 'Home Assistant answers at this address.', setup_ko: 'Home Assistant does not answer at this address.',
+    settings_title: 'Settings', settings_text: 'The same settings as the menu on the frame. Changes apply immediately.',
+    save: 'Save', saved: 'Saved', secret_set: 'set: leave empty to keep it', secret_unset: 'not set', clear: 'remove',
+    no_changes: 'Nothing changed', only_on_tablet: 'choose them on the tablet',
+    port_changed: 'Port changed: open the page again at the new address',
+    invalid_pin: 'PIN: 4 to 8 digits, or empty', invalid_number: 'Enter a whole number', invalid_port: 'Port between 1024 and 65535',
+    invalid_url: 'Address not valid', invalid_entity: 'Entity not valid (e.g. switch.tablet_plug)', invalid_choice: 'Choice not valid',
+    invalid_value: 'Value not valid', unknown_setting: 'Setting not available',
   },
   it: {
     subtitle: 'Cornice digitale e pannello Home Assistant',
@@ -153,6 +207,18 @@ const I18N = {
     mode: 'Modalità', screen: 'schermo', on: 'acceso', off: 'spento',
     modes: { slideshow: 'Foto', clock: 'Orologio', sleep: 'Spento' },
     photos: 'Foto', free: 'Spazio libero', logs: 'Scarica log diagnostico', open_settings: 'Apri impostazioni sul tablet',
+    upload_log: "Carica log per l'assistenza", upload_log_q: "Il log diagnostico verrà inviato al server di assistenza di HA Frame, dove può leggerlo solo lo sviluppatore. Indirizzi, nomi, e-mail, chiavi e nomi delle foto vengono rimossi prima dell'invio. Viene cancellato automaticamente dopo 30 giorni. Inviarlo?",
+    upload_log_done: c => 'Log inviato. Comunica questo codice a chi sta verificando il problema: ' + c,
+    too_many_uploads: 'Troppi invii: riprova tra qualche minuto', upload_failed: 'Invio non riuscito: controlla la connessione del tablet',
+    setup_title: 'Configurazione guidata in corso', setup_text: "La cornice aspetta la prima configurazione. Puoi completarla da qui: inserisci l'indirizzo di Home Assistant, provalo e termina. Le altre impostazioni sono più sotto.",
+    setup_test: 'Prova', setup_finish: 'Termina configurazione', setup_ok: 'Home Assistant risponde a questo indirizzo.', setup_ko: 'Home Assistant non risponde a questo indirizzo.',
+    settings_title: 'Impostazioni', settings_text: 'Le stesse impostazioni del menu sulla cornice. Le modifiche valgono subito.',
+    save: 'Salva', saved: 'Salvato', secret_set: 'impostato: lascia vuoto per non cambiarlo', secret_unset: 'non impostato', clear: 'rimuovi',
+    no_changes: 'Nessuna modifica', only_on_tablet: 'si scelgono sul tablet',
+    port_changed: 'Porta cambiata: riapri la pagina al nuovo indirizzo',
+    invalid_pin: 'PIN: da 4 a 8 cifre, oppure vuoto', invalid_number: 'Inserisci un numero intero', invalid_port: 'Porta tra 1024 e 65535',
+    invalid_url: 'Indirizzo non valido', invalid_entity: 'Entità non valida (es. switch.presa_tablet)', invalid_choice: 'Scelta non valida',
+    invalid_value: 'Valore non valido', unknown_setting: 'Impostazione non disponibile',
   },
 };
 const LANG = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => I18N[l]) || 'en';
@@ -177,7 +243,7 @@ async function api(path, opts = {}) {
   let r;
   try { r = await fetch('/api/' + path, opts); } catch (e) { throw new ApiError('network_error', 0); }
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ApiError(data.error || ('HTTP ' + r.status), r.status);
+  if (!r.ok) throw Object.assign(new ApiError(data.error || ('HTTP ' + r.status), r.status), { data });
   return data;
 }
 
@@ -218,6 +284,10 @@ async function enter() {
   $('app').classList.remove('hidden');
   $('logout').classList.toggle('hidden', !pin);
   $('adminCard').classList.toggle('hidden', !isAdmin);
+  $('uploadLogBtn').classList.toggle('hidden', !auth.log_upload);
+  $('settingsCard').classList.toggle('hidden', !auth.settings);
+  $('setupCard').classList.toggle('hidden', !auth.settings || auth.setup_done);
+  if (auth.settings) loadSettings();
   if (isAdmin) loadStatus();
   loadPhotos();
 }
@@ -263,6 +333,161 @@ document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = async () => {
 });
 
 $('logsBtn').onclick = () => { window.location = withPin('/api/logs'); };
+
+$('uploadLogBtn').onclick = async () => {
+  if (!confirm(T.upload_log_q)) return;
+  const b = $('uploadLogBtn'); b.disabled = true;
+  try { const r = await api('logs/upload', { method: 'POST' }); alert(T.upload_log_done(r.code)); }
+  catch (e) { toast(e.message); }
+  finally { b.disabled = false; }
+};
+
+// --- impostazioni (PIN amministrazione, o PIN foto se quello non c'è) ---
+let schema = null;
+
+function post(path, values) {
+  return api(path, { method: 'POST', body: new URLSearchParams(values),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+}
+
+async function loadSettings(openKeys) {
+  try { schema = await api('settings?lang=' + LANG); } catch (e) { return toast(e.message); }
+  const open = openKeys || [...document.querySelectorAll('details.sec[open]')].map(d => d.dataset.key);
+  const box = $('sections'); box.innerHTML = '';
+  for (const sec of schema.sections) box.appendChild(renderSection(sec, open.includes(sec.key)));
+  const url = schema.sections.flatMap(s => s.items).find(i => i.key === 'ha_url');
+  if (url && document.activeElement !== $('setupUrl')) $('setupUrl').value = url.value;
+}
+
+function renderSection(sec, open) {
+  const d = document.createElement('details'); d.className = 'sec'; d.dataset.key = sec.key; d.open = open;
+  d.innerHTML = '<summary></summary><form novalidate></form>';
+  d.querySelector('summary').textContent = sec.title;
+  if (sec.summary) { const sm = document.createElement('small'); sm.textContent = sec.summary; d.querySelector('summary').appendChild(sm); }
+  const form = d.querySelector('form');
+  const fields = document.createElement('div'); form.appendChild(fields);
+  for (const it of sec.items) {
+    if (it.type === 'category') { const c = document.createElement('div'); c.className = 'cat'; c.textContent = it.title; fields.appendChild(c); continue; }
+    fields.appendChild(renderField(it));
+  }
+  const act = document.createElement('div'); act.className = 'actions';
+  act.innerHTML = '<button class="primary" type="submit"></button>';
+  act.querySelector('button').textContent = T.save;
+  form.appendChild(act);
+  form.onsubmit = e => { e.preventDefault(); saveSection(form, sec); };
+  form.onchange = () => updateDependencies(form);
+  updateDependencies(form);
+  return d;
+}
+
+function renderField(it) {
+  const f = document.createElement('div'); f.className = 'field'; f.dataset.key = it.key;
+  if (it.dependency) f.dataset.dep = it.dependency;
+  const lbl = document.createElement('div'); lbl.className = 'lbl';
+  lbl.innerHTML = '<b></b><span></span>';
+  lbl.querySelector('b').textContent = it.title;
+  lbl.querySelector('span').textContent = it.summary || '';
+  f.appendChild(lbl);
+  let input;
+  if (it.type === 'switch') {
+    input = document.createElement('input'); input.type = 'checkbox'; input.checked = it.value;
+  } else if (it.type === 'list') {
+    input = document.createElement('select');
+    it.values.forEach((v, i) => { const o = document.createElement('option'); o.value = v; o.textContent = it.entries[i] || v; input.appendChild(o); });
+    if (!it.values.includes(it.value)) { const o = document.createElement('option'); o.value = it.value; o.textContent = it.value; input.appendChild(o); }
+    input.value = it.value;
+  } else if (it.type === 'secret') {
+    input = document.createElement('input'); input.type = 'password'; input.autocomplete = 'new-password';
+    if (it.pin) input.inputMode = 'numeric';
+    input.placeholder = it.set ? T.secret_set : T.secret_unset;
+  } else if (it.type === 'info') {
+    input = document.createElement('div'); input.className = 'muted'; input.textContent = it.value + ' · ' + T.only_on_tablet;
+  } else {
+    input = document.createElement('input'); input.type = 'text'; input.value = it.value;
+    if (it.type === 'number') input.inputMode = 'numeric';
+  }
+  input.name = it.key; input.dataset.orig = it.type === 'switch' ? String(it.value) : (it.value ?? '');
+  f.appendChild(input);
+  if (it.type === 'secret' && it.set) {
+    const c = document.createElement('label'); c.className = 'clear';
+    c.innerHTML = '<input type="checkbox"> <span></span>';
+    c.querySelector('span').textContent = T.clear;
+    c.querySelector('input').dataset.clearFor = it.key;
+    f.appendChild(c);
+  }
+  return f;
+}
+
+function updateDependencies(form) {
+  form.querySelectorAll('.field[data-dep]').forEach(f => {
+    // Le dipendenze sono sempre nella stessa sezione (come nel menu del tablet).
+    const ctl = form.querySelector('.field[data-key="' + f.dataset.dep + '"] input[type=checkbox]');
+    const on = !ctl || ctl.checked;
+    f.classList.toggle('off', !on);
+    f.querySelectorAll('input, select').forEach(i => i.disabled = !on);
+  });
+}
+
+async function saveSection(form, sec) {
+  form.querySelectorAll('.err').forEach(e => e.remove());
+  const values = {};
+  for (const it of sec.items) {
+    const el = form.elements[it.key];
+    if (!el || !it.key || it.type === 'info') continue;
+    if (it.type === 'secret') {
+      const clear = form.querySelector('[data-clear-for="' + it.key + '"]');
+      if (clear && clear.checked) values[it.key] = '';
+      else if (el.value.trim()) values[it.key] = el.value.trim();
+      continue;
+    }
+    const v = it.type === 'switch' ? String(el.checked) : el.value;
+    if (v !== el.dataset.orig) values[it.key] = v;
+  }
+  if (!Object.keys(values).length) return toast(T.no_changes);
+  try {
+    await post('settings', values);
+  } catch (e) {
+    if (e.status === 400 && e.data) {
+      for (const [k, code] of Object.entries(e.data.errors || {})) {
+        const f = form.querySelector('.field[data-key="' + k + '"]');
+        if (f) { const d = document.createElement('div'); d.className = 'err'; d.textContent = T[code] || code; f.appendChild(d); }
+      }
+      return toast(T.invalid_value);
+    }
+    return toast(e.message);
+  }
+  toast(T.saved);
+  // Nuovi PIN: la pagina continua a funzionare senza chiederli di nuovo.
+  const oldUpload = (sec.items.find(i => i.key === 'upload_pin') || {}).value;
+  if (values.web_pin) setPin(values.web_pin);
+  else if ('upload_pin' in values && pin && pin === oldUpload) setPin(values.upload_pin);
+  if ('web_port' in values) return toast(T.port_changed);
+  if ('web_pin' in values || 'upload_pin' in values || 'app_language' in values) return setTimeout(enter, 600);
+  setTimeout(() => loadSettings(), 400);
+}
+
+function setPin(p) {
+  const store = localStorage.getItem(PIN_KEY) !== null ? localStorage : sessionStorage;
+  pin = p; if (p) store.setItem(PIN_KEY, p); else store.removeItem(PIN_KEY);
+}
+
+$('setupTest').onclick = async () => {
+  const r = $('setupResult'); r.className = 'muted'; r.textContent = '…';
+  try {
+    const res = await post('setup/test', { url: $('setupUrl').value });
+    $('setupUrl').value = res.url;
+    r.className = res.ok ? 'ok' : 'ko';
+    r.textContent = res.ok ? T.setup_ok : T.setup_ko + (res.http ? ' (HTTP ' + res.http + ')' : res.error ? ' (' + res.error + ')' : '');
+  } catch (e) { r.className = 'ko'; r.textContent = e.message; }
+};
+$('setupSave').onclick = async () => {
+  try { await post('settings', { ha_url: $('setupUrl').value }); toast(T.saved); loadSettings(); }
+  catch (e) { toast(e.status === 400 ? T.invalid_url : e.message); }
+};
+$('setupFinish').onclick = async () => {
+  try { await post('setup/finish', {}); $('setupCard').classList.add('hidden'); toast(T.done); }
+  catch (e) { toast(e.message); }
+};
 
 // --- galleria ---
 async function loadPhotos() {

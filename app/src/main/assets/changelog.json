@@ -1,13 +1,19 @@
 [
   {
-    "version": "0.10.2",
-    "code": 17,
+    "version": "0.11.0",
+    "code": 18,
     "date": "2026-12-04",
     "it": [
+      "Impostazioni dalla pagina web del tablet: tutte le sezioni del menu (Home Assistant, cornice, Immich, luminosità, batteria, log…) si modificano anche dal telefono o dal computer, con il PIN di amministrazione o, se non è impostato, con il PIN foto. Token e PIN non vengono mai mostrati.",
+      "Configurazione guidata anche da remoto: dalla pagina web si inserisce e prova l'indirizzo di Home Assistant e si conclude la configurazione senza toccare la cornice.",
+      "Caricamento del log per l'assistenza: con un tocco (sul tablet o dalla pagina web) il log, già privo di dati personali, va al server di assistenza e compare un codice da comunicare. Viene cancellato dopo 30 giorni.",
       "Pressione prolungata ancora più tollerante con l'alimentatore collegato: il touchscreen può perdere il dito fino a quasi mezzo secondo e ritrovarlo spostato di un centimetro; tremolio ammesso fino a ~9 mm. In alternativa basta toccare più volte di seguito nello stesso punto per un secondo.",
       "Nel log, per ogni tocco: durata, pause e tremolio, per regolare meglio la sensibilità."
     ],
     "en": [
+      "Settings from the tablet web page: every section of the menu (Home Assistant, frame, Immich, brightness, battery, log…) can also be changed from a phone or computer, with the admin PIN or, if not set, the photo PIN. Tokens and PINs are never shown.",
+      "Guided setup also remotely: from the web page you enter and test the Home Assistant address and complete the setup without touching the frame.",
+      "Upload the log for support: with one tap (on the tablet or from the web page) the log, already free of personal data, goes to the support server and a code to pass on is shown. It is deleted after 30 days.",
       "Even more tolerant long press with the charger connected: the touchscreen may lose the finger for almost half a second and find it again a centimetre away; jitter allowed up to ~9 mm. Alternatively, tap repeatedly on the same spot for a second.",
       "The log now records duration, pauses and jitter of every touch, to tune the sensitivity better."
     ]

@@ -11,3 +11,8 @@ captures/
 !debug.keystore
 keystore.properties
 *.jks
+
+# Cloudflare Worker dei log
+server/log-worker/.wrangler/
+server/log-worker/.dev.vars
+server/log-worker/node_modules/

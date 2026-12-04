@@ -64,6 +64,7 @@ Anything you like! These are especially useful:
 - [ ] Charging with a smart plug (if you have one)
 - [ ] Taps and long press with your charger connected (if the long press doesn't work: tap → Home Assistant → gear at the bottom left)
 - [ ] Home Assistant between photos (*Settings → Digital frame*)
+- [ ] Settings and guided setup from the tablet web page (*Settings* section)
 - [ ] Automatic updates (you'll get them during the beta) and the *What's new* window after each update
 
 ## 5. Report a problem or an idea
@@ -75,7 +76,8 @@ Please include: **tablet model**, **Android version**, **HA Frame version** (*Se
 for bugs, the **diagnostic log**:
 
 1. *Settings → Diagnostics and log → Log detail* → **Everything**, then reproduce the problem;
-2. *Settings → Diagnostics and log* → **Send the log**: choose e-mail, Telegram, Drive… and send it to the author.
+2. *Settings → Diagnostics and log* → **Upload the log for support** and pass the code shown (e.g. `K7F2-9QXM`)
+   on to the author; if the item is missing, **Send the log**: choose e-mail, Telegram, Drive… and send it to the author.
 
    Alternatively, on a computer or phone open the tablet page (the address under the QR code, e.g.
    `http://192.168.1.50:8080`), enter the PIN and tap **Download diagnostic log** (requires the administration PIN, if you set one).

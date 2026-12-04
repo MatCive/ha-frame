@@ -17,6 +17,10 @@ name: Release
 #   SIGNING_CERT_SHA256     impronta SHA-256 del certificato: se l'APK è firmato diversamente il rilascio si ferma
 #   HAFRAME_UPDATE_URL      URL di latest.json da inserire nell'app (predefinito: le Release di questo repository)
 #   HAFRAME_SUPPORT_EMAIL   e-mail proposta quando si invia il log dal tablet (predefinito: nessuna, si sceglie l'app)
+#   HAFRAME_LOG_UPLOAD_URL  server che riceve i log caricati dal tablet (server/log-worker/README.md), es.
+#                           https://haframe-log.<account>.workers.dev. Va nell'app e in latest.json: dopo averla
+#                           cambiata basta rieseguire l'ultimo rilascio (Actions → Release → Re-run all jobs)
+#                           perché i tablet ricevano il nuovo indirizzo al controllo aggiornamenti successivo
 #   R2_BUCKET, R2_PREFIX    per pubblicare anche su Cloudflare R2 (con i secrets CLOUDFLARE_API_TOKEN e
 #                           CLOUDFLARE_ACCOUNT_ID); non servono se si usano solo le Release di GitHub
 
@@ -103,6 +107,7 @@ jobs:
         env:
           HAFRAME_UPDATE_URL: ${{ vars.HAFRAME_UPDATE_URL || format('https://github.com/{0}/releases/latest/download/latest.json', github.repository) }}
           HAFRAME_SUPPORT_EMAIL: ${{ vars.HAFRAME_SUPPORT_EMAIL }}
+          HAFRAME_LOG_UPLOAD_URL: ${{ vars.HAFRAME_LOG_UPLOAD_URL }}
           APK_BASE_URL: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/
           EXPECTED_CERT_SHA256: ${{ vars.SIGNING_CERT_SHA256 }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}

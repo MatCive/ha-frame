@@ -318,6 +318,8 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
 
         private fun setupLogs() {
             action("action_log_send") { sendLog() }
+            findPreference<Preference>("action_log_upload")?.isVisible = LogUpload.available(requireContext())
+            action("action_log_upload") { confirmUploadLog() }
             action("action_log_view") { showLog() }
             action("action_log_clear") {
                 AlertDialog.Builder(requireContext())
@@ -341,6 +343,38 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val kb = (AppLog.totalBytes() + 1023) / 1024
             pref.summary = if (files.isEmpty()) getString(R.string.log_empty)
             else resources.getQuantityString(R.plurals.log_size, files.size, files.size, kb)
+        }
+
+        /** Carica il log sul server di assistenza dopo una conferma (GDPR: solo su richiesta) e mostra il codice. */
+        private fun confirmUploadLog() {
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pref_log_upload)
+                .setMessage(R.string.log_upload_confirm)
+                .setPositiveButton(R.string.log_upload_send) { _, _ -> uploadLog() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+
+        private fun uploadLog() {
+            val ctx = requireContext().applicationContext
+            toast(getString(R.string.log_uploading))
+            Thread {
+                val result = runCatching { LogUpload.upload(ctx) }
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    result.onSuccess { code ->
+                        AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.log_upload_done_title)
+                            .setMessage(getString(R.string.log_upload_done, code))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show()
+                    }.onFailure { e ->
+                        AppLog.w("Caricamento del log non riuscito", e)
+                        toast(if ((e as? LogUpload.UploadException)?.reason == "too_many") getString(R.string.log_upload_too_many)
+                            else getString(R.string.log_upload_error, e.message ?: e.javaClass.simpleName))
+                    }
+                }
+            }.start()
         }
 
         /** Prepara il rapporto (in background: legge anche il log di sistema) e lo condivide. */

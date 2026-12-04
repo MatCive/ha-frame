@@ -64,6 +64,7 @@ Tutto quello che vuoi! Sono particolarmente utili:
 - [ ] Ricarica con presa smart (se ne hai una)
 - [ ] Tocchi e pressione prolungata con l'alimentatore collegato (se la pressione prolungata non funziona: tocco → Home Assistant → ingranaggio in basso a sinistra)
 - [ ] Home Assistant tra le foto (*Impostazioni → Cornice digitale*)
+- [ ] Impostazioni e configurazione guidata dalla pagina web del tablet (sezione *Impostazioni*)
 - [ ] Aggiornamenti automatici (li riceverai durante la beta) e la finestra *Novità* dopo ogni aggiornamento
 
 ## 5. Segnalare un problema o un'idea
@@ -75,7 +76,8 @@ Indica: **modello del tablet**, **versione di Android**, **versione di HA Frame*
 e, per i problemi, il **log diagnostico**:
 
 1. *Impostazioni → Diagnostica e log → Dettaglio del log* → **Tutto**, poi riproduci il problema;
-2. *Impostazioni → Diagnostica e log* → **Invia il log**: scegli e-mail, Telegram, Drive… e invialo all'autore.
+2. *Impostazioni → Diagnostica e log* → **Carica il log per l'assistenza** e comunica all'autore il codice che
+   compare (es. `K7F2-9QXM`); se la voce non c'è, **Invia il log**: scegli e-mail, Telegram, Drive… e invialo all'autore.
 
    In alternativa, da computer o smartphone apri la pagina del tablet (l'indirizzo sotto il QR code, es.
    `http://192.168.1.50:8080`), inserisci il PIN e tocca **Scarica log diagnostico** (serve il PIN amministrazione, se l'hai impostato).

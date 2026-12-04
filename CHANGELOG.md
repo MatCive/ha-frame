@@ -2,8 +2,17 @@
 
 Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `app/src/main/assets/changelog.json`.
 
-## 0.10.2 · 2026-12-04
+## 0.11.0 · 2026-12-04
 
+- Impostazioni dalla pagina web del tablet (PIN di amministrazione o, se manca, PIN foto); token e PIN mai
+  mostrati. · Settings from the tablet web page (admin PIN, or photo PIN if not set); tokens and PINs never shown.
+- Configurazione guidata anche da remoto: indirizzo di Home Assistant, prova e conclusione dalla pagina web. ·
+  Guided setup also from the web page: Home Assistant address, test and completion.
+- Caricamento del log per l'assistenza (sul tablet o dalla pagina web) su un Cloudflare Worker
+  (`server/log-worker`), con codice da comunicare e cancellazione dopo 30 giorni; indirizzo nella variabile
+  GitHub `HAFRAME_LOG_UPLOAD_URL`, aggiornabile senza nuova versione tramite latest.json. · Upload the log for
+  support to a Cloudflare Worker, with a code to pass on and deletion after 30 days; address in the GitHub
+  variable `HAFRAME_LOG_UPLOAD_URL`, updatable through latest.json.
 - Pressione prolungata ancora più tollerante con l'alimentatore collegato: il touchscreen può perdere il dito fino a
   ~450 ms e ritrovarlo spostato di ~1 cm; tremolio ammesso ~9 mm. Funziona anche toccando ripetutamente nello stesso
   punto per un secondo. · Even more tolerant long press with the charger connected (gaps up to ~450 ms, re-touch
