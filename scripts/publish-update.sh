@@ -7,6 +7,7 @@
 #
 # Variabili d'ambiente (tutte facoltative):
 #   HAFRAME_UPDATE_URL     URL di latest.json da inserire nell'app (predefinito: gradle.properties)
+#   HAFRAME_SUPPORT_EMAIL  indirizzo proposto quando l'utente invia il log dal tablet (predefinito: nessuno)
 #   APK_BASE_URL           se impostato, latest.json contiene l'URL completo dell'APK (APK_BASE_URL + nome file),
 #                          es. https://github.com/OWNER/REPO/releases/download/v0.8.0/  (usato dal workflow di rilascio)
 #   NOTES_IT / NOTES_EN    note di rilascio
@@ -21,6 +22,7 @@ cd "$(dirname "$0")/.."
 
 GRADLE_ARGS=()
 [ -n "${HAFRAME_UPDATE_URL:-}" ] && GRADLE_ARGS+=("-Phaframe.updateUrl=$HAFRAME_UPDATE_URL")
+[ -n "${HAFRAME_SUPPORT_EMAIL:-}" ] && GRADLE_ARGS+=("-Phaframe.supportEmail=$HAFRAME_SUPPORT_EMAIL")
 ./gradlew --no-daemon -q "${GRADLE_ARGS[@]}" assembleSideloadRelease
 
 OUT=app/build/outputs/apk/sideload/release

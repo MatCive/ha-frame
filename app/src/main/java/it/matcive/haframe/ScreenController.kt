@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.PowerManager
-import android.util.Log
 
 /**
  * Accensione/spegnimento dello schermo senza root.
@@ -35,7 +34,7 @@ object ScreenController {
             dpm.lockNow()
             true
         } catch (e: SecurityException) {
-            Log.w(TAG, "lockNow fallito", e); false
+            AppLog.w("$TAG: lockNow fallito", e); false
         }
     }
 
@@ -51,6 +50,6 @@ object ScreenController {
         val i = Intent(ctx, MainActivity::class.java).addFlags(
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
         )
-        try { ctx.startActivity(i) } catch (e: Exception) { Log.w(TAG, "startActivity fallito", e) }
+        try { ctx.startActivity(i) } catch (e: Exception) { AppLog.w("$TAG: startActivity fallito", e) }
     }
 }

@@ -117,6 +117,24 @@ class Prefs(context: Context) {
     val qrCorner: Boolean get() = sp.getBoolean("qr_corner", false)
     val qrCornerPosition: String get() = str("qr_corner_position", "bottom_left") // bottom_left|top_left|top_right
 
+    // --- Home Assistant tra le foto ---
+    /** Ogni quante foto mostrare la dashboard di Home Assistant (0 = mai). */
+    val haEveryPhotos: Int get() = int("ha_every_photos", 0).coerceIn(0, 1000)
+    /** Per quanti secondi resta visibile prima di tornare alle foto. */
+    val haShowSeconds: Int get() = int("ha_show_seconds", 30).coerceIn(5, 3600)
+
+    // --- Diagnostica ---
+    /** Dettaglio del registro su file: none | errors | all. */
+    val logLevel: String get() = str("log_level", "errors")
+    /** Giorni di registro conservati sul tablet. */
+    val logRetentionDays: Int get() = int("log_retention_days", 7).coerceIn(1, 90)
+
+    // --- Novità ---
+    /** Ultima versione di cui l'utente ha visto le novità. */
+    var lastSeenChangelog: Int
+        get() = sp.getInt("last_seen_changelog", 0)
+        set(v) { sp.edit().putInt("last_seen_changelog", v).apply() }
+
     // --- Sicurezza ---
     val settingsPin: String get() = str("settings_pin", "")
 

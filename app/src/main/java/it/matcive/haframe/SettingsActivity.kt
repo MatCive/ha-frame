@@ -17,8 +17,13 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.PreferenceScreen
 
-class SettingsActivity : AppCompatActivity() {
+/**
+ * Impostazioni su più livelli: la pagina principale elenca le sezioni (res/xml/preferences.xml),
+ * ogni sezione si apre in una nuova pagina; "indietro" torna all'elenco.
+ */
+class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
@@ -26,7 +31,44 @@ class SettingsActivity : AppCompatActivity() {
                 .replace(android.R.id.content, SettingsFragment())
                 .commit()
         }
+        supportFragmentManager.addOnBackStackChangedListener { updateTitle() }
+        updateTitle()
         Insets.applySystemBars(findViewById(android.R.id.content), top = false)
+    }
+
+    /** Apre una sezione (PreferenceScreen annidata) in una nuova pagina. */
+    override fun onPreferenceStartScreen(caller: PreferenceFragmentCompat, pref: PreferenceScreen): Boolean {
+        val fragment = SettingsFragment().apply {
+            arguments = Bundle().apply { putString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT, pref.key) }
+        }
+        supportFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(android.R.id.content, fragment)
+            .addToBackStack(pref.key)
+            .commit()
+        AppLog.i("Impostazioni: sezione ${pref.key}")
+        return true
+    }
+
+    private fun updateTitle() {
+        val n = supportFragmentManager.backStackEntryCount
+        title = if (n == 0) getString(R.string.settings_title)
+        else SECTION_TITLES[supportFragmentManager.getBackStackEntryAt(n - 1).name]?.let { getString(it) }
+            ?: getString(R.string.settings_title)
+    }
+
+    companion object {
+        private val SECTION_TITLES = mapOf(
+            "screen_photos" to R.string.screen_photos,
+            "screen_frame" to R.string.cat_frame,
+            "screen_schedule" to R.string.cat_schedule,
+            "screen_ha" to R.string.cat_ha,
+            "screen_brightness" to R.string.cat_brightness,
+            "screen_battery" to R.string.cat_battery,
+            "screen_updates" to R.string.cat_updates,
+            "screen_system" to R.string.cat_system,
+            "screen_logs" to R.string.cat_logs,
+        )
     }
 
     class SettingsFragment : PreferenceFragmentCompat() {
@@ -45,6 +87,8 @@ class SettingsActivity : AppCompatActivity() {
             setupBrightness()
             setupUpdates()
             setupImmich()
+            setupHaBetweenPhotos()
+            setupLogs()
             listOf("brightness_min", "brightness_max").forEach { numeric(it) }
 
             findPreference<EditTextPreference>("ha_token")?.apply {
@@ -72,6 +116,9 @@ class SettingsActivity : AppCompatActivity() {
             action("action_test_charge_off") { testCharge(false) }
             action("action_close") { requireActivity().finish() }
             action("action_about") { showAbout() }
+            action("action_whats_new") { Changelog.showAll(requireActivity()) }
+            findPreference<Preference>("action_whats_new")?.summary =
+                getString(R.string.pref_whats_new_sum, BuildConfig.VERSION_NAME)
             findPreference<Preference>("action_about")?.summary =
                 getString(R.string.about_summary, BuildConfig.VERSION_NAME)
         }
@@ -96,6 +143,7 @@ class SettingsActivity : AppCompatActivity() {
                 } ?: "—"
             setupOpenMode()   // un'app potrebbe essere stata installata/disinstallata nel frattempo
             updateScheduleSummaries()
+            updateLogSummary()
             handler.post(statusRunnable)
         }
 
@@ -243,11 +291,110 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // ------------------------------------------------------------ Home Assistant tra le foto
+
+        private fun setupHaBetweenPhotos() {
+            val every = findPreference<ListPreference>("ha_every_photos") ?: return
+            val seconds = findPreference<ListPreference>("ha_show_seconds")
+            fun refresh(value: String = every.value ?: "0") {
+                seconds?.isEnabled = value != "0"
+                findPreference<PreferenceCategory>("cat_ha_between")?.summary =
+                    if (Prefs(requireContext()).usesWebView) null else getString(R.string.pref_ha_every_webview_only)
+            }
+            every.setOnPreferenceChangeListener { _, v -> refresh(v.toString()); true }
+            refresh()
+        }
+
+        // ------------------------------------------------------------ diagnostica e log
+
+        private fun setupLogs() {
+            action("action_log_send") { sendLog() }
+            action("action_log_view") { showLog() }
+            action("action_log_clear") {
+                AlertDialog.Builder(requireContext())
+                    .setMessage(R.string.log_clear_confirm)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        AppLog.clear()
+                        AppLog.i("Log eliminato dall'utente")
+                        updateLogSummary()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            findPreference<ListPreference>("log_level")?.setOnPreferenceChangeListener { _, _ ->
+                handler.postDelayed({ if (isAdded) updateLogSummary() }, 300); true
+            }
+        }
+
+        private fun updateLogSummary() {
+            val pref = findPreference<Preference>("action_log_view") ?: return
+            val files = AppLog.files()
+            val kb = (AppLog.totalBytes() + 1023) / 1024
+            pref.summary = if (files.isEmpty()) getString(R.string.log_empty)
+            else resources.getQuantityString(R.plurals.log_size, files.size, files.size, kb)
+        }
+
+        /** Prepara il rapporto (in background: legge anche il log di sistema) e lo condivide. */
+        private fun sendLog() {
+            val ctx = requireContext().applicationContext
+            toast(getString(R.string.log_preparing))
+            Thread {
+                val result = runCatching { Diagnostics.reportFile(ctx) }
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    val file = result.getOrElse {
+                        AppLog.e("Preparazione del log non riuscita", it)
+                        toast(getString(R.string.log_send_error, it.message ?: it.javaClass.simpleName)); return@runOnUiThread
+                    }
+                    val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                    val subject = getString(R.string.log_send_subject, BuildConfig.VERSION_NAME,
+                        "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_SUBJECT, subject)
+                        putExtra(Intent.EXTRA_TEXT, getString(R.string.log_send_body))
+                        if (BuildConfig.SUPPORT_EMAIL.isNotEmpty()) putExtra(Intent.EXTRA_EMAIL, arrayOf(BuildConfig.SUPPORT_EMAIL))
+                        clipData = android.content.ClipData.newRawUri(file.name, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    try {
+                        startActivity(Intent.createChooser(send, getString(R.string.pref_log_send)))
+                        AppLog.i("Log condiviso (${file.length() / 1024} KB)")
+                    } catch (e: android.content.ActivityNotFoundException) {
+                        toast(getString(R.string.log_send_no_app))
+                    }
+                }
+            }.start()
+        }
+
+        private fun showLog() {
+            val text = AppLog.readAll().ifBlank { getString(R.string.log_empty) }
+            // Solo la parte finale: i log più lunghi si inviano o si scaricano dalla pagina web.
+            val tail = if (text.length > 30_000) "…\n" + text.takeLast(30_000) else text
+            val pad = (12 * resources.displayMetrics.density).toInt()
+            val view = TextView(requireContext()).apply {
+                this.text = tail
+                typeface = android.graphics.Typeface.MONOSPACE
+                textSize = 11f
+                setTextIsSelectable(true)
+                setPadding(pad, pad, pad, pad)
+            }
+            val scroll = android.widget.ScrollView(requireContext()).apply { addView(view) }
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.pref_log_view)
+                .setView(scroll)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.pref_log_send) { _, _ -> sendLog() }
+                .show()
+            scroll.post { scroll.fullScroll(android.view.View.FOCUS_DOWN) }
+        }
+
         // ------------------------------------------------------------ aggiornamenti
 
         private fun setupUpdates() {
             val ctx = requireContext()
-            findPreference<PreferenceCategory>("cat_updates")?.isVisible = Updater.enabled
+            findPreference<Preference>("screen_updates")?.isVisible = Updater.enabled
             if (!Updater.enabled) return
             findPreference<EditTextPreference>("update_url")?.apply {
                 setOnBindEditTextListener {

@@ -24,8 +24,12 @@ android {
         applicationId = "it.matcive.haframe"
         minSdk = 23          // Android 6.0 Marshmallow
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.9.0"
+        versionCode = 15
+        versionName = "0.10.0"
+        // Indirizzo e-mail proposto quando si invia il log dal tablet (Impostazioni → Diagnostica e log).
+        // -Phaframe.supportEmail=... oppure in gradle.properties / variabile HAFRAME_SUPPORT_EMAIL del workflow.
+        val supportEmail = (project.findProperty("haframe.supportEmail") as String?).orEmpty()
+        buildConfigField("String", "SUPPORT_EMAIL", "\"$supportEmail\"")
     }
 
     // sideload: APK distribuito da te, con aggiornamenti automatici (Cloudflare R2 o altro server).
@@ -103,4 +107,6 @@ dependencies {
     implementation("com.google.zxing:core:3.5.4")
 
     testImplementation("junit:junit:4.13.2")
+    // org.json reale per i test JVM (quello di Android è solo uno stub)
+    testImplementation("org.json:json:20250517")
 }

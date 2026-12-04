@@ -1,7 +1,6 @@
 package it.matcive.haframe
 
 import android.content.Context
-import android.util.Log
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -75,7 +74,8 @@ class ChargeController(private val ctx: Context) {
             status.lastAction = ctx.localizedString(if (enable) R.string.charge_on else R.string.charge_off)
             status.lastActionAt = System.currentTimeMillis()
             status.lastError = result.exceptionOrNull()?.message ?: ""
-            Log.i(TAG, "${status.lastAction} (batteria ${status.level}%) ${status.lastError}")
+            val msg = "$TAG: ${status.lastAction} (batteria ${status.level}%) ${status.lastError}"
+            if (status.lastError.isEmpty()) AppLog.i(msg) else AppLog.w(msg)
         }
     }
 

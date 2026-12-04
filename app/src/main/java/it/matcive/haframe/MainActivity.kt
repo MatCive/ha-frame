@@ -33,6 +33,7 @@ import java.util.concurrent.Executors
  *  - tocco singolo: apre Home Assistant
  *  - scorrimento orizzontale: foto successiva/precedente
  *  - pressione prolungata: impostazioni (protette da PIN opzionale)
+ * Facoltativamente, ogni N foto mostra per qualche secondo la dashboard di Home Assistant.
  */
 class MainActivity : AppCompatActivity(), FrameState.Listener {
 
@@ -62,7 +63,9 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
 
     private var cornerQrUrl: String? = null
 
-    private val nextRunnable = Runnable { showNext() }
+    /** Foto mostrate dall'ultima apparizione automatica di Home Assistant. */
+    private var photosSinceHa = 0
+    private val nextRunnable = Runnable { if (!maybeShowHomeAssistant()) showNext() }
     private val brightness by lazy { ScreenBrightness(window) }
     private val brightnessListener = BrightnessController.Listener { applyBrightness() }
     private val updateListener = Updater.Listener { updateUpdateChip() }
@@ -102,7 +105,12 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         setupGestures()
         findViewById<View>(R.id.update_chip).setOnClickListener { Updater.downloadAndInstall(this) }
         Updater.consumeJustUpdated(this)?.let {
+            AppLog.i("Aggiornato alla versione $it")
             Toast.makeText(this, getString(R.string.update_done, it), Toast.LENGTH_LONG).show()
+        }
+        // Dopo un aggiornamento (o al primo avvio di una versione nuova) mostro le novità.
+        if (savedInstanceState == null && prefs.setupDone) {
+            handler.postDelayed({ if (!isFinishing) Changelog.showIfNew(this) }, 1500)
         }
         // Nessuna uscita accidentale con "indietro": la cornice è la schermata principale.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -308,6 +316,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 if (bmp == null) { showNext(); return@post }
                 if (emptyPanel.visibility != View.GONE) { emptyPanel.visibility = View.GONE; updateCornerQr() }
                 FrameState.currentPhoto = f.name
+                photosSinceHa++
                 slideshow.show(
                     bmp,
                     pickTransition(),
@@ -320,6 +329,32 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
                 handler.postDelayed(nextRunnable, prefs.slideIntervalSec * 1000L)
             }
         }
+    }
+
+    /**
+     * Ogni N foto (Impostazioni → Cornice digitale) apre Home Assistant per qualche secondo, poi torna alle foto.
+     * Solo con il browser integrato: un'app esterna non si potrebbe richiudere da sola.
+     */
+    private fun maybeShowHomeAssistant(): Boolean {
+        val every = prefs.haEveryPhotos
+        if (every <= 0 || photosSinceHa < every || mode != FrameState.Mode.SLIDESHOW || !resumed) return false
+        photosSinceHa = 0
+        if (!prefs.usesWebView) {
+            AppLog.w("Home Assistant tra le foto: disponibile solo con il browser integrato (attuale: ${prefs.openTarget})")
+            return false
+        }
+        if (HaWebView.lastError != null) {
+            // Non mostro una pagina d'errore: riprovo a caricarla in background per la prossima volta.
+            AppLog.w("Home Assistant tra le foto saltato: pagina non disponibile (${HaWebView.lastError})")
+            HaWebView.ensureLoaded(this)
+            return false
+        }
+        AppLog.i("Home Assistant tra le foto: mostro la dashboard per ${prefs.haShowSeconds} s")
+        startActivity(Intent(this, HomeAssistantActivity::class.java)
+            .putExtra(HomeAssistantActivity.EXTRA_AUTO_SECONDS, prefs.haShowSeconds))
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        return true
     }
 
     private fun pickTransition(): SlideshowView.Transition = when (prefs.transition) {
@@ -415,7 +450,10 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         val target = prefs.openTarget
         // Se l'app scelta (es. Kiosk Browser) è stata disinstallata si usa il browser integrato.
         if (target != "webview" && BrowserApps.open(this, prefs.haUrl, target)) return
-        if (target != "webview") Toast.makeText(this, R.string.external_app_missing, Toast.LENGTH_LONG).show()
+        if (target != "webview") {
+            AppLog.w("App esterna $target non disponibile: uso il browser integrato")
+            Toast.makeText(this, R.string.external_app_missing, Toast.LENGTH_LONG).show()
+        }
         startActivity(Intent(this, HomeAssistantActivity::class.java))
         @Suppress("DEPRECATION")
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)

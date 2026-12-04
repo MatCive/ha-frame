@@ -327,4 +327,101 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
         <item>500</item>
         <item>1000</item>
     </string-array>
+    <!-- Sezioni delle impostazioni -->
+    <string name="screen_photos">Photos</string>
+    <string name="screen_photos_sum">Upload from smartphone, QR code, PIN, Immich</string>
+    <string name="screen_frame_sum">Duration, transitions, time and date, Home Assistant between photos</string>
+    <string name="screen_schedule_sum">Photo times, screen on and off</string>
+    <string name="screen_ha_sum">Address, how to open it, access token</string>
+    <string name="screen_brightness_sum">Follow ambient light, minimum and maximum</string>
+    <string name="screen_battery_sum">Keep the battery between two levels</string>
+    <string name="screen_updates_sum">Check and install new versions</string>
+    <string name="screen_system_sum">Language, PINs, Home screen, battery optimization</string>
+    <string name="screen_logs_sum">Log detail, retention, send the log</string>
+    <string name="cat_slideshow">Slideshow</string>
+    <!-- Home Assistant tra le foto -->
+    <string name="cat_ha_between">Home Assistant between photos</string>
+    <string name="pref_ha_every">Show Home Assistant</string>
+    <string name="pref_ha_show_seconds">For how long</string>
+    <string name="pref_ha_every_webview_only">Only works with the built-in browser (Home Assistant → On tap open with)</string>
+    <!-- Diagnostica e log -->
+    <string name="cat_logs">Diagnostics and log</string>
+    <string name="pref_log_level">Log detail</string>
+    <string name="pref_log_retention">Keep the log for</string>
+    <string name="pref_log_send">Send the log</string>
+    <string name="pref_log_send_sum">To the developer, for troubleshooting (e-mail, Telegram, Drive…)</string>
+    <string name="pref_log_view">Show the log</string>
+    <string name="pref_log_clear">Delete the log</string>
+    <string name="log_clear_confirm">Delete all the log saved on the tablet?</string>
+    <string name="log_empty">The log is empty</string>
+    <plurals name="log_size">
+        <item quantity="one">%1$d day · %2$d KB</item>
+        <item quantity="other">%1$d days · %2$d KB</item>
+    </plurals>
+    <string name="log_preparing">Preparing the log…</string>
+    <string name="log_send_error">Unable to prepare the log: %1$s</string>
+    <string name="log_send_no_app">No app to send it with: download it from the tablet web page (Download diagnostic log)</string>
+    <string name="log_send_subject">HA Frame %1$s log · %2$s</string>
+    <string name="log_send_body">HA Frame log attached. Describe here the problem and when it happened:\n\n</string>
+    <!-- Novità -->
+    <string name="pref_whats_new">What\'s new</string>
+    <string name="pref_whats_new_sum">Changes in every version · installed %1$s</string>
+    <string name="whats_new_title">What\'s new</string>
+    <string name="whats_new_title_update">What\'s new in %1$s</string>
+    <string-array name="ha_every_entries">
+        <item>Never</item>
+        <item>Every 3 photos</item>
+        <item>Every 5 photos</item>
+        <item>Every 10 photos</item>
+        <item>Every 20 photos</item>
+        <item>Every 50 photos</item>
+    </string-array>
+    <string-array name="ha_show_entries">
+        <item>10 seconds</item>
+        <item>20 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>2 minutes</item>
+        <item>5 minutes</item>
+    </string-array>
+    <string-array name="log_level_entries">
+        <item>None</item>
+        <item>Errors only</item>
+        <item>Everything</item>
+    </string-array>
+    <string-array name="log_retention_entries">
+        <item>1 day</item>
+        <item>3 days</item>
+        <item>7 days</item>
+        <item>14 days</item>
+        <item>30 days</item>
+    </string-array>
+    <string-array name="ha_every_values" translatable="false">
+        <item>0</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>50</item>
+    </string-array>
+    <string-array name="ha_show_values" translatable="false">
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>300</item>
+    </string-array>
+    <string-array name="log_level_values" translatable="false">
+        <item>none</item>
+        <item>errors</item>
+        <item>all</item>
+    </string-array>
+    <string-array name="log_retention_values" translatable="false">
+        <item>1</item>
+        <item>3</item>
+        <item>7</item>
+        <item>14</item>
+        <item>30</item>
+    </string-array>
 </resources>

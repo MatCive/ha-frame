@@ -1,0 +1,39 @@
+# Novità · Changelog
+
+Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `app/src/main/assets/changelog.json`.
+
+## 0.10.0 · 2026-12-04
+
+- **Home Assistant tra le foto**: ogni N foto la cornice mostra la dashboard per alcuni secondi, poi torna alle foto
+  (*Impostazioni → Cornice digitale*). Se qualcuno la tocca resta aperta come al solito.
+- **Registro (log) su file** con livello di dettaglio a scelta (nessuno, solo errori, tutto) e giorni di conservazione.
+- **Invio del log** allo sviluppatore direttamente dal tablet (*Impostazioni → Diagnostica e log*); il log su file
+  è incluso anche nel rapporto scaricabile dalla pagina web.
+- **Novità**: elenco delle modifiche di ogni versione, mostrato anche dopo ogni aggiornamento.
+- **Impostazioni riorganizzate in sezioni** (Foto, Cornice digitale, Orari, Home Assistant, Luminosità, Batteria,
+  Aggiornamenti, Sistema, Diagnostica e log): niente più un'unica pagina lunghissima.
+
+---
+
+- **Home Assistant between photos**: every N photos the frame shows the dashboard for a few seconds, then goes back
+  to the photos (*Settings → Digital frame*). If someone touches it, it stays open as usual.
+- **File log** with selectable detail level (none, errors only, everything) and retention days.
+- **Send the log** to the developer directly from the tablet (*Settings → Diagnostics and log*); the file log is also
+  included in the report downloadable from the web page.
+- **What's new**: list of the changes of every version, also shown after each update.
+- **Settings reorganized into sections**: no more one very long page.
+
+## 0.9.0 · 2026-12-01
+
+- Integrazione Immich: album, ricordi "in questo giorno" e preferiti nella presentazione. · Immich integration: albums,
+  "on this day" memories and favorites in the slideshow.
+- Corretto l'aggiornamento automatico sui tablet senza root. · Fixed self-update on tablets without root.
+
+## 0.8.1 · 2026-11-30
+
+- Schermata Informazioni, intervallo di misura della luminosità configurabile. · About screen, configurable brightness
+  measurement interval.
+
+## 0.8.0 · 2026-11-30
+
+- Prima beta pubblica. · First public beta.

@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -320,9 +319,9 @@ object Immich {
             lastError = if (failed > 0) "download:$failed" else ""
             state = State.OK
             p.sp.edit().putLong("immich_last_sync", lastSync).apply()
-            Log.i(TAG, "Sincronizzate ${wanted.size} foto (ricordi ${mem.size}, nuove $done, errori $failed)")
+            AppLog.i("$TAG: Sincronizzate ${wanted.size} foto (ricordi ${mem.size}, nuove $done, errori $failed)")
         } catch (e: Exception) {
-            Log.w(TAG, "Sincronizzazione non riuscita", e)
+            AppLog.w("$TAG: Sincronizzazione non riuscita", e)
             lastError = when {
                 e is ApiException && (e.code == 401 || e.code == 403) -> "auth"
                 e.message == "url" || e.message == "key" -> e.message!!

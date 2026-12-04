@@ -15,7 +15,6 @@ import android.content.pm.ServiceInfo
 import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -25,7 +24,9 @@ import java.net.NetworkInterface
 class FrameApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppLog.init(this)
         Diagnostics.install(this)
+        AppLog.i("Avvio HA Frame ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         FrameService.start(this)
     }
 }
@@ -115,6 +116,10 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
         when (key) {
             "web_port" -> startServer()
+            "log_level", "log_retention_days" -> {
+                AppLog.reload(prefs)
+                AppLog.i("Log: livello ${prefs.logLevel}, conservato ${prefs.logRetentionDays} giorni")
+            }
             "screen_schedule", "screen_on", "screen_off", "screen_windows" -> AlarmScheduler.scheduleAll(this)
             "ha_url", "open_mode", "keep_ha_loaded" -> HaWebView.reset()
             "brightness_mode", "brightness_min", "brightness_max", "brightness_ha_entity", "brightness_interval", "ha_token" ->
@@ -135,7 +140,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         server = try {
             WebServer(this, port, charge).also { it.start(15_000, false) }
         } catch (e: Exception) {
-            Log.e(TAG, "Impossibile avviare il server sulla porta $port", e); null
+            AppLog.e("$TAG: Impossibile avviare il server sulla porta $port", e); null
         }
         serverPort = port
         updateNotification()
@@ -188,7 +193,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
             try {
                 ContextCompat.startForegroundService(ctx, Intent(ctx, FrameService::class.java))
             } catch (e: Exception) {
-                Log.w(TAG, "Avvio servizio non riuscito", e)
+                AppLog.w("$TAG: Avvio servizio non riuscito", e)
             }
         }
 

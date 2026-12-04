@@ -289,4 +289,73 @@ Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositi
         <item>In alto a sinistra</item>
         <item>In alto a destra</item>
     </string-array>
+    <!-- Sezioni delle impostazioni -->
+    <string name="screen_photos">Foto</string>
+    <string name="screen_photos_sum">Caricamento da smartphone, QR code, PIN, Immich</string>
+    <string name="screen_frame_sum">Durata, transizioni, ora e data, Home Assistant tra le foto</string>
+    <string name="screen_schedule_sum">Orari delle foto, accensione e spegnimento dello schermo</string>
+    <string name="screen_ha_sum">Indirizzo, con cosa aprirlo, token di accesso</string>
+    <string name="screen_brightness_sum">Segui la luce ambiente, minimo e massimo</string>
+    <string name="screen_battery_sum">Mantieni la batteria tra due livelli</string>
+    <string name="screen_updates_sum">Verifica e installa le nuove versioni</string>
+    <string name="screen_system_sum">Lingua, PIN, schermata Home, ottimizzazione batteria</string>
+    <string name="screen_logs_sum">Dettaglio del log, conservazione, invio del log</string>
+    <string name="cat_slideshow">Presentazione</string>
+    <!-- Home Assistant tra le foto -->
+    <string name="cat_ha_between">Home Assistant tra le foto</string>
+    <string name="pref_ha_every">Mostra Home Assistant</string>
+    <string name="pref_ha_show_seconds">Per quanto tempo</string>
+    <string name="pref_ha_every_webview_only">Funziona solo con il browser integrato (Home Assistant → Al tocco apri con)</string>
+    <!-- Diagnostica e log -->
+    <string name="cat_logs">Diagnostica e log</string>
+    <string name="pref_log_level">Dettaglio del log</string>
+    <string name="pref_log_retention">Conserva il log per</string>
+    <string name="pref_log_send">Invia il log</string>
+    <string name="pref_log_send_sum">Allo sviluppatore, per le verifiche (e-mail, Telegram, Drive…)</string>
+    <string name="pref_log_view">Mostra il log</string>
+    <string name="pref_log_clear">Elimina il log</string>
+    <string name="log_clear_confirm">Eliminare tutto il log salvato sul tablet?</string>
+    <string name="log_empty">Il log è vuoto</string>
+    <plurals name="log_size">
+        <item quantity="one">%1$d giorno · %2$d KB</item>
+        <item quantity="other">%1$d giorni · %2$d KB</item>
+    </plurals>
+    <string name="log_preparing">Preparo il log…</string>
+    <string name="log_send_error">Impossibile preparare il log: %1$s</string>
+    <string name="log_send_no_app">Nessuna app per inviarlo: scaricalo dalla pagina web del tablet (Scarica log diagnostico)</string>
+    <string name="log_send_subject">Log di HA Frame %1$s · %2$s</string>
+    <string name="log_send_body">In allegato il log di HA Frame. Descrivi qui il problema e quando si è verificato:\n\n</string>
+    <!-- Novità -->
+    <string name="pref_whats_new">Novità</string>
+    <string name="pref_whats_new_sum">Le modifiche di ogni versione · installata %1$s</string>
+    <string name="whats_new_title">Novità</string>
+    <string name="whats_new_title_update">Novità della versione %1$s</string>
+    <string-array name="ha_every_entries">
+        <item>Mai</item>
+        <item>Ogni 3 foto</item>
+        <item>Ogni 5 foto</item>
+        <item>Ogni 10 foto</item>
+        <item>Ogni 20 foto</item>
+        <item>Ogni 50 foto</item>
+    </string-array>
+    <string-array name="ha_show_entries">
+        <item>10 secondi</item>
+        <item>20 secondi</item>
+        <item>30 secondi</item>
+        <item>1 minuto</item>
+        <item>2 minuti</item>
+        <item>5 minuti</item>
+    </string-array>
+    <string-array name="log_level_entries">
+        <item>Nessuno</item>
+        <item>Solo errori</item>
+        <item>Tutto</item>
+    </string-array>
+    <string-array name="log_retention_entries">
+        <item>1 giorno</item>
+        <item>3 giorni</item>
+        <item>7 giorni</item>
+        <item>14 giorni</item>
+        <item>30 giorni</item>
+    </string-array>
 </resources>

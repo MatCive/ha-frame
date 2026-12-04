@@ -43,6 +43,7 @@ On the frame:
 
 ## 3. Recommended settings
 
+- *Settings → Digital frame → Home Assistant between photos*: every N photos the dashboard is shown for a few seconds
 - *Settings → Schedule → Device administrator*: allows turning the screen off at the scheduled times
 - *Android settings → Security → Screen lock*: **None**, so the screen wakes straight to the photos
 - *Settings → System → Set as Home screen*: HA Frame starts by itself and works as a kiosk
@@ -62,19 +63,22 @@ Anything you like! These are especially useful:
 - [ ] Brightness following the room light
 - [ ] Charging with a smart plug (if you have one)
 - [ ] Taps and long press with your charger connected
-- [ ] Automatic updates (you'll get them during the beta)
+- [ ] Home Assistant between photos (*Settings → Digital frame*)
+- [ ] Automatic updates (you'll get them during the beta) and the *What's new* window after each update
 
 ## 5. Report a problem or an idea
 
 - **GitHub**: [open an issue](https://github.com/MatCive/ha-frame/issues/new/choose) (a short form guides you)
 - **No GitHub account?** Reply to the post or send a message to the author on Facebook
 
-Please include: **tablet model**, **Android version**, **HA Frame version** (*Settings → Updates*) and,
+Please include: **tablet model**, **Android version**, **HA Frame version** (*Settings → About*) and,
 for bugs, the **diagnostic log**:
 
-1. reproduce the problem;
-2. on a computer or phone, open the tablet page (the address under the QR code, e.g. `http://192.168.1.50:8080`);
-3. enter the PIN and tap **Download diagnostic log** (requires the administration PIN, if you set one).
+1. *Settings → Diagnostics and log → Log detail* → **Everything**, then reproduce the problem;
+2. *Settings → Diagnostics and log* → **Send the log**: choose e-mail, Telegram, Drive… and send it to the author.
+
+   Alternatively, on a computer or phone open the tablet page (the address under the QR code, e.g.
+   `http://192.168.1.50:8080`), enter the PIN and tap **Download diagnostic log** (requires the administration PIN, if you set one).
 
 The log contains only HA Frame's own messages and device information, no photos and no passwords.
 Look through it before sharing if you like.

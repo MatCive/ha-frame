@@ -43,6 +43,7 @@ Sulla cornice:
 
 ## 3. Impostazioni consigliate
 
+- *Impostazioni → Cornice digitale → Home Assistant tra le foto*: ogni N foto mostra la dashboard per alcuni secondi
 - *Impostazioni → Orari → Amministratore dispositivo*: permette di spegnere lo schermo agli orari programmati
 - *Impostazioni Android → Sicurezza → Blocco schermo*: **Nessuno**, così lo schermo si riaccende direttamente sulle foto
 - *Impostazioni → Sistema → Imposta come schermata Home*: HA Frame parte da sola e funziona come kiosk
@@ -62,19 +63,22 @@ Tutto quello che vuoi! Sono particolarmente utili:
 - [ ] Luminosità che segue la luce della stanza
 - [ ] Ricarica con presa smart (se ne hai una)
 - [ ] Tocchi e pressione prolungata con l'alimentatore collegato
-- [ ] Aggiornamenti automatici (li riceverai durante la beta)
+- [ ] Home Assistant tra le foto (*Impostazioni → Cornice digitale*)
+- [ ] Aggiornamenti automatici (li riceverai durante la beta) e la finestra *Novità* dopo ogni aggiornamento
 
 ## 5. Segnalare un problema o un'idea
 
 - **GitHub**: [apri una segnalazione](https://github.com/MatCive/ha-frame/issues/new/choose) (un breve modulo ti guida)
 - **Non hai un account GitHub?** Rispondi al post o scrivi all'autore su Facebook
 
-Indica: **modello del tablet**, **versione di Android**, **versione di HA Frame** (*Impostazioni → Aggiornamenti*)
+Indica: **modello del tablet**, **versione di Android**, **versione di HA Frame** (*Impostazioni → Informazioni*)
 e, per i problemi, il **log diagnostico**:
 
-1. riproduci il problema;
-2. da computer o smartphone apri la pagina del tablet (l'indirizzo sotto il QR code, es. `http://192.168.1.50:8080`);
-3. inserisci il PIN e tocca **Scarica log diagnostico** (serve il PIN amministrazione, se l'hai impostato).
+1. *Impostazioni → Diagnostica e log → Dettaglio del log* → **Tutto**, poi riproduci il problema;
+2. *Impostazioni → Diagnostica e log* → **Invia il log**: scegli e-mail, Telegram, Drive… e invialo all'autore.
+
+   In alternativa, da computer o smartphone apri la pagina del tablet (l'indirizzo sotto il QR code, es.
+   `http://192.168.1.50:8080`), inserisci il PIN e tocca **Scarica log diagnostico** (serve il PIN amministrazione, se l'hai impostato).
 
 Il log contiene solo i messaggi di HA Frame e le informazioni sul dispositivo, nessuna foto e nessuna
 password. Se vuoi, controllalo prima di condividerlo.
