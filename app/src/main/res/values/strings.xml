@@ -352,6 +352,23 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
     <string name="pref_log_send">Send the log</string>
     <string name="pref_log_send_sum">To the developer, for troubleshooting (e-mail, Telegram, Drive…). Addresses, names, e-mails, keys and photo names are removed.</string>
     <string name="pref_log_view">Show the log</string>
+    <string name="pref_log_upload">Upload the log for support</string>
+    <string name="pref_log_upload_sum">Sends it directly to the support server and shows a code to pass on. No app or e-mail needed.</string>
+    <string name="log_upload_confirm">The diagnostic log will be sent to the HA Frame support server, where only the developer can read it. Addresses, names, e-mails, keys and photo names are removed beforehand. It is deleted automatically after 30 days.
+
+Send it?</string>
+    <string name="log_upload_send">Send</string>
+    <string name="pref_log_crash_upload">Upload automatically after a crash</string>
+    <string name="pref_log_crash_upload_sum">If the app closes because of an error, the log (without personal data) is sent to the support server when it restarts. At most 3 times a day.</string>
+    <string name="pref_log_crash_upload_last">Last automatic upload: %1$s</string>
+    <string name="log_crash_upload_confirm">From now on, every time HA Frame closes because of an error, the diagnostic log will be sent automatically to the HA Frame support server, where only the developer can read it. Addresses, names, e-mails, keys and photo names are removed beforehand; the log is deleted after 30 days. You can turn this off at any time.\n\nTurn it on?</string>
+    <string name="log_uploading">Uploading the log…</string>
+    <string name="log_upload_done_title">Log sent</string>
+    <string name="log_upload_done">Pass this code on to whoever is checking the problem:
+
+%1$s</string>
+    <string name="log_upload_error">Unable to upload the log: %1$s</string>
+    <string name="log_upload_too_many">Too many uploads: try again in a few minutes</string>
     <string name="pref_log_clear">Delete the log</string>
     <string name="log_clear_confirm">Delete all the log saved on the tablet?</string>
     <string name="log_empty">The log is empty</string>

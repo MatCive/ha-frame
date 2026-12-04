@@ -109,7 +109,9 @@ object Updater {
                     check(conn.responseCode == 200) { "HTTP ${conn.responseCode}" }
                     conn.inputStream.bufferedReader().readText()
                 } finally { conn.disconnect() }
-                val r = parse(app, url, JSONObject(body))
+                val json = JSONObject(body)
+                rememberLogUploadUrl(app, json)
+                val r = parse(app, url, json)
                 lastCheck = System.currentTimeMillis()
                 val newer = r.versionCode > BuildConfig.VERSION_CODE && r.minSdk <= Build.VERSION.SDK_INT
                 release = if (newer) r else null
@@ -125,6 +127,16 @@ object Updater {
                 set(State.ERROR, e.message ?: e.javaClass.simpleName)
                 main.post { then?.invoke(null) }
             }
+        }
+    }
+
+    /** latest.json può indicare il server per i log: così si cambia senza pubblicare una nuova versione. */
+    private fun rememberLogUploadUrl(ctx: Context, j: JSONObject) {
+        if (!j.has("logUploadUrl")) return
+        val v = j.optString("logUploadUrl").trim()
+        val sp = Prefs(ctx).sp
+        if (v.isEmpty() || v.startsWith("https://")) {
+            if (sp.getString("log_upload_url_remote", "") != v) sp.edit().putString("log_upload_url_remote", v).apply()
         }
     }
 

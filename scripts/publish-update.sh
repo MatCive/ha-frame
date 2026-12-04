@@ -8,6 +8,8 @@
 # Variabili d'ambiente (tutte facoltative):
 #   HAFRAME_UPDATE_URL     URL di latest.json da inserire nell'app (predefinito: gradle.properties)
 #   HAFRAME_SUPPORT_EMAIL  indirizzo proposto quando l'utente invia il log dal tablet (predefinito: nessuno)
+#   HAFRAME_LOG_UPLOAD_URL server che riceve i log caricati dal tablet (server/log-worker), es.
+#                          https://haframe-log.<account>.workers.dev; finisce nell'app e in latest.json
 #   APK_BASE_URL           se impostato, latest.json contiene l'URL completo dell'APK (APK_BASE_URL + nome file),
 #                          es. https://github.com/OWNER/REPO/releases/download/v0.8.0/  (usato dal workflow di rilascio)
 #   NOTES_IT / NOTES_EN    note di rilascio
@@ -23,6 +25,9 @@ cd "$(dirname "$0")/.."
 GRADLE_ARGS=()
 [ -n "${HAFRAME_UPDATE_URL:-}" ] && GRADLE_ARGS+=("-Phaframe.updateUrl=$HAFRAME_UPDATE_URL")
 [ -n "${HAFRAME_SUPPORT_EMAIL:-}" ] && GRADLE_ARGS+=("-Phaframe.supportEmail=$HAFRAME_SUPPORT_EMAIL")
+LOG_URL="${HAFRAME_LOG_UPLOAD_URL:-}"; LOG_URL="${LOG_URL%/}"
+if [ -n "$LOG_URL" ] && [[ "$LOG_URL" != https://* ]]; then echo "HAFRAME_LOG_UPLOAD_URL deve iniziare con https://"; exit 1; fi
+[ -n "$LOG_URL" ] && GRADLE_ARGS+=("-Phaframe.logUploadUrl=$LOG_URL")
 ./gradlew --no-daemon -q "${GRADLE_ARGS[@]}" assembleSideloadRelease
 
 OUT=app/build/outputs/apk/sideload/release
@@ -49,10 +54,13 @@ SHA=$(sha256sum "$DIST/$APK" | cut -d' ' -f1)
 SIZE=$(stat -c %s "$DIST/$APK")
 APK_REF="${APK_BASE_URL:+${APK_BASE_URL%/}/}$APK"
 
-python3 - "$DIST/latest.json" "$CODE" "$NAME" "$APK_REF" "$SHA" "$SIZE" <<'PY'
+python3 - "$DIST/latest.json" "$CODE" "$NAME" "$APK_REF" "$SHA" "$SIZE" "$LOG_URL" <<'PY'
 import json, os, sys, datetime
-path, code, name, apk, sha, size = sys.argv[1:]
+path, code, name, apk, sha, size, log_url = sys.argv[1:]
 json.dump({
+    # Letto da tutti i tablet a ogni controllo: cambiando la variabile e ripubblicando latest.json
+    # il nuovo indirizzo arriva anche senza aggiornare l'app (vuoto = funzione nascosta).
+    "logUploadUrl": log_url,
     "versionCode": int(code),
     "versionName": name,
     "apk": apk,

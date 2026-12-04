@@ -13,7 +13,8 @@ import kotlin.math.hypot
  *  - singoli campioni siano lontanissimi dal dito (picchi), che annullerebbero subito il gesto;
  *  - compaia per un attimo un secondo dito fantasma.
  *
- * Qui un sollevamento seguito entro [bounceMs] da un nuovo appoggio vicino continua lo stesso gesto,
+ * Qui un sollevamento seguito entro [bounceMs] da un nuovo appoggio entro [retouchRadius] continua lo stesso
+ * gesto (anche toccando ripetutamente nello stesso punto per [longMs] si ottiene la pressione prolungata),
  * il dito si considera spostato solo dopo [farRun] campioni consecutivi lontani, e le dita in più
  * vengono ignorate (l'adattatore segue solo il primo dito).
  *
@@ -23,8 +24,10 @@ class GestureCore(
     private val tolerance: Float,
     private val swipeMin: Float,
     private val longMs: Long = 800,
-    private val bounceMs: Long = 200,
+    private val bounceMs: Long = 450,
     private val farRun: Int = 3,
+    /** Distanza ammessa per il nuovo appoggio dopo un sollevamento (il dito "riappare" un po' spostato). */
+    private val retouchRadius: Float = tolerance * 2,
 ) {
     enum class Result { NONE, TAP, LONG_PRESS, SWIPE_LEFT, SWIPE_RIGHT, IGNORED }
 
@@ -42,12 +45,16 @@ class GestureCore(
     var bounces = 0; private set
     var spikes = 0; private set
     var maxJitter = 0f; private set
+    /** Pausa più lunga (dito "sollevato") e durata dell'ultimo gesto, in ms. */
+    var maxGapMs = 0L; private set
+    var durationMs = 0L; private set
 
     fun down(x: Float, y: Float, t: Long): Result {
         if (active && !fingerDown) {
-            if (t - upT <= bounceMs && hypot(x - startX, y - startY) <= tolerance) {
+            if (t - upT <= bounceMs && hypot(x - startX, y - startY) <= retouchRadius) {
                 fingerDown = true          // rimbalzo: stesso gesto, il tempo della pressione continua
                 bounces++
+                if (t - upT > maxGapMs) maxGapMs = t - upT
                 return Result.NONE
             }
             val previous = finish()
@@ -86,6 +93,7 @@ class GestureCore(
         if (!active) return Result.NONE
         if (fingerDown && !longFired && !movedAway && t - startT >= longMs) {
             longFired = true
+            durationMs = t - startT
             return Result.LONG_PRESS
         }
         if (!fingerDown && t - upT > bounceMs) return finish()
@@ -105,11 +113,12 @@ class GestureCore(
         startX = x; startY = y; lastX = x; lastY = y
         startT = t
         consecutiveFar = 0; movedAway = false; longFired = false
-        bounces = 0; spikes = 0; maxJitter = 0f
+        bounces = 0; spikes = 0; maxJitter = 0f; maxGapMs = 0; durationMs = 0
     }
 
     private fun finish(): Result {
         active = false
+        durationMs = upT - startT
         if (longFired) return Result.NONE
         val dx = lastX - startX
         val dy = lastY - startY

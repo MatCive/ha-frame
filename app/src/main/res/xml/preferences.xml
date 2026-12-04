@@ -361,6 +361,19 @@
                 app:entries="@array/log_retention_entries"
                 app:entryValues="@array/log_retention_values"
                 app:useSimpleSummaryProvider="true" />
+            <!-- Visibile solo se è configurato il server per i log (LOG_UPLOAD_URL / latest.json) -->
+            <Preference
+                app:key="action_log_upload"
+                app:title="@string/pref_log_upload"
+                app:summary="@string/pref_log_upload_sum"
+                app:isPreferenceVisible="false" />
+            <!-- Visibile solo se è configurato il server per i log; disattivata di serie (GDPR: scelta esplicita) -->
+            <SwitchPreferenceCompat
+                app:key="log_crash_upload"
+                app:title="@string/pref_log_crash_upload"
+                app:summary="@string/pref_log_crash_upload_sum"
+                app:defaultValue="false"
+                app:isPreferenceVisible="false" />
             <Preference
                 app:key="action_log_send"
                 app:title="@string/pref_log_send"
