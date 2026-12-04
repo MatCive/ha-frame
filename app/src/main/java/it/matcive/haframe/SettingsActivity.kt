@@ -50,7 +50,16 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         return true
     }
 
+    /** Freccia "Indietro" nella barra: torna alla sezione precedente o, dalla pagina principale, alla cornice. */
+    override fun onSupportNavigateUp(): Boolean {
+        if (supportFragmentManager.backStackEntryCount > 0) supportFragmentManager.popBackStack() else finish()
+        return true
+    }
+
     private fun updateTitle() {
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setHomeActionContentDescription(
+            if (supportFragmentManager.backStackEntryCount > 0) R.string.settings_back else R.string.pref_close)
         val n = supportFragmentManager.backStackEntryCount
         title = if (n == 0) getString(R.string.settings_title)
         else SECTION_TITLES[supportFragmentManager.getBackStackEntryAt(n - 1).name]?.let { getString(it) }

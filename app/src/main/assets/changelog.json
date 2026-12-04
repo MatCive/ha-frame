@@ -1,5 +1,20 @@
 [
   {
+    "version": "0.10.1",
+    "code": 16,
+    "date": "2026-12-04",
+    "it": [
+      "Pulsante Indietro (freccia in alto a sinistra) in tutte le pagine delle impostazioni: torna alla sezione precedente o, dalla pagina principale, alla cornice.",
+      "Pressione prolungata più affidabile con l'alimentatore collegato: tollera il dito che per il touchscreen \"si stacca\" per un attimo, i picchi di disturbo isolati e le dita fantasma.",
+      "Nuovo accesso alle impostazioni con un tocco semplice: tocca la cornice per aprire Home Assistant, poi l'ingranaggio in basso a sinistra."
+    ],
+    "en": [
+      "Back button (arrow at the top left) on every settings page: goes back to the previous section or, from the main page, to the frame.",
+      "More reliable long press with the charger connected: tolerates the finger briefly \"lifting\" for the touchscreen, isolated noise spikes and ghost fingers.",
+      "New way into the settings with a simple tap: tap the frame to open Home Assistant, then the gear at the bottom left."
+    ]
+  },
+  {
     "version": "0.10.0",
     "code": 15,
     "date": "2026-12-04",

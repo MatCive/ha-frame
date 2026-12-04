@@ -232,6 +232,7 @@ To uninstall HA Frame later, first use “Remove device owner”.</string>
     <string name="pref_home_sum">Choose HA Frame as the default Home app</string>
     <string name="pref_battery_opt">Exclude from battery optimization</string>
     <string name="pref_close">Back to the frame</string>
+    <string name="settings_back">Back</string>
     <!-- Immich -->
     <string name="cat_immich">Immich</string>
     <string name="pref_immich_enabled">Photos from Immich</string>

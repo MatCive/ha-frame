@@ -24,8 +24,8 @@ android {
         applicationId = "it.matcive.haframe"
         minSdk = 23          // Android 6.0 Marshmallow
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.10.0"
+        versionCode = 16
+        versionName = "0.10.1"
         // Indirizzo e-mail proposto quando si invia il log dal tablet (Impostazioni → Diagnostica e log).
         // -Phaframe.supportEmail=... oppure in gradle.properties / variabile HAFRAME_SUPPORT_EMAIL del workflow.
         val supportEmail = (project.findProperty("haframe.supportEmail") as String?).orEmpty()

@@ -7,19 +7,16 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.InputType
 import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.ConfigurationCompat
 import java.io.File
@@ -459,24 +456,7 @@ class MainActivity : AppCompatActivity(), FrameState.Listener {
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
 
-    private fun openSettingsWithPin() {
-        val pin = prefs.settingsPin
-        Diagnostics.log("open settings (settingsPin=${pin.isNotEmpty()})")
-        if (pin.isEmpty()) { startActivity(Intent(this, SettingsActivity::class.java)); return }
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            hint = getString(R.string.pin_hint)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.settings_title)
-            .setView(input)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                if (input.text.toString() == pin) startActivity(Intent(this, SettingsActivity::class.java))
-                else Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
+    private fun openSettingsWithPin() = SettingsAccess.open(this, "long press")
 
     @Suppress("DEPRECATION")
     private fun hideSystemUi() {
