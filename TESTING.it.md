@@ -64,7 +64,7 @@ Tutto quello che vuoi! Sono particolarmente utili:
 - [ ] Ricarica con presa smart (se ne hai una)
 - [ ] Tocchi e pressione prolungata con l'alimentatore collegato (se la pressione prolungata non funziona: tocco → Home Assistant → ingranaggio in basso a sinistra)
 - [ ] Home Assistant tra le foto (*Impostazioni → Cornice digitale*)
-- [ ] Impostazioni e configurazione guidata dalla pagina web del tablet (sezione *Impostazioni*)
+- [ ] Impostazioni e configurazione guidata dalla pagina web del tablet (sezione *Impostazioni*, serve il PIN amministrazione)
 - [ ] Aggiornamenti automatici (li riceverai durante la beta) e la finestra *Novità* dopo ogni aggiornamento
 
 ## 5. Segnalare un problema o un'idea

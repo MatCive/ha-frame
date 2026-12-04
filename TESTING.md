@@ -64,7 +64,7 @@ Anything you like! These are especially useful:
 - [ ] Charging with a smart plug (if you have one)
 - [ ] Taps and long press with your charger connected (if the long press doesn't work: tap → Home Assistant → gear at the bottom left)
 - [ ] Home Assistant between photos (*Settings → Digital frame*)
-- [ ] Settings and guided setup from the tablet web page (*Settings* section)
+- [ ] Settings and guided setup from the tablet web page (*Settings* section, requires the administration PIN)
 - [ ] Automatic updates (you'll get them during the beta) and the *What's new* window after each update
 
 ## 5. Report a problem or an idea

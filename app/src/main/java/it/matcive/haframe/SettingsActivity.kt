@@ -319,6 +319,23 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         private fun setupLogs() {
             action("action_log_send") { sendLog() }
             findPreference<Preference>("action_log_upload")?.isVisible = LogUpload.available(requireContext())
+            findPreference<androidx.preference.SwitchPreferenceCompat>("log_crash_upload")?.apply {
+                isVisible = LogUpload.available(requireContext())
+                Prefs(requireContext()).sp.getString("crash_upload_last", null)?.let {
+                    summary = getString(R.string.pref_log_crash_upload_sum) + "\n" + getString(R.string.pref_log_crash_upload_last, it)
+                }
+                // Attivazione solo dopo aver letto cosa viene inviato (GDPR).
+                setOnPreferenceChangeListener { pref, value ->
+                    if (value != true) return@setOnPreferenceChangeListener true
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.pref_log_crash_upload)
+                        .setMessage(R.string.log_crash_upload_confirm)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> (pref as androidx.preference.SwitchPreferenceCompat).isChecked = true }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                    false
+                }
+            }
             action("action_log_upload") { confirmUploadLog() }
             action("action_log_view") { showLog() }
             action("action_log_clear") {

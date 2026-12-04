@@ -52,6 +52,7 @@ test('upload, read, list, delete', async () => {
   const l = await (await worker.fetch(req('/logs', { headers: auth }), e)).json();
   assert.equal(l.logs.length, 1);
   assert.equal(l.logs[0].code, code);
+  assert.equal(l.logs[0].reason, 'manual');
 
   assert.equal((await worker.fetch(req('/logs/' + code, { method: 'DELETE', headers: auth }), e)).status, 200);
   assert.equal((await worker.fetch(req('/logs/' + code, { headers: auth }), e)).status, 404);
@@ -65,6 +66,14 @@ test('rejects bad uploads and too many', async () => {
   assert.equal((await worker.fetch(req('/upload', { method: 'POST', body: gzipSync('x') }), e)).status, 200);
   assert.equal((await worker.fetch(req('/upload', { method: 'POST', body: gzipSync('x') }), e)).status, 429);
   assert.equal(e.LOGS.m.size, 1);
+});
+
+test('crash uploads are marked', async () => {
+  const e = env();
+  await worker.fetch(req('/upload', { method: 'POST', body: gzipSync('x'), headers: { 'X-HAFrame-Reason': 'crash' } }), e);
+  await worker.fetch(req('/upload', { method: 'POST', body: gzipSync('y'), headers: { 'X-HAFrame-Reason': '<bad>' } }), e);
+  const reasons = [...e.LOGS.m.values()].map(o => o.customMetadata.reason).sort();
+  assert.deepEqual(reasons, ['crash', 'manual']);
 });
 
 test('no admin token configured = no access', async () => {

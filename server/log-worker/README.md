@@ -1,7 +1,7 @@
 # Server per i log di HA Frame (Cloudflare)
 
 Riceve il log diagnostico quando sul tablet si sceglie **Impostazioni → Diagnostica e log → Carica il log per
-l'assistenza** (oppure il pulsante nella pagina web del tablet). Il tablet mostra un codice breve, es.
+l'assistenza** (oppure il pulsante nella pagina web del tablet) e, se attivato, dopo ogni crash. Il tablet mostra un codice breve, es.
 `K7F2-9QXM`, che chi ha il problema comunica allo sviluppatore.
 
 - È un Cloudflare Worker con un bucket R2. Rientra nei piani gratuiti.
@@ -41,7 +41,8 @@ compilata dopo aver creato la variabile, oppure al primo controllo degli aggiorn
 ## Leggere un log
 
 Apri l'indirizzo del Worker nel browser, inserisci la chiave e il codice e premi **Scarica log**. **Elenco**
-mostra tutti i log ancora presenti.
+mostra tutti i log ancora presenti, con data, versione dell'app e motivo: *manuale* (inviato dall'utente) o *crash*
+(inviato da solo dopo un arresto anomalo, se sul tablet è attivo *Carica automaticamente dopo un crash*).
 
 Da terminale:
 

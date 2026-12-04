@@ -12,6 +12,7 @@ import java.util.Locale
 
 /**
  * Impostazioni modificabili dalla pagina web del tablet (oltre che dal menu sulla cornice).
+ * Disponibili solo se sul tablet è impostato il PIN di amministrazione (controllo in [WebServer]).
  *
  * L'elenco viene letto da res/xml/preferences.xml, così la pagina web mostra sempre le stesse sezioni,
  * voci, titoli e scelte del menu, nella lingua del browser. Le voci "action_*" (prove, finestre di
@@ -143,7 +144,8 @@ object RemoteSettings {
 
     private fun item(c: Context, p: Prefs, it: Item): JSONObject? {
         val a = it.attrs
-        if (a["isPreferenceVisible"] == "false") return null
+        val onlyWithUpload = it.key == "log_crash_upload"
+        if (a["isPreferenceVisible"] == "false" && !(onlyWithUpload && LogUpload.available(c))) return null
         val title = a["title"].orEmpty()
         if (it.tag == "PreferenceCategory") return JSONObject().put("type", "category").put("title", title)
         val key = it.key
@@ -159,8 +161,12 @@ object RemoteSettings {
             .put("summary", a["summary"] ?: a["dialogMessage"] ?: "")
             .put("dependency", a["dependency"] ?: JSONObject.NULL)
         when (it.tag) {
-            "SwitchPreferenceCompat", "SwitchPreference", "CheckBoxPreference" ->
+            "SwitchPreferenceCompat", "SwitchPreference", "CheckBoxPreference" -> {
                 o.put("type", "switch").put("value", p.sp.getBoolean(key, a["defaultValue"] == "true"))
+                if (key == "log_crash_upload") p.sp.getString("crash_upload_last", null)?.let { last ->
+                    o.put("summary", o.optString("summary") + " " + c.getString(R.string.pref_log_crash_upload_last, last))
+                }
+            }
             "ListPreference" -> {
                 val (entries, values) = choices(c, key, a)
                 o.put("type", "list").put("entries", JSONArray(entries)).put("values", JSONArray(values))

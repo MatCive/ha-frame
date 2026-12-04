@@ -128,6 +128,11 @@
     <div class="actions"><button id="setupFinish" class="primary" data-i18n="setup_finish"></button></div>
   </section>
 
+  <section class="card hidden" id="settingsOff">
+    <h2 data-i18n="settings_title"></h2>
+    <p class="muted" id="settingsOffText"></p>
+  </section>
+
   <section class="card hidden" id="settingsCard">
     <h2 data-i18n="settings_title"></h2>
     <p class="muted" data-i18n="settings_text"></p>
@@ -186,6 +191,11 @@ const I18N = {
     invalid_pin: 'PIN: 4 to 8 digits, or empty', invalid_number: 'Enter a whole number', invalid_port: 'Port between 1024 and 65535',
     invalid_url: 'Address not valid', invalid_entity: 'Entity not valid (e.g. switch.tablet_plug)', invalid_choice: 'Choice not valid',
     invalid_value: 'Value not valid', unknown_setting: 'Setting not available',
+    settings_locked: 'To change the settings and complete the setup from here, first set the administration PIN on the tablet: Settings → System → Administration PIN (API).',
+    settings_need_admin: 'To change the settings from here, unlock the page with the administration PIN.',
+    admin_pin_not_set: 'Administration PIN not set on the tablet',
+    clear_admin_q: 'Without the administration PIN the settings can no longer be changed from this page (only on the tablet). Remove it?',
+    crash_upload_q: 'From now on, every time HA Frame closes because of an error, the diagnostic log will be sent automatically to the support server, where only the developer can read it. Addresses, names, e-mails, keys and photo names are removed beforehand; the log is deleted after 30 days. Turn it on?',
   },
   it: {
     subtitle: 'Cornice digitale e pannello Home Assistant',
@@ -219,6 +229,11 @@ const I18N = {
     invalid_pin: 'PIN: da 4 a 8 cifre, oppure vuoto', invalid_number: 'Inserisci un numero intero', invalid_port: 'Porta tra 1024 e 65535',
     invalid_url: 'Indirizzo non valido', invalid_entity: 'Entità non valida (es. switch.presa_tablet)', invalid_choice: 'Scelta non valida',
     invalid_value: 'Valore non valido', unknown_setting: 'Impostazione non disponibile',
+    settings_locked: 'Per modificare le impostazioni e completare la configurazione da qui, imposta prima il PIN amministrazione sul tablet: Impostazioni → Sistema → PIN amministrazione (API).',
+    settings_need_admin: 'Per modificare le impostazioni da qui, sblocca la pagina con il PIN amministrazione.',
+    admin_pin_not_set: 'PIN amministrazione non impostato sul tablet',
+    clear_admin_q: 'Senza PIN amministrazione le impostazioni non si potranno più modificare da questa pagina (solo sul tablet). Rimuoverlo?',
+    crash_upload_q: "Da ora, ogni volta che HA Frame si chiude per un errore, il log diagnostico verrà inviato automaticamente al server di assistenza, dove può leggerlo solo lo sviluppatore. Indirizzi, nomi, e-mail, chiavi e nomi delle foto vengono rimossi prima dell'invio; il log viene cancellato dopo 30 giorni. Attivarlo?",
   },
 };
 const LANG = (navigator.languages || [navigator.language || 'en']).map(l => l.slice(0, 2)).find(l => I18N[l]) || 'en';
@@ -286,6 +301,9 @@ async function enter() {
   $('adminCard').classList.toggle('hidden', !isAdmin);
   $('uploadLogBtn').classList.toggle('hidden', !auth.log_upload);
   $('settingsCard').classList.toggle('hidden', !auth.settings);
+  // Impostazioni e configurazione da remoto solo con il PIN amministrazione impostato sul tablet.
+  $('settingsOff').classList.toggle('hidden', !!auth.settings);
+  $('settingsOffText').textContent = auth.settings_locked ? T.settings_locked : T.settings_need_admin;
   $('setupCard').classList.toggle('hidden', !auth.settings || auth.setup_done);
   if (auth.settings) loadSettings();
   if (isAdmin) loadStatus();
@@ -444,6 +462,8 @@ async function saveSection(form, sec) {
     if (v !== el.dataset.orig) values[it.key] = v;
   }
   if (!Object.keys(values).length) return toast(T.no_changes);
+  if (values.web_pin === '' && !confirm(T.clear_admin_q)) return;
+  if (values.log_crash_upload === 'true' && !confirm(T.crash_upload_q)) return;
   try {
     await post('settings', values);
   } catch (e) {
@@ -460,6 +480,11 @@ async function saveSection(form, sec) {
   // Nuovi PIN: la pagina continua a funzionare senza chiederli di nuovo.
   const oldUpload = (sec.items.find(i => i.key === 'upload_pin') || {}).value;
   if (values.web_pin) setPin(values.web_pin);
+  else if (values.web_pin === '') {
+    // Senza PIN amministrazione la pagina resta accessibile con il PIN foto.
+    const up = schema.sections.flatMap(x => x.items).find(i => i.key === 'upload_pin');
+    setPin(up ? up.value : '');
+  }
   else if ('upload_pin' in values && pin && pin === oldUpload) setPin(values.upload_pin);
   if ('web_port' in values) return toast(T.port_changed);
   if ('web_pin' in values || 'upload_pin' in values || 'app_language' in values) return setTimeout(enter, 600);

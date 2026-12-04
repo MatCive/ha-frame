@@ -29,6 +29,7 @@ object Diagnostics {
                 val sw = StringWriter()
                 e.printStackTrace(PrintWriter(sw))
                 crashFile(app).writeText("${now()} · v${BuildConfig.VERSION_NAME} · thread ${thread.name}\n$sw")
+                CrashUpload.markPending(app)
             } catch (_: Throwable) {}
             AppLog.crash("Crash nel thread ${thread.name}", e)
             previous?.uncaughtException(thread, e)
@@ -55,7 +56,8 @@ object Diagnostics {
         appendLine("HA between photos: every=${p.haEveryPhotos} · for=${p.haShowSeconds}s")
         appendLine()
         appendLine("===== Last crash =====")
-        appendLine(crashFile(ctx).takeIf { it.exists() }?.readText() ?: "none")
+        appendLine(crashFile(ctx).takeIf { it.exists() }
+            ?.let { f -> runCatching { f.readText() }.getOrElse { "unreadable: ${it.javaClass.simpleName}" } } ?: "none")
         appendLine()
         appendLine("===== App log (files, level ${p.logLevel}) =====")
         if (AppLog.level == AppLog.Level.NONE && AppLog.files().isEmpty()) appendLine("disabled")

@@ -39,8 +39,11 @@ object LogUpload {
         return code
     }
 
-    /** Prepara e invia il rapporto. Da chiamare fuori dal thread principale. Restituisce il codice. */
-    fun upload(ctx: Context): String {
+    /**
+     * Prepara e invia il rapporto. Da chiamare fuori dal thread principale. Restituisce il codice.
+     * [reason]: "manual" (richiesto dall'utente) oppure "crash" (invio automatico dopo un arresto anomalo).
+     */
+    fun upload(ctx: Context, reason: String = "manual"): String {
         val base = Prefs(ctx).logUploadUrl
         if (!base.startsWith("https://")) throw UploadException("not_configured")
         val body = gzip(Diagnostics.report(ctx))
@@ -50,13 +53,14 @@ object LogUpload {
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/gzip")
             conn.setRequestProperty("X-HAFrame-Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            conn.setRequestProperty("X-HAFrame-Reason", reason)
             conn.setFixedLengthStreamingMode(body.size)
             conn.outputStream.use { it.write(body) }
             val status = conn.responseCode
             if (status == 429) throw UploadException("too_many")
             if (status != 200) throw UploadException("HTTP $status")
             val code = parseCode(conn.inputStream.bufferedReader().readText())
-            AppLog.i("Log caricato sul server di assistenza (${body.size / 1024} KB), codice $code")
+            AppLog.i("Log caricato sul server di assistenza ($reason, ${body.size / 1024} KB), codice $code")
             return code
         } finally {
             conn.disconnect()

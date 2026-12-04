@@ -2,6 +2,7 @@
  * Server per i log di HA Frame.
  *
  *   POST /upload            il tablet invia il rapporto compresso (gzip): risponde { "code": "K7F2-9QXM" }
+ *                           (X-HAFrame-Reason: crash per gli invii automatici dopo un arresto anomalo)
  *   GET  /                  pagina per scaricare un log dal codice (serve la chiave ADMIN_TOKEN)
  *   GET  /logs              elenco dei log            (Authorization: Bearer ADMIN_TOKEN)
  *   GET  /logs/<codice>     testo del log             (Authorization: Bearer ADMIN_TOKEN)
@@ -58,6 +59,8 @@ async function upload(request, env) {
   if (body[0] !== 0x1f || body[1] !== 0x8b) return json(415, { error: 'gzip_required' });
   // Solo caratteri innocui nella versione (finisce nei metadati).
   const version = (request.headers.get('X-HAFrame-Version') || '').replace(/[^0-9A-Za-z .()_-]/g, '').slice(0, 40);
+  // Inviato dall'utente ("manual") o automaticamente dopo un crash ("crash").
+  const reason = request.headers.get('X-HAFrame-Reason') === 'crash' ? 'crash' : 'manual';
   let code;
   for (let i = 0; i < 5; i++) {
     code = newCode();
@@ -65,7 +68,7 @@ async function upload(request, env) {
   }
   await env.LOGS.put(`logs/${code}.gz`, body, {
     httpMetadata: { contentType: 'application/gzip' },
-    customMetadata: { version },
+    customMetadata: { version, reason },
   });
   return json(200, { code });
 }
@@ -76,7 +79,8 @@ async function list(env) {
   do {
     const page = await env.LOGS.list({ prefix: 'logs/', cursor, include: ['customMetadata'] });
     for (const o of page.objects) {
-      out.push({ code: o.key.slice(5, -3), size: o.size, uploaded: o.uploaded, version: o.customMetadata?.version || '' });
+      out.push({ code: o.key.slice(5, -3), size: o.size, uploaded: o.uploaded, version: o.customMetadata?.version || '',
+        reason: o.customMetadata?.reason || 'manual' });
     }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
@@ -130,7 +134,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a
 $('get').onclick=()=>dl($('code').value);
 $('all').onclick=async()=>{const r=await fetch('/logs',{headers:h()});if(!r.ok){$('msg').textContent=r.status===401?'Chiave errata':'Errore '+r.status;return}
 const t=$('list');t.innerHTML='';for(const l of (await r.json()).logs){const tr=t.insertRow();
-[l.code,new Date(l.uploaded).toLocaleString(),l.version,Math.round(l.size/1024)+' KB'].forEach(v=>tr.insertCell().textContent=v);
+[l.code,new Date(l.uploaded).toLocaleString(),l.version,l.reason==='crash'?'crash':'manuale',Math.round(l.size/1024)+' KB'].forEach(v=>tr.insertCell().textContent=v);
 tr.style.cursor='pointer';tr.onclick=()=>dl(l.code)}};
 </script></body></html>`;
 

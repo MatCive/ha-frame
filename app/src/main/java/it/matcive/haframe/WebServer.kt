@@ -46,9 +46,10 @@ class WebServer(
                 .put("admin_pin_required", p.webPin.isNotEmpty()))
         }
 
-        // Impostazioni e configurazione: PIN amministrazione o, se non c'è, il PIN foto (mostrato sul tablet).
-        if (uri.startsWith("/api/settings") || uri.startsWith("/api/setup/")) {
-            checkAccess(s, needAdmin = false, settings = true)?.let { return it }
+        // Impostazioni e configurazione da remoto: solo con il PIN amministrazione impostato (e corretto).
+        if (uri == "/api/settings" || uri.startsWith("/api/setup/")) {   // /api/settings/open resta sotto
+            if (Prefs(ctx).webPin.isEmpty()) return error(Response.Status.FORBIDDEN, "admin_pin_not_set")
+            checkAccess(s, needAdmin = true)?.let { return it }
             return settingsRoute(s, uri, method)
         }
 
@@ -64,7 +65,8 @@ class WebServer(
                 json(Response.Status.OK, JSONObject()
                     .put("photos", true)
                     .put("admin", p.webPin.isEmpty() || pinMatches(given, p.webPin))
-                    .put("settings", settingsAllowed(p, given))
+                    .put("settings", p.webPin.isNotEmpty() && pinMatches(given, p.webPin))
+                    .put("settings_locked", p.webPin.isEmpty())
                     .put("setup_done", p.setupDone)
                     .put("log_upload", LogUpload.available(ctx)))
             }
@@ -216,23 +218,16 @@ class WebServer(
 
     /**
      * Foto: serve il PIN foto (o quello di amministrazione). Controlli/stato: serve il PIN di amministrazione.
-     * Impostazioni: il PIN di amministrazione o, se non è impostato, il PIN foto.
+     * Impostazioni e configurazione da remoto: solo se il PIN di amministrazione è impostato, e con quello.
      * Dopo [MAX_FAILURES] PIN sbagliati lo stesso indirizzo IP viene bloccato per [LOCK_MS].
      * @return null se l'accesso è consentito, altrimenti la risposta di errore.
      */
-    private fun settingsAllowed(p: Prefs, given: String?): Boolean =
-        if (p.webPin.isNotEmpty()) pinMatches(given, p.webPin) else p.uploadPin.isEmpty() || pinMatches(given, p.uploadPin)
-
-    private fun checkAccess(s: IHTTPSession, needAdmin: Boolean, settings: Boolean = false): Response? {
+    private fun checkAccess(s: IHTTPSession, needAdmin: Boolean): Response? {
         val p = Prefs(ctx)
         val adminPin = p.webPin
         val photoPin = p.uploadPin
         val given = givenPin(s)
-        val ok = if (settings) {
-            // Le impostazioni contengono token e indirizzi: anche senza PIN amministrazione serve almeno
-            // il PIN foto, che si legge solo sul tablet (chi è sulla rete non può cambiarle di nascosto).
-            settingsAllowed(p, given)
-        } else if (needAdmin) {
+        val ok = if (needAdmin) {
             adminPin.isEmpty() || pinMatches(given, adminPin)
         } else {
             photoPin.isEmpty() || pinMatches(given, photoPin) || (adminPin.isNotEmpty() && pinMatches(given, adminPin))
