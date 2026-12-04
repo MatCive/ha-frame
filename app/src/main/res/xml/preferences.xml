@@ -1,298 +1,385 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Impostazioni su due livelli: la pagina principale elenca le sezioni, ogni sezione è una
+    PreferenceScreen aperta da SettingsActivity con la sua chiave come rootKey.
+    Le dipendenze (app:dependency) devono restare nella stessa sezione della preferenza da cui dipendono.
+-->
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory app:title="@string/cat_upload">
-        <Preference
-            app:key="action_upload_info"
-            app:title="@string/pref_upload_address"
-            app:summary="—" />
-        <Preference
-            app:key="action_upload_qr"
-            app:title="@string/pref_upload_qr"
-            app:summary="@string/pref_upload_qr_sum" />
-        <EditTextPreference
-            app:key="upload_pin"
-            app:title="@string/pref_upload_pin" />
-        <SwitchPreferenceCompat
-            app:key="qr_corner"
-            app:title="@string/pref_qr_corner"
-            app:summary="@string/pref_qr_corner_sum"
-            app:defaultValue="false" />
-        <ListPreference
-            app:key="qr_corner_position"
-            app:dependency="qr_corner"
-            app:title="@string/pref_qr_corner_pos"
-            app:defaultValue="bottom_left"
-            app:entries="@array/qr_position_entries"
-            app:entryValues="@array/qr_position_values"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="web_port"
-            app:title="@string/pref_web_port"
-            app:defaultValue="8080"
-            app:useSimpleSummaryProvider="true" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_photos"
+        app:title="@string/screen_photos"
+        app:summary="@string/screen_photos_sum">
+        <PreferenceCategory
+            app:title="@string/cat_upload">
+            <Preference
+                app:key="action_upload_info"
+                app:title="@string/pref_upload_address"
+                app:summary="—" />
+            <Preference
+                app:key="action_upload_qr"
+                app:title="@string/pref_upload_qr"
+                app:summary="@string/pref_upload_qr_sum" />
+            <EditTextPreference
+                app:key="upload_pin"
+                app:title="@string/pref_upload_pin" />
+            <SwitchPreferenceCompat
+                app:key="qr_corner"
+                app:title="@string/pref_qr_corner"
+                app:summary="@string/pref_qr_corner_sum"
+                app:defaultValue="false" />
+            <ListPreference
+                app:key="qr_corner_position"
+                app:dependency="qr_corner"
+                app:title="@string/pref_qr_corner_pos"
+                app:defaultValue="bottom_left"
+                app:entries="@array/qr_position_entries"
+                app:entryValues="@array/qr_position_values"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="web_port"
+                app:title="@string/pref_web_port"
+                app:defaultValue="8080"
+                app:useSimpleSummaryProvider="true" />
+        </PreferenceCategory>
 
-    <PreferenceCategory app:title="@string/cat_immich">
-        <SwitchPreferenceCompat
-            app:key="immich_enabled"
-            app:title="@string/pref_immich_enabled"
-            app:summary="@string/pref_immich_enabled_sum"
-            app:defaultValue="false" />
-        <EditTextPreference
-            app:key="immich_url"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_url"
-            app:dialogMessage="@string/pref_immich_url_msg" />
-        <EditTextPreference
-            app:key="immich_key"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_key"
-            app:dialogMessage="@string/pref_immich_key_msg" />
-        <Preference
-            app:key="action_immich_test"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_test" />
-        <Preference
-            app:key="action_immich_albums"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_albums" />
-        <SwitchPreferenceCompat
-            app:key="immich_memories"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_memories"
-            app:summary="@string/pref_immich_memories_sum"
-            app:defaultValue="true" />
-        <SwitchPreferenceCompat
-            app:key="immich_favorites"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_favorites"
-            app:summary="@string/pref_immich_favorites_sum"
-            app:defaultValue="false" />
-        <ListPreference
-            app:key="immich_max"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_max"
-            app:defaultValue="300"
-            app:entries="@array/immich_max_values"
-            app:entryValues="@array/immich_max_values"
-            app:useSimpleSummaryProvider="true" />
-        <Preference
-            app:key="action_immich_sync"
-            app:dependency="immich_enabled"
-            app:title="@string/pref_immich_sync" />
-    </PreferenceCategory>
+        <PreferenceCategory
+            app:title="@string/cat_immich">
+            <SwitchPreferenceCompat
+                app:key="immich_enabled"
+                app:title="@string/pref_immich_enabled"
+                app:summary="@string/pref_immich_enabled_sum"
+                app:defaultValue="false" />
+            <EditTextPreference
+                app:key="immich_url"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_url"
+                app:dialogMessage="@string/pref_immich_url_msg" />
+            <EditTextPreference
+                app:key="immich_key"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_key"
+                app:dialogMessage="@string/pref_immich_key_msg" />
+            <Preference
+                app:key="action_immich_test"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_test" />
+            <Preference
+                app:key="action_immich_albums"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_albums" />
+            <SwitchPreferenceCompat
+                app:key="immich_memories"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_memories"
+                app:summary="@string/pref_immich_memories_sum"
+                app:defaultValue="true" />
+            <SwitchPreferenceCompat
+                app:key="immich_favorites"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_favorites"
+                app:summary="@string/pref_immich_favorites_sum"
+                app:defaultValue="false" />
+            <ListPreference
+                app:key="immich_max"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_max"
+                app:defaultValue="300"
+                app:entries="@array/immich_max_values"
+                app:entryValues="@array/immich_max_values"
+                app:useSimpleSummaryProvider="true" />
+            <Preference
+                app:key="action_immich_sync"
+                app:dependency="immich_enabled"
+                app:title="@string/pref_immich_sync" />
+        </PreferenceCategory>
+    </PreferenceScreen>
 
-    <PreferenceCategory app:title="@string/cat_frame">
-        <EditTextPreference
-            app:key="slide_interval"
-            app:title="@string/pref_slide_interval"
-            app:defaultValue="15"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            app:key="transition"
-            app:title="@string/pref_transition"
-            app:defaultValue="random"
-            app:entries="@array/transition_entries"
-            app:entryValues="@array/transition_values"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="transition_ms"
-            app:title="@string/pref_transition_ms"
-            app:defaultValue="1200"
-            app:useSimpleSummaryProvider="true" />
-        <SwitchPreferenceCompat
-            app:key="ken_burns"
-            app:title="@string/pref_ken_burns"
-            app:summary="@string/pref_ken_burns_sum"
-            app:defaultValue="true" />
-        <SwitchPreferenceCompat
-            app:key="fill_screen"
-            app:title="@string/pref_fill"
-            app:summary="@string/pref_fill_sum"
-            app:defaultValue="false" />
-        <SwitchPreferenceCompat
-            app:key="shuffle"
-            app:title="@string/pref_shuffle"
-            app:defaultValue="true" />
-        <SwitchPreferenceCompat
-            app:key="show_clock"
-            app:title="@string/pref_show_clock"
-            app:defaultValue="true" />
-        <SwitchPreferenceCompat
-            app:key="show_date"
-            app:title="@string/pref_show_date"
-            app:summary="@string/pref_show_date_sum"
-            app:defaultValue="true" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_frame"
+        app:title="@string/cat_frame"
+        app:summary="@string/screen_frame_sum">
+        <PreferenceCategory
+            app:title="@string/cat_slideshow">
+            <EditTextPreference
+                app:key="slide_interval"
+                app:title="@string/pref_slide_interval"
+                app:defaultValue="15"
+                app:useSimpleSummaryProvider="true" />
+            <ListPreference
+                app:key="transition"
+                app:title="@string/pref_transition"
+                app:defaultValue="random"
+                app:entries="@array/transition_entries"
+                app:entryValues="@array/transition_values"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="transition_ms"
+                app:title="@string/pref_transition_ms"
+                app:defaultValue="1200"
+                app:useSimpleSummaryProvider="true" />
+            <SwitchPreferenceCompat
+                app:key="ken_burns"
+                app:title="@string/pref_ken_burns"
+                app:summary="@string/pref_ken_burns_sum"
+                app:defaultValue="true" />
+            <SwitchPreferenceCompat
+                app:key="fill_screen"
+                app:title="@string/pref_fill"
+                app:summary="@string/pref_fill_sum"
+                app:defaultValue="false" />
+            <SwitchPreferenceCompat
+                app:key="shuffle"
+                app:title="@string/pref_shuffle"
+                app:defaultValue="true" />
+            <SwitchPreferenceCompat
+                app:key="show_clock"
+                app:title="@string/pref_show_clock"
+                app:defaultValue="true" />
+            <SwitchPreferenceCompat
+                app:key="show_date"
+                app:title="@string/pref_show_date"
+                app:summary="@string/pref_show_date_sum"
+                app:defaultValue="true" />
+        </PreferenceCategory>
 
-    <PreferenceCategory app:title="@string/cat_schedule">
-        <Preference
-            app:key="action_schedule_photo"
-            app:title="@string/pref_schedule_photo" />
-        <Preference
-            app:key="action_schedule_screen"
-            app:title="@string/pref_schedule_screen" />
-        <Preference
-            app:key="action_admin"
-            app:title="@string/pref_admin" />
-        <Preference
-            app:key="action_test_off"
-            app:title="@string/pref_test_off" />
-    </PreferenceCategory>
+        <PreferenceCategory
+        app:key="cat_ha_between"
+            app:title="@string/cat_ha_between">
+            <ListPreference
+                app:key="ha_every_photos"
+                app:title="@string/pref_ha_every"
+                app:defaultValue="0"
+                app:entries="@array/ha_every_entries"
+                app:entryValues="@array/ha_every_values"
+                app:useSimpleSummaryProvider="true" />
+            <ListPreference
+                app:key="ha_show_seconds"
+                app:title="@string/pref_ha_show_seconds"
+                app:defaultValue="30"
+                app:entries="@array/ha_show_entries"
+                app:entryValues="@array/ha_show_values"
+                app:useSimpleSummaryProvider="true" />
+        </PreferenceCategory>
+    </PreferenceScreen>
 
-    <PreferenceCategory app:title="@string/cat_ha">
-        <Preference
-            app:key="action_setup"
-            app:title="@string/pref_setup"
-            app:summary="@string/pref_setup_sum" />
-        <EditTextPreference
-            app:key="ha_url"
-            app:title="@string/pref_ha_url"
-            app:defaultValue="http://homeassistant.local:8123"
-            app:useSimpleSummaryProvider="true" />
-        <!-- Voci riempite a runtime con le sole app installate (BrowserApps) -->
-        <ListPreference
-            app:key="open_mode"
-            app:title="@string/pref_open_mode"
-            app:defaultValue="webview" />
-        <SwitchPreferenceCompat
-            app:key="keep_ha_loaded"
-            app:title="@string/pref_keep_loaded"
-            app:summary="@string/pref_keep_loaded_sum"
-            app:defaultValue="true" />
-        <EditTextPreference
-            app:key="ha_idle_timeout"
-            app:title="@string/pref_idle"
-            app:defaultValue="120"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="ha_token"
-            app:title="@string/pref_token"
-            app:dialogMessage="@string/pref_token_msg" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_schedule"
+        app:title="@string/cat_schedule"
+        app:summary="@string/screen_schedule_sum">
+            <Preference
+                app:key="action_schedule_photo"
+                app:title="@string/pref_schedule_photo" />
+            <Preference
+                app:key="action_schedule_screen"
+                app:title="@string/pref_schedule_screen" />
+            <Preference
+                app:key="action_admin"
+                app:title="@string/pref_admin" />
+            <Preference
+                app:key="action_test_off"
+                app:title="@string/pref_test_off" />
+    </PreferenceScreen>
 
-    <PreferenceCategory app:title="@string/cat_brightness">
-        <!-- Voci riempite a runtime (il sensore di luce compare solo se presente) -->
-        <ListPreference
-            app:key="brightness_mode"
-            app:title="@string/pref_brightness_mode"
-            app:defaultValue="off" />
-        <ListPreference
-            app:key="brightness_interval"
-            app:title="@string/pref_brightness_interval"
-            app:defaultValue="60"
-            app:entries="@array/brightness_interval_entries"
-            app:entryValues="@array/brightness_interval_values"
-            app:useSimpleSummaryProvider="true" />
-        <Preference
-            app:key="action_brightness_status"
-            app:title="@string/pref_brightness_status" />
-        <EditTextPreference
-            app:key="brightness_min"
-            app:title="@string/pref_brightness_min"
-            app:defaultValue="10"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="brightness_max"
-            app:title="@string/pref_brightness_max"
-            app:defaultValue="100"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="brightness_ha_entity"
-            app:title="@string/pref_brightness_entity"
-            app:defaultValue="sun.sun" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_ha"
+        app:title="@string/cat_ha"
+        app:summary="@string/screen_ha_sum">
+            <Preference
+                app:key="action_setup"
+                app:title="@string/pref_setup"
+                app:summary="@string/pref_setup_sum" />
+            <EditTextPreference
+                app:key="ha_url"
+                app:title="@string/pref_ha_url"
+                app:defaultValue="http://homeassistant.local:8123"
+                app:useSimpleSummaryProvider="true" />
+            <!-- Voci riempite a runtime con le sole app installate (BrowserApps) -->
+            <ListPreference
+                app:key="open_mode"
+                app:title="@string/pref_open_mode"
+                app:defaultValue="webview" />
+            <SwitchPreferenceCompat
+                app:key="keep_ha_loaded"
+                app:title="@string/pref_keep_loaded"
+                app:summary="@string/pref_keep_loaded_sum"
+                app:defaultValue="true" />
+            <EditTextPreference
+                app:key="ha_idle_timeout"
+                app:title="@string/pref_idle"
+                app:defaultValue="120"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="ha_token"
+                app:title="@string/pref_token"
+                app:dialogMessage="@string/pref_token_msg" />
+    </PreferenceScreen>
 
-    <PreferenceCategory app:title="@string/cat_battery">
-        <Preference
-            app:key="action_battery_status"
-            app:title="@string/pref_battery_status" />
-        <ListPreference
-            app:key="charge_mode"
-            app:title="@string/pref_charge_mode"
-            app:defaultValue="off"
-            app:entries="@array/charge_mode_entries"
-            app:entryValues="@array/charge_mode_values"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="charge_min"
-            app:title="@string/pref_charge_min"
-            app:defaultValue="40"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="charge_max"
-            app:title="@string/pref_charge_max"
-            app:defaultValue="80"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="charge_switch_entity"
-            app:title="@string/pref_charge_entity"
-            app:summary="@string/pref_charge_entity_sum" />
-        <Preference
-            app:key="action_test_charge_off"
-            app:title="@string/pref_test_charge_off" />
-        <Preference
-            app:key="action_test_charge_on"
-            app:title="@string/pref_test_charge_on" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_brightness"
+        app:title="@string/cat_brightness"
+        app:summary="@string/screen_brightness_sum">
+            <!-- Voci riempite a runtime (il sensore di luce compare solo se presente) -->
+            <ListPreference
+                app:key="brightness_mode"
+                app:title="@string/pref_brightness_mode"
+                app:defaultValue="off" />
+            <ListPreference
+                app:key="brightness_interval"
+                app:title="@string/pref_brightness_interval"
+                app:defaultValue="60"
+                app:entries="@array/brightness_interval_entries"
+                app:entryValues="@array/brightness_interval_values"
+                app:useSimpleSummaryProvider="true" />
+            <Preference
+                app:key="action_brightness_status"
+                app:title="@string/pref_brightness_status" />
+            <EditTextPreference
+                app:key="brightness_min"
+                app:title="@string/pref_brightness_min"
+                app:defaultValue="10"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="brightness_max"
+                app:title="@string/pref_brightness_max"
+                app:defaultValue="100"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="brightness_ha_entity"
+                app:title="@string/pref_brightness_entity"
+                app:defaultValue="sun.sun" />
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        app:key="screen_battery"
+        app:title="@string/cat_battery"
+        app:summary="@string/screen_battery_sum">
+            <Preference
+                app:key="action_battery_status"
+                app:title="@string/pref_battery_status" />
+            <ListPreference
+                app:key="charge_mode"
+                app:title="@string/pref_charge_mode"
+                app:defaultValue="off"
+                app:entries="@array/charge_mode_entries"
+                app:entryValues="@array/charge_mode_values"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="charge_min"
+                app:title="@string/pref_charge_min"
+                app:defaultValue="40"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="charge_max"
+                app:title="@string/pref_charge_max"
+                app:defaultValue="80"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="charge_switch_entity"
+                app:title="@string/pref_charge_entity"
+                app:summary="@string/pref_charge_entity_sum" />
+            <Preference
+                app:key="action_test_charge_off"
+                app:title="@string/pref_test_charge_off" />
+            <Preference
+                app:key="action_test_charge_on"
+                app:title="@string/pref_test_charge_on" />
+    </PreferenceScreen>
 
     <!-- Nascosta nella variante per il Play Store -->
-    <PreferenceCategory
-        app:key="cat_updates"
-        app:title="@string/cat_updates">
-        <Preference
-            app:key="action_update_check"
-            app:title="@string/pref_update_check" />
-        <ListPreference
-            app:key="update_mode"
-            app:title="@string/pref_update_mode"
-            app:defaultValue="install"
-            app:entries="@array/update_mode_entries"
-            app:entryValues="@array/update_mode_values"
-            app:useSimpleSummaryProvider="true" />
-        <EditTextPreference
-            app:key="update_url"
-            app:title="@string/pref_update_url" />
-        <Preference
-            app:key="action_update_method"
-            app:title="@string/pref_update_method" />
-        <SwitchPreferenceCompat
-            app:key="update_use_root"
-            app:title="@string/pref_update_root"
-            app:summary="@string/pref_update_root_sum"
-            app:defaultValue="false" />
-        <Preference
-            app:key="action_device_owner_clear"
-            app:title="@string/pref_device_owner_clear"
-            app:summary="@string/pref_device_owner_clear_sum"
-            app:isPreferenceVisible="false" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_updates"
+        app:title="@string/cat_updates"
+        app:summary="@string/screen_updates_sum">
+            <Preference
+                app:key="action_update_check"
+                app:title="@string/pref_update_check" />
+            <ListPreference
+                app:key="update_mode"
+                app:title="@string/pref_update_mode"
+                app:defaultValue="install"
+                app:entries="@array/update_mode_entries"
+                app:entryValues="@array/update_mode_values"
+                app:useSimpleSummaryProvider="true" />
+            <EditTextPreference
+                app:key="update_url"
+                app:title="@string/pref_update_url" />
+            <Preference
+                app:key="action_update_method"
+                app:title="@string/pref_update_method" />
+            <SwitchPreferenceCompat
+                app:key="update_use_root"
+                app:title="@string/pref_update_root"
+                app:summary="@string/pref_update_root_sum"
+                app:defaultValue="false" />
+            <Preference
+                app:key="action_device_owner_clear"
+                app:title="@string/pref_device_owner_clear"
+                app:summary="@string/pref_device_owner_clear_sum"
+                app:isPreferenceVisible="false" />
+    </PreferenceScreen>
 
-    <PreferenceCategory app:title="@string/cat_system">
-        <!-- Non salvata qui: la lingua è gestita da AppCompatDelegate -->
-        <ListPreference
-            app:key="app_language"
-            app:persistent="false"
-            app:title="@string/pref_language" />
-        <EditTextPreference
-            app:key="web_pin"
-            app:title="@string/pref_web_pin" />
-        <EditTextPreference
-            app:key="settings_pin"
-            app:title="@string/pref_settings_pin" />
-        <Preference
-            app:key="action_home"
-            app:title="@string/pref_home"
-            app:summary="@string/pref_home_sum" />
-        <Preference
-            app:key="action_battery_opt"
-            app:title="@string/pref_battery_opt" />
-        <Preference
-            app:key="action_about"
-            app:title="@string/pref_about" />
-        <Preference
-            app:key="action_close"
-            app:title="@string/pref_close" />
-    </PreferenceCategory>
+    <PreferenceScreen
+        app:key="screen_system"
+        app:title="@string/cat_system"
+        app:summary="@string/screen_system_sum">
+            <!-- Non salvata qui: la lingua è gestita da AppCompatDelegate -->
+            <ListPreference
+                app:key="app_language"
+                app:persistent="false"
+                app:title="@string/pref_language" />
+            <EditTextPreference
+                app:key="web_pin"
+                app:title="@string/pref_web_pin" />
+            <EditTextPreference
+                app:key="settings_pin"
+                app:title="@string/pref_settings_pin" />
+            <Preference
+                app:key="action_home"
+                app:title="@string/pref_home"
+                app:summary="@string/pref_home_sum" />
+            <Preference
+                app:key="action_battery_opt"
+                app:title="@string/pref_battery_opt" />
+    </PreferenceScreen>
+
+    <PreferenceScreen
+        app:key="screen_logs"
+        app:title="@string/cat_logs"
+        app:summary="@string/screen_logs_sum">
+            <ListPreference
+                app:key="log_level"
+                app:title="@string/pref_log_level"
+                app:defaultValue="errors"
+                app:entries="@array/log_level_entries"
+                app:entryValues="@array/log_level_values"
+                app:useSimpleSummaryProvider="true" />
+            <ListPreference
+                app:key="log_retention_days"
+                app:title="@string/pref_log_retention"
+                app:defaultValue="7"
+                app:entries="@array/log_retention_entries"
+                app:entryValues="@array/log_retention_values"
+                app:useSimpleSummaryProvider="true" />
+            <Preference
+                app:key="action_log_send"
+                app:title="@string/pref_log_send"
+                app:summary="@string/pref_log_send_sum" />
+            <Preference
+                app:key="action_log_view"
+                app:title="@string/pref_log_view" />
+            <Preference
+                app:key="action_log_clear"
+                app:title="@string/pref_log_clear" />
+    </PreferenceScreen>
+
+    <Preference
+        app:key="action_whats_new"
+        app:title="@string/pref_whats_new" />
+    <Preference
+        app:key="action_about"
+        app:title="@string/pref_about" />
+    <Preference
+        app:key="action_close"
+        app:title="@string/pref_close" />
 </PreferenceScreen>

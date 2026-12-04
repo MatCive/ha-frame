@@ -1,0 +1,60 @@
+[
+  {
+    "version": "0.10.0",
+    "code": 15,
+    "date": "2026-12-04",
+    "it": [
+      "Home Assistant tra le foto: ogni N foto la cornice mostra la dashboard per alcuni secondi, poi torna alle foto (Impostazioni → Cornice digitale).",
+      "Registro (log) su file con livello di dettaglio a scelta: nessuno, solo errori, tutto; giorni di conservazione configurabili.",
+      "Il log non contiene dati personali: indirizzi, nomi di host ed entità, e-mail, telefoni, token, chiavi, PIN e nomi delle foto vengono oscurati automaticamente.",
+      "Invio del registro allo sviluppatore per le verifiche direttamente dal tablet (Impostazioni → Diagnostica e log).",
+      "Schermata Novità con l'elenco delle modifiche di ogni versione, mostrata anche dopo ogni aggiornamento.",
+      "Impostazioni riorganizzate in sezioni: niente più un'unica pagina lunghissima."
+    ],
+    "en": [
+      "Home Assistant between photos: every N photos the frame shows the dashboard for a few seconds, then goes back to the photos (Settings → Digital frame).",
+      "File log with selectable detail level: none, errors only, everything; configurable retention days.",
+      "The log contains no personal data: addresses, host and entity names, e-mails, phone numbers, tokens, keys, PINs and photo names are masked automatically.",
+      "Send the log to the developer for troubleshooting directly from the tablet (Settings → Diagnostics and log).",
+      "What's new screen listing the changes of every version, also shown after each update.",
+      "Settings reorganized into sections: no more one very long page."
+    ]
+  },
+  {
+    "version": "0.9.0",
+    "code": 14,
+    "date": "2026-12-01",
+    "it": [
+      "Integrazione Immich: album, ricordi \"in questo giorno\" e preferiti nella presentazione (Impostazioni → Immich).",
+      "Corretto l'aggiornamento automatico sui tablet senza root."
+    ],
+    "en": [
+      "Immich integration: albums, \"on this day\" memories and favorites in the slideshow (Settings → Immich).",
+      "Fixed self-update on tablets without root."
+    ]
+  },
+  {
+    "version": "0.8.1",
+    "code": 12,
+    "date": "2026-11-30",
+    "it": [
+      "Schermata Informazioni.",
+      "Intervallo di misura della luminosità configurabile."
+    ],
+    "en": [
+      "About screen.",
+      "Configurable brightness measurement interval."
+    ]
+  },
+  {
+    "version": "0.8.0",
+    "code": 11,
+    "date": "2026-11-30",
+    "it": [
+      "Prima beta pubblica."
+    ],
+    "en": [
+      "First public beta."
+    ]
+  }
+]

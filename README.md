@@ -9,12 +9,15 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 |---|---|
 | Cornice digitale | Foto a schermo intero con transizioni (dissolvenza, scorrimento, zoom), effetto Ken Burns, sfondo sfocato, ora e data (attivabili separatamente). Fascia oraria opzionale (fuori fascia mostra un orologio). |
 | Caricamento foto da remoto | Il tablet espone una pagina web (`http://IP-TABLET:8080`), raggiungibile anche con un **QR code** (eventualmente fisso in un angolo della cornice): trascini le foto da PC o smartphone, le vedi in galleria, le elimini. Protetta da un **PIN dedicato**. |
-| Foto da Immich | Collega il tuo server [Immich](https://immich.app) (indirizzo + chiave API) da *Impostazioni → Immich*: scegli uno o più **album**, i **Ricordi** ("in questo giorno" negli anni passati) e/o le **preferite**. Le anteprime vengono scaricate sul tablet e sincronizzate ogni ora, così la cornice funziona anche se il server non è raggiungibile. |
+| Foto da Immich | Collega il tuo server [Immich](https://immich.app) (indirizzo + chiave API) da *Impostazioni → Foto → Immich*: scegli uno o più **album**, i **Ricordi** ("in questo giorno" negli anni passati) e/o le **preferite**. Le anteprime vengono scaricate sul tablet e sincronizzate ogni ora, così la cornice funziona anche se il server non è raggiungibile. |
 | Batteria sempre in carica | Mantiene la batteria tra due soglie (default **40–80%**) spegnendo e riaccendendo una **presa smart** tramite Home Assistant (oppure, con root, il caricatore). |
+| Home Assistant tra le foto | Facoltativo: ogni N foto (3, 5, 10, 20, 50) la cornice mostra la dashboard per un tempo a scelta (10 s – 5 min), poi torna alle foto. Se qualcuno la tocca resta aperta come al solito. *Impostazioni → Cornice digitale → Home Assistant tra le foto* (solo con il browser integrato). |
 | Tocco → Home Assistant | Un tocco apre la dashboard in un browser integrato a schermo intero; dopo 2 minuti senza tocchi torna alle foto. La dashboard viene **precaricata e tenuta in memoria**, quindi si apre all'istante senza ricaricare. In alternativa puoi scegliere un browser o un'app kiosk (es. Kiosk Browser, Fully Kiosk): l'elenco mostra solo quelle installate. |
 | Luminosità automatica | La luminosità segue la luce della stanza: sensore di luce del tablet, fotocamera frontale (se manca il sensore), un sensore di Home Assistant o la posizione del sole; oppure la imposta un'automazione. |
 | Aggiornamenti automatici | Controlla periodicamente un tuo spazio (es. Cloudflare R2), verifica e installa le nuove versioni e riapre la cornice. Verifica e installazione anche a mano da *Impostazioni → Aggiornamenti*. Vedi [UPDATES.md](UPDATES.md). |
 | Lingue | Italiano e inglese, scelta dall'app (configurazione guidata o *Impostazioni → Sistema → Lingua*). |
+| Diagnostica e log | Registro su file con dettaglio a scelta (**nessuno**, **solo errori**, **tutto**) e giorni di conservazione (1–30). Da *Impostazioni → Diagnostica e log* lo si visualizza, lo si elimina o lo si **invia allo sviluppatore** (e-mail, Telegram, Drive…); si scarica anche dalla pagina web del tablet. **Nessun dato personale**: indirizzi, nomi di host, entità e album, e-mail, telefoni, IP pubblici, token, chiavi, PIN e nomi delle foto vengono oscurati prima della scrittura (`Privacy`), e il rapporto include solo le righe di HA Frame, non i messaggi della dashboard. |
+| Novità | *Impostazioni → Novità* elenca le modifiche di ogni versione; dopo un aggiornamento la cornice mostra da sola quelle nuove. Elenco completo in [CHANGELOG.md](CHANGELOG.md). |
 | Programmi settimanali | Per ogni giorno della settimana **più fasce orarie** per le foto e per l'accensione dello schermo (es. feriali 7–9 e 17–23:30, weekend 8–24). Se accendi lo schermo a mano fuori orario resta acceso per 3 minuti. |
 
 ## Screenshot
@@ -69,7 +72,7 @@ L'app parte da sola all'accensione del tablet.
 
 | PIN | Dove si imposta | Cosa protegge |
 |---|---|---|
-| **PIN caricamento foto** | generato al primo avvio; visibile e modificabile nella configurazione guidata e in *Impostazioni → Caricamento foto* | caricare, vedere ed eliminare le foto dalla pagina web |
+| **PIN caricamento foto** | generato al primo avvio; visibile e modificabile nella configurazione guidata e in *Impostazioni → Foto* | caricare, vedere ed eliminare le foto dalla pagina web |
 | **PIN amministrazione (API)** | *Impostazioni → Sistema* (facoltativo) | stato del tablet e comandi (schermo, ricarica) usati da Home Assistant e dalla pagina web; vale anche per le foto |
 | **PIN impostazioni** | *Impostazioni → Sistema* (facoltativo) | accesso alle impostazioni con la pressione prolungata |
 
@@ -78,7 +81,7 @@ Dopo 5 PIN sbagliati lo stesso dispositivo viene bloccato per 5 minuti. Chi entr
 i comandi del tablet.
 
 Dallo smartphone, collegato alla stessa rete Wi‑Fi, inquadra il **QR code**: lo trovi nella schermata della cornice
-finché non ci sono foto e in *Impostazioni → Mostra QR code per caricare le foto*. In alternativa apri nel browser
+finché non ci sono foto e in *Impostazioni → Foto → Mostra il QR code per caricare le foto*. In alternativa apri nel browser
 l'indirizzo mostrato nelle impostazioni (es. `http://192.168.1.50:8080`).
 L'opzione *Ridimensiona a 1920 px* (attiva di default) riduce le foto nel browser prima dell'invio: upload più
 veloce e meno memoria usata dal tablet.
@@ -212,10 +215,16 @@ senza auto-aggiornamento, vietato dalle regole dello Store).
 ```bash
 ./gradlew assembleSideloadDebug    # APK in app/build/outputs/apk/sideload/debug/
 scripts/publish-update.sh          # firma e pubblica un aggiornamento (vedi UPDATES.md)
-./gradlew testSideloadDebugUnitTest   # test della logica degli orari
+./gradlew testSideloadDebugUnitTest   # test (orari, Immich, log, novità)
 ```
 
 Ogni push su `main` viene compilato da GitHub Actions (`.github/workflows/build.yml`).
+
+**A ogni nuova versione** aggiungi in cima ad `app/src/main/assets/changelog.json` una voce con `version`,
+`code` (uguali a `versionName`/`versionCode`), data e novità in italiano e inglese, e riportala in
+[CHANGELOG.md](CHANGELOG.md): un test fallisce se la versione dell'app non ha le sue novità.
+Per proporre un indirizzo e-mail quando l'utente invia il log, imposta `haframe.supportEmail` (in
+`gradle.properties` o con `-P`) oppure la variabile `HAFRAME_SUPPORT_EMAIL` del repository per il workflow di rilascio.
 Per la pubblicazione sul Google Play Store vedi [PLAY_STORE.md](PLAY_STORE.md).
 
 Struttura principale (`app/src/main/java/it/matcive/haframe/`):
@@ -225,7 +234,11 @@ Struttura principale (`app/src/main/java/it/matcive/haframe/`):
 - `BrowserApps` – browser e app kiosk installati, utilizzabili al posto del browser integrato
 - `AppLanguage` – lingua dell'app (per aggiungerne una: `res/values-XX/strings.xml` + `res/xml/locales_config.xml`)
 - `SetupActivity` – configurazione guidata: ricerca di Home Assistant via mDNS, prova di connessione, QR code
-- `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico
+- `HomeAssistantActivity` – dashboard a schermo intero con ritorno automatico (anche aperta in automatico tra le foto)
+- `SettingsActivity` – impostazioni su due livelli: le sezioni sono `PreferenceScreen` annidate in `res/xml/preferences.xml`
+- `Privacy` – filtro GDPR applicato a ogni riga del log e al rapporto (nessun dato personale)
+- `AppLog`, `Diagnostics` – registro su file (livello e conservazione configurabili) e rapporto da inviare o scaricare
+- `Changelog` – novità di ogni versione da `assets/changelog.json`
 - `Updater` – aggiornamenti: latest.json, verifica SHA-256, installazione (proprietario dispositivo, root o conferma)
 - `Tls` – HTTPS con certificati radice moderni anche su Android 6
 - `BrightnessController` – luminosità da sensore di luce, fotocamera o Home Assistant

@@ -7,7 +7,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 
 /** Necessario per poter spegnere lo schermo con lockNow(). */
 class AdminReceiver : DeviceAdminReceiver()
@@ -23,7 +22,7 @@ class BootReceiver : BroadcastReceiver() {
                     Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
             } catch (e: Exception) {
-                Log.w("BootReceiver", "Impossibile aprire la cornice", e)
+                AppLog.w("Boot: Impossibile aprire la cornice", e)
             }
         }
     }

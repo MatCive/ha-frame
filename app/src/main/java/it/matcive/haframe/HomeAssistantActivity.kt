@@ -17,6 +17,8 @@ import androidx.appcompat.app.AppCompatActivity
  * Dashboard di Home Assistant a schermo intero.
  * Usa la WebView persistente di [HaWebView]: se è già stata precaricata l'apertura è immediata.
  * Dopo N secondi senza tocchi torna automaticamente alla cornice.
+ * Aperta in automatico dalla cornice ([EXTRA_AUTO_SECONDS]) si chiude dopo quei secondi, a meno che
+ * qualcuno non la tocchi: da quel momento vale il normale tempo di inattività.
  */
 class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebView.Listener {
 
@@ -26,12 +28,15 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
     private lateinit var prefs: Prefs
     private val handler = Handler(Looper.getMainLooper())
     private val idleRunnable = Runnable { finish() }
+    /** Secondi di visualizzazione automatica (0 = aperta dall'utente). */
+    private var autoSeconds = 0
     private val brightness by lazy { ScreenBrightness(window) }
     private val brightnessListener = BrightnessController.Listener { brightness.set(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        autoSeconds = intent.getIntExtra(EXTRA_AUTO_SECONDS, 0)
         setContentView(R.layout.activity_home_assistant)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -112,13 +117,17 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
+        if (autoSeconds > 0 && ev?.actionMasked == MotionEvent.ACTION_DOWN) {
+            autoSeconds = 0     // qualcuno la sta usando: non la chiudo più dopo pochi secondi
+            AppLog.i("Home Assistant tra le foto: toccato, resta aperto")
+        }
         resetIdle()
         return super.dispatchTouchEvent(ev)
     }
 
     private fun resetIdle() {
         handler.removeCallbacks(idleRunnable)
-        val sec = prefs.haIdleTimeoutSec
+        val sec = if (autoSeconds > 0) autoSeconds else prefs.haIdleTimeoutSec
         if (sec > 0) handler.postDelayed(idleRunnable, sec * 1000L)
     }
 
@@ -134,6 +143,9 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
     }
 
     companion object {
+        /** Apertura automatica tra le foto: per quanti secondi mostrarla. */
+        const val EXTRA_AUTO_SECONDS = "auto_seconds"
+
         /** La dashboard è aperta: gli aggiornamenti silenziosi aspettano. */
         @Volatile var visible = false
             private set

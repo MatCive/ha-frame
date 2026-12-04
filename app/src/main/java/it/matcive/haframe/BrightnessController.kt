@@ -19,7 +19,6 @@ import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
-import android.util.Log
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -219,7 +218,7 @@ object BrightnessController {
                 main.post { onLux(lux.coerceAtLeast(0f), "ha") }
             } catch (e: Exception) {
                 lastError = e.message ?: e.javaClass.simpleName
-                Log.w(TAG, "Lettura luminosità da Home Assistant fallita: $lastError")
+                AppLog.w("$TAG: Lettura luminosità da Home Assistant fallita: $lastError")
             }
         }
         if (activeSource == "ha") scheduleHa(intervalMs(ctx))

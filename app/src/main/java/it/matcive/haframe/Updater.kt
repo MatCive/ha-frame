@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
@@ -122,7 +121,7 @@ object Updater {
                 } else set(State.UP_TO_DATE)
                 main.post { then?.invoke(release) }
             } catch (e: Exception) {
-                Log.w(TAG, "Verifica aggiornamenti fallita", e)
+                AppLog.w("$TAG: Verifica aggiornamenti fallita", e)
                 set(State.ERROR, e.message ?: e.javaClass.simpleName)
                 main.post { then?.invoke(null) }
             }
@@ -169,7 +168,7 @@ object Updater {
                 set(State.READY)
                 main.post { install(app) }
             } catch (e: Exception) {
-                Log.w(TAG, "Download aggiornamento fallito", e)
+                AppLog.w("$TAG: Download aggiornamento fallito", e)
                 set(State.ERROR, e.message ?: e.javaClass.simpleName)
             }
         }
@@ -263,13 +262,13 @@ object Updater {
                         installWithRoot(f)
                     } catch (e: Exception) {
                         // Root negato o non funzionante: si ripiega sull'installazione con conferma.
-                        Log.w(TAG, "Installazione con root fallita, uso la conferma di Android", e)
+                        AppLog.w("$TAG: Installazione con root fallita, uso la conferma di Android", e)
                         RootShell.markUnavailable()
                         installWithSession(app, f)
                     }
                 } else installWithSession(app, f)
             } catch (e: Exception) {
-                Log.w(TAG, "Installazione fallita", e)
+                AppLog.w("$TAG: Installazione fallita", e)
                 set(State.ERROR, e.message ?: e.javaClass.simpleName)
             }
         }

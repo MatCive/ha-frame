@@ -109,6 +109,17 @@
                 android:value="true" />
         </service>
 
+        <!-- Condivisione del rapporto di diagnostica (Impostazioni → Diagnostica e log → Invia) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

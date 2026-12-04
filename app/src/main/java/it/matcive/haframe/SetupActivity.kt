@@ -269,7 +269,11 @@ class SetupActivity : AppCompatActivity() {
     }
 
     private fun finishSetup() {
-        prefs.sp.edit { putBoolean("setup_done", true) }
+        prefs.sp.edit {
+            putBoolean("setup_done", true)
+            // Nuova installazione: le novità di questa versione non servono.
+            if (!prefs.sp.contains("last_seen_changelog")) putInt("last_seen_changelog", BuildConfig.VERSION_CODE)
+        }
         startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
         finish()
     }
