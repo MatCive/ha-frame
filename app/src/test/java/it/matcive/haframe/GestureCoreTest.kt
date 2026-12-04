@@ -62,6 +62,28 @@ class GestureCoreTest {
         assertEquals(listOf(Result.SWIPE_RIGHT), run(core(), 500, right))
     }
 
+    /** Valori predefiniti: il touchscreen perde il dito anche per 400 ms e lo ritrova spostato di ~1 cm. */
+    @Test fun longPressSurvivesLongGapsWithDefaults() {
+        val g = GestureCore(tolerance = 90f, swipeMin = 180f, longMs = 800)
+        val events = mapOf(0L to down(), 250L to up(), 650L to down(520f), 700L to up(520f), 1000L to down(470f), 1600L to up())
+        assertEquals(listOf(Result.LONG_PRESS), run(g, 2200, events))
+        assertEquals(2, g.bounces)
+        assertEquals(400, g.maxGapMs)
+    }
+
+    @Test fun repeatedTapsInSamePlaceBecomeLongPress() {
+        val g = GestureCore(tolerance = 90f, swipeMin = 180f, longMs = 800)
+        val events = mapOf(0L to down(), 100L to up(), 300L to down(), 400L to up(), 600L to down(), 700L to up(),
+            900L to down(), 950L to up())
+        assertEquals(listOf(Result.LONG_PRESS), run(g, 1600, events))
+    }
+
+    @Test fun singleTapStillTapAndReportsDuration() {
+        val g = GestureCore(tolerance = 90f, swipeMin = 180f, longMs = 800)
+        assertEquals(listOf(Result.TAP), run(g, 1000, mapOf(0L to down(), 120L to up())))
+        assertEquals(120, g.durationMs)
+    }
+
     @Test fun cancelDropsGesture() {
         val events = mapOf(0L to down(), 100L to { g: GestureCore, _: Long -> g.cancel(); null })
         assertEquals(emptyList<Result>(), run(core(), 1200, events))

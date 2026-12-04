@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.10.2",
+    "code": 17,
+    "date": "2026-12-04",
+    "it": [
+      "Pressione prolungata ancora più tollerante con l'alimentatore collegato: il touchscreen può perdere il dito fino a quasi mezzo secondo e ritrovarlo spostato di un centimetro; tremolio ammesso fino a ~9 mm. In alternativa basta toccare più volte di seguito nello stesso punto per un secondo.",
+      "Nel log, per ogni tocco: durata, pause e tremolio, per regolare meglio la sensibilità."
+    ],
+    "en": [
+      "Even more tolerant long press with the charger connected: the touchscreen may lose the finger for almost half a second and find it again a centimetre away; jitter allowed up to ~9 mm. Alternatively, tap repeatedly on the same spot for a second.",
+      "The log now records duration, pauses and jitter of every touch, to tune the sensitivity better."
+    ]
+  },
+  {
     "version": "0.10.1",
     "code": 16,
     "date": "2026-12-04",

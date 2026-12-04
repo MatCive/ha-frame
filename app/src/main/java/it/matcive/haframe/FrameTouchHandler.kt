@@ -8,7 +8,7 @@ import android.view.MotionEvent
 
 /**
  * Collega gli eventi del touchscreen a [GestureCore], tollerante ai disturbi degli alimentatori:
- * punto che trema (~7 mm), picchi isolati, dito che risulta sollevato per un attimo, dita fantasma.
+ * punto che trema (~9 mm), picchi isolati, dito che risulta sollevato fino a ~450 ms, dita fantasma.
  */
 class FrameTouchHandler(
     context: Context,
@@ -17,7 +17,8 @@ class FrameTouchHandler(
     private val onSwipe: (toLeft: Boolean) -> Unit
 ) {
     private val density = context.resources.displayMetrics.density
-    private val core = GestureCore(tolerance = 44 * density, swipeMin = 120 * density, longMs = LONG_PRESS_MS)
+    // ~9.5 mm di tremolio ammesso: con alcuni alimentatori si arriva vicino ai 7 mm della versione precedente.
+    private val core = GestureCore(tolerance = 60 * density, swipeMin = 120 * density, longMs = LONG_PRESS_MS)
     private val handler = Handler(Looper.getMainLooper())
     private var pointerId = -1
     private val pollRunnable = Runnable { poll() }
@@ -66,9 +67,10 @@ class FrameTouchHandler(
 
     private fun dispatch(r: GestureCore.Result) {
         if (r == GestureCore.Result.NONE) return
-        val stats = "jitter ${"%.0f".format(core.maxJitter / density)}dp, rimbalzi ${core.bounces}, picchi ${core.spikes}"
+        val stats = "${core.durationMs}ms, jitter ${"%.0f".format(core.maxJitter / density)}dp, " +
+            "rimbalzi ${core.bounces} (pausa max ${core.maxGapMs}ms), picchi ${core.spikes}"
         when (r) {
-            GestureCore.Result.TAP -> onTap()
+            GestureCore.Result.TAP -> { Diagnostics.log("tap ($stats)"); onTap() }
             GestureCore.Result.LONG_PRESS -> { Diagnostics.log("long press ($stats) → settings"); onLongPress() }
             GestureCore.Result.SWIPE_LEFT -> onSwipe(true)
             GestureCore.Result.SWIPE_RIGHT -> onSwipe(false)

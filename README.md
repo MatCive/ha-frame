@@ -32,7 +32,7 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 
 - **tocco**: apre Home Assistant
 - **scorrimento a sinistra/destra**: foto successiva/precedente
-- **pressione prolungata** (~1 secondo): impostazioni (con PIN opzionale)
+- **pressione prolungata** (~1 secondo, oppure tocchi ripetuti nello stesso punto per un secondo): impostazioni (con PIN opzionale)
 
 I gesti tollerano i disturbi del touchscreen tipici di alimentatori e cavi di sola alimentazione (il punto
 di contatto “trema” di qualche millimetro, il dito sembra staccarsi per un attimo, compaiono picchi o dita fantasma).

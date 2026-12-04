@@ -2,6 +2,14 @@
 
 Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `app/src/main/assets/changelog.json`.
 
+## 0.10.2 · 2026-12-04
+
+- Pressione prolungata ancora più tollerante con l'alimentatore collegato: il touchscreen può perdere il dito fino a
+  ~450 ms e ritrovarlo spostato di ~1 cm; tremolio ammesso ~9 mm. Funziona anche toccando ripetutamente nello stesso
+  punto per un secondo. · Even more tolerant long press with the charger connected (gaps up to ~450 ms, re-touch
+  within ~1 cm, jitter ~9 mm); repeated taps on the same spot for a second also work.
+- Log: durata, pause e tremolio di ogni tocco. · Log: duration, pauses and jitter of every touch.
+
 ## 0.10.1 · 2026-12-04
 
 - **Pulsante Indietro** (freccia in alto a sinistra) in tutte le pagine delle impostazioni.
