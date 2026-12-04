@@ -2,6 +2,20 @@
 
 Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `app/src/main/assets/changelog.json`.
 
+## 0.10.1 · 2026-12-04
+
+- **Pulsante Indietro** (freccia in alto a sinistra) in tutte le pagine delle impostazioni.
+- **Pressione prolungata più affidabile con l'alimentatore collegato**: tollera il dito che per il touchscreen
+  "si stacca" per un attimo (rimbalzi), i picchi di disturbo isolati e le dita fantasma.
+- **Impostazioni con un tocco semplice**: tocca la cornice per aprire Home Assistant, poi l'ingranaggio in basso a sinistra.
+
+---
+
+- **Back button** (arrow at the top left) on every settings page.
+- **More reliable long press with the charger connected**: tolerates brief finger "lifts" (bounces), isolated noise
+  spikes and ghost fingers.
+- **Settings with a simple tap**: tap the frame to open Home Assistant, then the gear at the bottom left.
+
 ## 0.10.0 · 2026-12-04
 
 - **Home Assistant tra le foto**: ogni N foto la cornice mostra la dashboard per alcuni secondi, poi torna alle foto

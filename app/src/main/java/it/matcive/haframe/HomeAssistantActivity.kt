@@ -46,6 +46,10 @@ class HomeAssistantActivity : AppCompatActivity(), FrameState.Listener, HaWebVie
         findViewById<Button>(R.id.retry).setOnClickListener { errorPanel.visibility = View.GONE; HaWebView.reload(this) }
         findViewById<Button>(R.id.back_to_frame).setOnClickListener { finish() }
         findViewById<View>(R.id.close_button).setOnClickListener { finish() }
+        findViewById<View>(R.id.settings_button).setOnClickListener {
+            autoSeconds = 0     // aperta in automatico tra le foto: non chiuderla mentre si inserisce il PIN
+            SettingsAccess.open(this, "dashboard")
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

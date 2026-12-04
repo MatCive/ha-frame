@@ -62,7 +62,7 @@ Anything you like! These are especially useful:
 - [ ] Screen off/on at the scheduled times (with device administrator enabled)
 - [ ] Brightness following the room light
 - [ ] Charging with a smart plug (if you have one)
-- [ ] Taps and long press with your charger connected
+- [ ] Taps and long press with your charger connected (if the long press doesn't work: tap → Home Assistant → gear at the bottom left)
 - [ ] Home Assistant between photos (*Settings → Digital frame*)
 - [ ] Automatic updates (you'll get them during the beta) and the *What's new* window after each update
 

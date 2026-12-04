@@ -35,8 +35,12 @@ che, al tocco, apre la dashboard di **Home Assistant**.
 - **pressione prolungata** (~1 secondo): impostazioni (con PIN opzionale)
 
 I gesti tollerano i disturbi del touchscreen tipici di alimentatori e cavi di sola alimentazione (il punto
-di contatto “trema” di qualche millimetro). In alternativa le impostazioni si aprono dalla pagina web del tablet:
-*Stato del tablet → Apri impostazioni sul tablet* (PIN amministrazione).
+di contatto “trema” di qualche millimetro, il dito sembra staccarsi per un attimo, compaiono picchi o dita fantasma).
+Se la pressione prolungata non funziona comunque, le impostazioni si aprono anche:
+- con un **tocco**: tocca la cornice per aprire Home Assistant, poi l'**ingranaggio** in basso a sinistra;
+- dalla pagina web del tablet: *Stato del tablet → Apri impostazioni sul tablet* (PIN amministrazione).
+
+Nelle impostazioni la **freccia in alto a sinistra** torna alla sezione precedente e, dalla pagina principale, alla cornice.
 
 ## Installazione
 

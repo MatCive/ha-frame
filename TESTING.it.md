@@ -62,7 +62,7 @@ Tutto quello che vuoi! Sono particolarmente utili:
 - [ ] Spegnimento/accensione dello schermo agli orari (con amministratore dispositivo attivo)
 - [ ] Luminosità che segue la luce della stanza
 - [ ] Ricarica con presa smart (se ne hai una)
-- [ ] Tocchi e pressione prolungata con l'alimentatore collegato
+- [ ] Tocchi e pressione prolungata con l'alimentatore collegato (se la pressione prolungata non funziona: tocco → Home Assistant → ingranaggio in basso a sinistra)
 - [ ] Home Assistant tra le foto (*Impostazioni → Cornice digitale*)
 - [ ] Aggiornamenti automatici (li riceverai durante la beta) e la finestra *Novità* dopo ogni aggiornamento
 

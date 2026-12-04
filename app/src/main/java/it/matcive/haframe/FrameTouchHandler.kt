@@ -5,16 +5,10 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
-import kotlin.math.abs
-import kotlin.math.hypot
 
 /**
- * Riconoscimento di tocco, tocco prolungato e scorrimento tollerante ai disturbi del touchscreen.
- *
- * Con molti alimentatori o cavi di sola alimentazione (non collegati a terra) il touchscreen
- * capacitivo "trema": il punto rilevato si sposta di qualche millimetro anche col dito fermo.
- * Il GestureDetector di Android annulla il tocco prolungato appena lo spostamento supera
- * pochi pixel (touch slop); qui la tolleranza è di ~7 mm.
+ * Collega gli eventi del touchscreen a [GestureCore], tollerante ai disturbi degli alimentatori:
+ * punto che trema (~7 mm), picchi isolati, dito che risulta sollevato per un attimo, dita fantasma.
  */
 class FrameTouchHandler(
     context: Context,
@@ -23,66 +17,64 @@ class FrameTouchHandler(
     private val onSwipe: (toLeft: Boolean) -> Unit
 ) {
     private val density = context.resources.displayMetrics.density
-    private val tolerance = 44 * density          // spostamento ammesso per tocco e tocco prolungato
-    private val swipeMin = 120 * density          // scorrimento orizzontale minimo
+    private val core = GestureCore(tolerance = 44 * density, swipeMin = 120 * density, longMs = LONG_PRESS_MS)
     private val handler = Handler(Looper.getMainLooper())
-
-    private var downX = 0f
-    private var downY = 0f
-    private var downTime = 0L
-    private var maxDist = 0f
-    private var longFired = false
-    private var tracking = false
-
-    private val longPressRunnable = Runnable {
-        if (tracking && maxDist <= tolerance) {
-            longFired = true
-            Diagnostics.log("long press (jitter ${"%.0f".format(maxDist / density)}dp) → settings")
-            onLongPress()
-        }
-    }
+    private var pointerId = -1
+    private val pollRunnable = Runnable { poll() }
 
     fun onTouchEvent(ev: MotionEvent): Boolean {
+        poll()
+        // Istante in cui il tocco è avvenuto (non quando viene elaborato): su un tablet lento o occupato
+        // gli eventi arrivano in ritardo e la pressione sembrerebbe più corta di quanto sia.
+        val now = ev.eventTime
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                downX = ev.x; downY = ev.y
-                downTime = SystemClock.uptimeMillis()
-                maxDist = 0f; longFired = false; tracking = true
-                handler.postDelayed(longPressRunnable, LONG_PRESS_MS)
+                pointerId = ev.getPointerId(0)
+                dispatch(core.down(ev.x, ev.y, now))
             }
-            MotionEvent.ACTION_MOVE -> if (tracking) {
-                // Uso anche i campioni storici: con il rumore il punto oscilla tra un evento e l'altro.
-                for (i in 0 until ev.historySize) track(ev.getHistoricalX(i), ev.getHistoricalY(i))
-                track(ev.x, ev.y)
+            MotionEvent.ACTION_MOVE -> {
+                // Solo il primo dito; uso anche i campioni storici (il rumore oscilla tra un evento e l'altro).
+                val i = ev.findPointerIndex(pointerId).takeIf { it >= 0 } ?: return true
+                for (h in 0 until ev.historySize) core.move(ev.getHistoricalX(i, h), ev.getHistoricalY(i, h))
+                core.move(ev.getX(i), ev.getY(i))
             }
-            MotionEvent.ACTION_POINTER_DOWN -> cancel()       // più dita: nessun gesto
-            MotionEvent.ACTION_CANCEL -> { Diagnostics.log("touch cancelled"); cancel() }
-            MotionEvent.ACTION_UP -> if (tracking) {
-                handler.removeCallbacks(longPressRunnable)
-                tracking = false
-                if (longFired) return true
-                val dx = ev.x - downX
-                val dy = ev.y - downY
-                val duration = SystemClock.uptimeMillis() - downTime
-                when {
-                    abs(dx) >= swipeMin && abs(dx) > abs(dy) * 1.5f -> onSwipe(dx < 0)
-                    maxDist <= tolerance && duration < LONG_PRESS_MS -> onTap()
-                    else -> Diagnostics.log("touch ignored: moved ${"%.0f".format(maxDist / density)}dp in ${duration}ms")
-                }
+            // Un secondo dito (spesso fantasma, col rumore) non annulla il gesto: viene ignorato.
+            MotionEvent.ACTION_POINTER_DOWN -> {}
+            MotionEvent.ACTION_POINTER_UP -> if (ev.getPointerId(ev.actionIndex) == pointerId) {
+                core.up(ev.getX(ev.actionIndex), ev.getY(ev.actionIndex), now)
+                pointerId = -1
             }
+            MotionEvent.ACTION_UP -> {
+                val i = ev.findPointerIndex(pointerId).takeIf { it >= 0 } ?: 0
+                core.up(ev.getX(i), ev.getY(i), now)
+            }
+            MotionEvent.ACTION_CANCEL -> { Diagnostics.log("touch cancelled"); core.cancel() }
         }
+        schedule()
         return true
     }
 
-    private fun track(x: Float, y: Float) {
-        val d = hypot(x - downX, y - downY)
-        if (d > maxDist) maxDist = d
-        if (maxDist > tolerance) handler.removeCallbacks(longPressRunnable)
+    private fun poll() {
+        dispatch(core.poll(SystemClock.uptimeMillis()))
+        schedule()
     }
 
-    private fun cancel() {
-        tracking = false
-        handler.removeCallbacks(longPressRunnable)
+    private fun schedule() {
+        handler.removeCallbacks(pollRunnable)
+        core.nextDeadline()?.let { handler.postAtTime(pollRunnable, it) }
+    }
+
+    private fun dispatch(r: GestureCore.Result) {
+        if (r == GestureCore.Result.NONE) return
+        val stats = "jitter ${"%.0f".format(core.maxJitter / density)}dp, rimbalzi ${core.bounces}, picchi ${core.spikes}"
+        when (r) {
+            GestureCore.Result.TAP -> onTap()
+            GestureCore.Result.LONG_PRESS -> { Diagnostics.log("long press ($stats) → settings"); onLongPress() }
+            GestureCore.Result.SWIPE_LEFT -> onSwipe(true)
+            GestureCore.Result.SWIPE_RIGHT -> onSwipe(false)
+            GestureCore.Result.IGNORED -> Diagnostics.log("touch ignored ($stats)")
+            GestureCore.Result.NONE -> {}
+        }
     }
 
     companion object {
