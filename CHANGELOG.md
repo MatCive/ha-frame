@@ -2,6 +2,25 @@
 
 Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `app/src/main/assets/changelog.json`.
 
+## 0.11.0 · 2026-12-04
+
+- Impostazioni dalla pagina web del tablet, attive solo con il PIN amministrazione impostato; token e PIN mai
+  mostrati. · Settings from the tablet web page, available only when the admin PIN is set; tokens and PINs never shown.
+- Configurazione guidata anche da remoto (PIN amministrazione): indirizzo di Home Assistant, prova e conclusione. ·
+  Guided setup also from the web page (admin PIN): Home Assistant address, test and completion.
+- Caricamento del log per l'assistenza (sul tablet o dalla pagina web) su un Cloudflare Worker
+  (`server/log-worker`), con codice da comunicare e cancellazione dopo 30 giorni; indirizzo nella variabile
+  GitHub `HAFRAME_LOG_UPLOAD_URL`, aggiornabile senza nuova versione tramite latest.json. · Upload the log for
+  support to a Cloudflare Worker, with a code to pass on and deletion after 30 days; address in the GitHub
+  variable `HAFRAME_LOG_UPLOAD_URL`, updatable through latest.json.
+- Caricamento automatico del log dopo un crash (facoltativo, disattivato di serie; al riavvio, massimo 3 al
+  giorno). · Optional automatic log upload after a crash (off by default; on restart, at most 3 a day).
+- Pressione prolungata ancora più tollerante con l'alimentatore collegato: il touchscreen può perdere il dito fino a
+  ~450 ms e ritrovarlo spostato di ~1 cm; tremolio ammesso ~9 mm. Funziona anche toccando ripetutamente nello stesso
+  punto per un secondo. · Even more tolerant long press with the charger connected (gaps up to ~450 ms, re-touch
+  within ~1 cm, jitter ~9 mm); repeated taps on the same spot for a second also work.
+- Log: durata, pause e tremolio di ogni tocco. · Log: duration, pauses and jitter of every touch.
+
 ## 0.10.1 · 2026-12-04
 
 - **Pulsante Indietro** (freccia in alto a sinistra) in tutte le pagine delle impostazioni.

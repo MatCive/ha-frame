@@ -128,6 +128,14 @@ class Prefs(context: Context) {
     val logLevel: String get() = str("log_level", "errors")
     /** Giorni di registro conservati sul tablet. */
     val logRetentionDays: Int get() = int("log_retention_days", 7).coerceIn(1, 90)
+    /**
+     * Server per caricare il log: quello ricevuto con latest.json (aggiornabile senza nuova versione
+     * cambiando la variabile HAFRAME_LOG_UPLOAD_URL su GitHub) oppure quello compilato nell'app.
+     */
+    /** Carica da solo il log dopo un arresto anomalo (al riavvio). Disattivato di serie: lo sceglie l'utente. */
+    val logCrashUpload: Boolean get() = sp.getBoolean("log_crash_upload", false)
+    val logUploadUrl: String get() =
+        str("log_upload_url_remote", BuildConfig.LOG_UPLOAD_URL).trim().trimEnd('/')
 
     // --- Novità ---
     /** Ultima versione di cui l'utente ha visto le novità. */

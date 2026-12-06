@@ -53,6 +53,7 @@ class SetupActivity : AppCompatActivity() {
         prefs = Prefs(this)
         // Fisso lo stato "configurazione da completare" prima che vengano salvate altre impostazioni.
         if (!prefs.sp.contains("setup_done")) prefs.sp.edit { putBoolean("setup_done", prefs.setupDone) }
+        prefs.sp.registerOnSharedPreferenceChangeListener(remoteListener)
         setContentView(R.layout.activity_setup)
 
         step1 = findViewById(R.id.step1)
@@ -96,7 +97,19 @@ class SetupActivity : AppCompatActivity() {
         outState.putInt("step", if (step2.visibility == View.VISIBLE) 2 else 1)
     }
 
+    /** Configurazione completata o indirizzo cambiato dalla pagina web del tablet. */
+    private val remoteListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        when (key) {
+            "setup_done" -> if (prefs.setupDone && !isFinishing) {
+                startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+                finish()
+            }
+            "ha_url" -> if (step1.visibility == View.VISIBLE && !urlInput.hasFocus()) urlInput.setText(prefs.haUrl)
+        }
+    }
+
     override fun onDestroy() {
+        prefs.sp.unregisterOnSharedPreferenceChangeListener(remoteListener)
         discovery.stop()
         io.shutdownNow()
         super.onDestroy()

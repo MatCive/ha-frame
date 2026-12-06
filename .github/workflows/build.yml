@@ -25,6 +25,9 @@ jobs:
       - name: Build e test
         run: ./gradlew assembleSideloadDebug assemblePlayDebug testSideloadDebugUnitTest --stacktrace
 
+      - name: Test del server dei log (Cloudflare Worker)
+        run: node --test server/log-worker/test/*.test.mjs
+
       - name: Rinomina APK
         run: cp app/build/outputs/apk/sideload/debug/app-sideload-debug.apk HAFrame-debug-${{ github.ref_type == 'tag' && github.ref_name || 'build' }}.apk
         shell: bash

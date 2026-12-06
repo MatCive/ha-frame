@@ -24,12 +24,18 @@ android {
         applicationId = "it.matcive.haframe"
         minSdk = 23          // Android 6.0 Marshmallow
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.10.1"
+        versionCode = 18
+        versionName = "0.11.0"
         // Indirizzo e-mail proposto quando si invia il log dal tablet (Impostazioni → Diagnostica e log).
         // -Phaframe.supportEmail=... oppure in gradle.properties / variabile HAFRAME_SUPPORT_EMAIL del workflow.
         val supportEmail = (project.findProperty("haframe.supportEmail") as String?).orEmpty()
         buildConfigField("String", "SUPPORT_EMAIL", "\"$supportEmail\"")
+        // Server che riceve i log caricati dal tablet (Cloudflare Worker di server/log-worker), es.
+        // https://haframe-log.<account>.workers.dev. -Phaframe.logUploadUrl=... oppure variabile
+        // HAFRAME_LOG_UPLOAD_URL del workflow; va anche in latest.json, così i tablet già installati
+        // ricevono un indirizzo nuovo al primo controllo degli aggiornamenti. Vuoto = funzione nascosta.
+        val logUploadUrl = (project.findProperty("haframe.logUploadUrl") as String?).orEmpty()
+        buildConfigField("String", "LOG_UPLOAD_URL", "\"$logUploadUrl\"")
     }
 
     // sideload: APK distribuito da te, con aggiornamenti automatici (Cloudflare R2 o altro server).

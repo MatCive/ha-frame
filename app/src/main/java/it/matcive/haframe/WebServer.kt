@@ -15,6 +15,7 @@ import java.security.MessageDigest
  * Piccolo server web sul tablet (porta predefinita 8080):
  *  - pagina per caricare/eliminare foto da qualsiasi browser della rete
  *  - API REST per Home Assistant (stato batteria, schermo on/off, foto successiva)
+ *  - impostazioni e configurazione guidata da remoto ([RemoteSettings]), caricamento del log
  */
 class WebServer(
     private val ctx: Context,
@@ -45,6 +46,13 @@ class WebServer(
                 .put("admin_pin_required", p.webPin.isNotEmpty()))
         }
 
+        // Impostazioni e configurazione da remoto: solo con il PIN amministrazione impostato (e corretto).
+        if (uri == "/api/settings" || uri.startsWith("/api/setup/")) {   // /api/settings/open resta sotto
+            if (Prefs(ctx).webPin.isEmpty()) return error(Response.Status.FORBIDDEN, "admin_pin_not_set")
+            checkAccess(s, needAdmin = true)?.let { return it }
+            return settingsRoute(s, uri, method)
+        }
+
         val photoEndpoint = uri == "/api/photos" || uri == "/api/upload" || uri == "/api/auth" ||
             uri.startsWith("/api/photos/") || uri.startsWith("/api/thumb/") || uri.startsWith("/api/delete/")
         val access = checkAccess(s, needAdmin = !photoEndpoint)
@@ -53,9 +61,14 @@ class WebServer(
         return when {
             uri == "/api/auth" -> {
                 val p = Prefs(ctx)
+                val given = givenPin(s)
                 json(Response.Status.OK, JSONObject()
                     .put("photos", true)
-                    .put("admin", p.webPin.isEmpty() || pinMatches(givenPin(s), p.webPin)))
+                    .put("admin", p.webPin.isEmpty() || pinMatches(given, p.webPin))
+                    .put("settings", p.webPin.isNotEmpty() && pinMatches(given, p.webPin))
+                    .put("settings_locked", p.webPin.isEmpty())
+                    .put("setup_done", p.setupDone)
+                    .put("log_upload", LogUpload.available(ctx)))
             }
             uri == "/api/status" -> json(Response.Status.OK, status())
             uri == "/api/photos" && method == Method.GET -> json(Response.Status.OK, photos())
@@ -90,6 +103,15 @@ class WebServer(
             uri == "/api/logs" -> newFixedLengthResponse(
                 Response.Status.OK, "text/plain; charset=utf-8", Diagnostics.report(ctx)
             ).apply { addHeader("Content-Disposition", "attachment; filename=haframe-log.txt") }
+            uri == "/api/logs/upload" && method == Method.POST -> try {
+                json(Response.Status.OK, JSONObject().put("code", LogUpload.upload(ctx)))
+            } catch (e: LogUpload.UploadException) {
+                error(if (e.reason == "too_many") Response.Status.TOO_MANY_REQUESTS else Response.Status.SERVICE_UNAVAILABLE,
+                    if (e.reason == "too_many") "too_many_uploads" else "upload_failed")
+            } catch (e: Exception) {
+                AppLog.w("Caricamento del log dalla pagina web non riuscito", e)
+                error(Response.Status.SERVICE_UNAVAILABLE, "upload_failed")
+            }
             uri == "/api/update" && Updater.enabled -> json(Response.Status.OK, updateStatus())
             uri == "/api/update/check" && method == Method.POST && Updater.enabled -> { Updater.checkNow(ctx); ok() }
             uri == "/api/update/install" && method == Method.POST && Updater.enabled -> {
@@ -100,6 +122,48 @@ class WebServer(
             uri == "/api/charge/off" && method == Method.POST -> { charge.apply(Prefs(ctx), false); ok() }
             else -> notFound()
         }
+    }
+
+    // ------------------------------------------------------------ impostazioni da remoto
+
+    private fun settingsRoute(s: IHTTPSession, uri: String, method: Method): Response = when {
+        uri == "/api/settings" && method == Method.GET ->
+            json(Response.Status.OK, RemoteSettings.schema(ctx, s.parameters["lang"]?.firstOrNull()))
+        uri == "/api/settings" && method == Method.POST -> {
+            s.parseBody(HashMap())   // i campi del modulo finiscono in parameters
+            val values = s.parameters.filterKeys { it != "pin" && it != "lang" }
+                .mapValues { it.value.firstOrNull().orEmpty() }
+            val r = RemoteSettings.apply(ctx, values)
+            json(if (r.optBoolean("ok")) Response.Status.OK else Response.Status.BAD_REQUEST, r)
+        }
+        // Prova dell'indirizzo di Home Assistant, come nella configurazione guidata.
+        uri == "/api/setup/test" && method == Method.POST -> {
+            s.parseBody(HashMap())
+            val url = SetupActivity.normalize(s.parameters["url"]?.firstOrNull().orEmpty())
+            if (url == null) error(Response.Status.BAD_REQUEST, "invalid_url")
+            else {
+                val result = JSONObject().put("url", url)
+                try {
+                    val conn = Tls.open(ctx, url.trimEnd('/') + "/api/", 5000)
+                    val code = try { conn.responseCode } finally { conn.disconnect() }
+                    result.put("ok", code == 200 || code == 401).put("http", code)
+                } catch (e: Exception) {
+                    result.put("ok", false).put("error", e.javaClass.simpleName)
+                }
+                json(Response.Status.OK, result)
+            }
+        }
+        // Chiude la configurazione guidata sul tablet (che torna alle foto).
+        uri == "/api/setup/finish" && method == Method.POST -> {
+            val p = Prefs(ctx)
+            p.sp.edit().apply {
+                putBoolean("setup_done", true)
+                if (!p.sp.contains("last_seen_changelog")) putInt("last_seen_changelog", BuildConfig.VERSION_CODE)
+            }.apply()
+            AppLog.i("Configurazione guidata completata dalla pagina web")
+            ok()
+        }
+        else -> notFound()
     }
 
     /** Programmi settimanali nel formato "1=07:00-09:00,17:00-23:30;6=08:00-00:00" (1 = lunedì). */
@@ -154,6 +218,7 @@ class WebServer(
 
     /**
      * Foto: serve il PIN foto (o quello di amministrazione). Controlli/stato: serve il PIN di amministrazione.
+     * Impostazioni e configurazione da remoto: solo se il PIN di amministrazione è impostato, e con quello.
      * Dopo [MAX_FAILURES] PIN sbagliati lo stesso indirizzo IP viene bloccato per [LOCK_MS].
      * @return null se l'accesso è consentito, altrimenti la risposta di errore.
      */

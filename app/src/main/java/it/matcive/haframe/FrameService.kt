@@ -45,6 +45,18 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
             handler.postDelayed(this, UPDATE_INTERVAL_MS)
         }
     }
+    /** Invio automatico del log dopo un crash: al riavvio, quando la rete è pronta; riprova se non riesce. */
+    private var crashUploadTries = 0
+    private val crashUploadRunnable: Runnable = object : Runnable {
+        override fun run() {
+            val self = this
+            Thread {
+                val done = runCatching { CrashUpload.uploadPending(this@FrameService) }.getOrDefault(false)
+                if (!done && ++crashUploadTries < CRASH_UPLOAD_MAX_TRIES) handler.postDelayed(self, CRASH_UPLOAD_RETRY_MS)
+            }.start()
+        }
+    }
+
     /** Sincronizzazione periodica con Immich (i "Ricordi" cambiano ogni giorno). */
     private val immichRunnable = object : Runnable {
         override fun run() {
@@ -95,6 +107,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         AlarmScheduler.scheduleAll(this)
         if (Updater.enabled) handler.postDelayed(updateRunnable, UPDATE_FIRST_CHECK_MS)
         handler.postDelayed(immichRunnable, IMMICH_FIRST_SYNC_MS)
+        if (CrashUpload.hasPending(this)) handler.postDelayed(crashUploadRunnable, CRASH_UPLOAD_FIRST_MS)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -108,6 +121,7 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         server?.stop()
         handler.removeCallbacks(updateRunnable)
         handler.removeCallbacks(immichRunnable)
+        handler.removeCallbacks(crashUploadRunnable)
         handler.removeCallbacks(immichChangedRunnable)
         instance = null
         super.onDestroy()
@@ -125,6 +139,14 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
                 AppLog.i("Log: livello ${prefs.logLevel}, conservato ${prefs.logRetentionDays} giorni")
             }
             "screen_schedule", "screen_on", "screen_off", "screen_windows" -> AlarmScheduler.scheduleAll(this)
+            "log_crash_upload" -> {
+                AppLog.i("Invio automatico del log dopo un crash: ${if (prefs.logCrashUpload) "attivo" else "disattivato"}")
+                if (prefs.logCrashUpload && CrashUpload.hasPending(this)) {
+                    crashUploadTries = 0
+                    handler.removeCallbacks(crashUploadRunnable)
+                    handler.postDelayed(crashUploadRunnable, 2_000)
+                }
+            }
             "ha_url", "open_mode", "keep_ha_loaded" -> HaWebView.reset()
             "brightness_mode", "brightness_min", "brightness_max", "brightness_ha_entity", "brightness_interval", "ha_token" ->
                 BrightnessController.restart()
@@ -188,6 +210,9 @@ class FrameService : Service(), SharedPreferences.OnSharedPreferenceChangeListen
         private const val UPDATE_FIRST_CHECK_MS = 2 * 60_000L
         private const val UPDATE_INTERVAL_MS = 6 * 60 * 60_000L
         private const val IMMICH_FIRST_SYNC_MS = 20_000L
+        private const val CRASH_UPLOAD_FIRST_MS = 30_000L
+        private const val CRASH_UPLOAD_RETRY_MS = 15 * 60_000L
+        private const val CRASH_UPLOAD_MAX_TRIES = 4
         private const val IMMICH_INTERVAL_MS = 60 * 60_000L
 
         @Volatile var instance: FrameService? = null
