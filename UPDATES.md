@@ -27,7 +27,7 @@ sui tablet: se li perdi, i tablet andranno disinstallati e reinstallati a mano.
 - Conservali in un gestore di password o in un posto sicuro, **mai nel repository**.
 - È la stessa chiave con cui sono stati firmati gli APK 0.1–0.5, quindi la 0.6.0 si installa sopra la versione
   attuale senza perdere impostazioni e foto.
-- Per la variante Play Store si userà una chiave diversa (Play App Signing).
+- La variante Play Store usa una chiave diversa (vedi [PLAY_STORE.md](PLAY_STORE.md)).
 
 ## 1. Pubblicare con le Release di GitHub (predefinito)
 

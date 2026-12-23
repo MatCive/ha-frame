@@ -2,6 +2,12 @@
 
 Le stesse note sono mostrate nell'app (*Impostazioni → Novità*) e lette da `app/src/main/assets/changelog.json`.
 
+## 0.11.1 · 2026-12-23
+
+- Android 15 e successivi: in impostazioni, configurazione guidata e orari la barra del titolo non copre più le prime voci. ·
+  Android 15 and later: in settings, setup and schedules the title bar no longer covers the first items.
+- Impostazioni → Informazioni: link all'informativa sulla privacy. · Settings → About: link to the privacy policy.
+
 ## 0.11.0 · 2026-12-04
 
 - Impostazioni dalla pagina web del tablet, attive solo con il PIN amministrazione impostato; token e PIN mai

@@ -33,7 +33,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
         supportFragmentManager.addOnBackStackChangedListener { updateTitle() }
         updateTitle()
-        Insets.applySystemBars(findViewById(android.R.id.content), top = false)
+        Insets.applySystemBars(findViewById(android.R.id.content))
     }
 
     /** Apre una sezione (PreferenceScreen annidata) in una nuova pagina. */
@@ -67,6 +67,9 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
     }
 
     companion object {
+        /** Stesso indirizzo indicato nella Play Console (pagina docs/privacy/ pubblicata con GitHub Pages). */
+        private const val PRIVACY_URL = "https://matcive.github.io/ha-frame/privacy/"
+
         private val SECTION_TITLES = mapOf(
             "screen_photos" to R.string.screen_photos,
             "screen_frame" to R.string.cat_frame,
@@ -754,7 +757,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 append("<br><br>").append(getString(R.string.about_license))
                 append("<br><br>• <a href=\"$repo\">").append(getString(R.string.about_source)).append("</a>")
                 append("<br>• <a href=\"$repo/blob/main/LICENSE\">").append(getString(R.string.about_license_link)).append("</a>")
-                append("<br>• <a href=\"$guide\">").append(getString(R.string.about_guide)).append("</a>")
+                // La guida per i tester spiega come installare l'APK: nella variante Play non va mostrata.
+                if (Updater.enabled)
+                    append("<br>• <a href=\"$guide\">").append(getString(R.string.about_guide)).append("</a>")
+                append("<br>• <a href=\"$PRIVACY_URL\">").append(getString(R.string.about_privacy)).append("</a>")
                 append("<br>• <a href=\"$repo/issues/new/choose\">").append(getString(R.string.about_report)).append("</a>")
                 append("<br><br><b>").append(getString(R.string.about_libraries)).append("</b><br>")
                 append("AndroidX, Kotlin — Apache 2.0<br>ZXing — Apache 2.0<br>NanoHTTPD — BSD 3-Clause")
