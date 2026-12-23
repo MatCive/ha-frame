@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.11.1",
+    "code": 19,
+    "date": "2026-12-23",
+    "it": [
+      "Android 15 e successivi: in impostazioni, configurazione guidata e orari la barra del titolo non copre più le prime voci.",
+      "Impostazioni → Informazioni: link all'informativa sulla privacy."
+    ],
+    "en": [
+      "Android 15 and later: in settings, setup and schedules the title bar no longer covers the first items.",
+      "Settings → About: link to the privacy policy."
+    ]
+  },
+  {
     "version": "0.11.0",
     "code": 18,
     "date": "2026-12-04",

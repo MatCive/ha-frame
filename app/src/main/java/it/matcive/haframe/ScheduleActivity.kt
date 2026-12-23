@@ -65,7 +65,7 @@ class ScheduleActivity : AppCompatActivity() {
         }
         root.addView(daysBox)
         setContentView(ScrollView(this).apply { id = View.generateViewId(); addView(root) })
-        Insets.applySystemBars(findViewById(android.R.id.content), top = false)
+        Insets.applySystemBars(findViewById(android.R.id.content))
         render()
     }
 

@@ -33,7 +33,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
         supportFragmentManager.addOnBackStackChangedListener { updateTitle() }
         updateTitle()
-        Insets.applySystemBars(findViewById(android.R.id.content), top = false)
+        Insets.applySystemBars(findViewById(android.R.id.content))
     }
 
     /** Apre una sezione (PreferenceScreen annidata) in una nuova pagina. */

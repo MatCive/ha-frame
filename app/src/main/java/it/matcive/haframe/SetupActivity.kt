@@ -78,7 +78,7 @@ class SetupActivity : AppCompatActivity() {
         bindSwitch(R.id.switch_qr_corner, "qr_corner", prefs.qrCorner)
         findViewById<Button>(R.id.pin_change).setOnClickListener { changePin() }
         setupLanguageButton()
-        Insets.applySystemBars(findViewById(R.id.setup_root), top = false)
+        Insets.applySystemBars(findViewById(R.id.setup_root))
 
         // Indietro: dal passo 2 torna al passo 1; dal passo 1 salta la configurazione
         // (si può ripetere da Impostazioni → Configurazione guidata).
