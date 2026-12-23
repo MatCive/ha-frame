@@ -11,6 +11,9 @@ Regole verificate il 23 dicembre 2026: in caso di differenze vale quello che chi
 | Privacy policy (it + en) | [`docs/privacy/index.html`](docs/privacy/index.html) |
 | Bundle firmato | workflow *Play Store bundle* |
 
+Gli screenshot vengono dalla variante play su un emulatore Android 16. Le foto usate come esempio sono di
+[Unsplash](https://unsplash.com/license) (tramite picsum.photos); la dashboard è la demo pubblica di Home Assistant.
+
 ## Cosa cambia nella variante play
 
 - Niente aggiornamento automatico né `REQUEST_INSTALL_PACKAGES`: le app dello Store si aggiornano solo da Google Play.
