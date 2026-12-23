@@ -204,6 +204,7 @@ Per disinstallare HA Frame in futuro usa prima “Rimuovi proprietario dispositi
     <string name="about_source">Codice sorgente</string>
     <string name="about_license_link">Testo completo della licenza (GPL-3.0)</string>
     <string name="about_guide">Guida per i tester</string>
+    <string name="about_privacy">Informativa sulla privacy</string>
     <string name="about_report">Segnala un problema o un\'idea</string>
     <string name="about_libraries">Librerie open source</string>
     <string name="about_not_affiliated">Non affiliata al progetto Home Assistant.</string>

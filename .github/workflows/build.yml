@@ -23,7 +23,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build e test
-        run: ./gradlew assembleSideloadDebug assemblePlayDebug testSideloadDebugUnitTest --stacktrace
+        run: ./gradlew assembleSideloadDebug assemblePlayDebug bundlePlayRelease testSideloadDebugUnitTest --stacktrace
 
       - name: Test del server dei log (Cloudflare Worker)
         run: node --test server/log-worker/test/*.test.mjs
