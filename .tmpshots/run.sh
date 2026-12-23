@@ -1,6 +1,7 @@
 set -x
 P=it.matcive.haframe
 OUT=store/screenshots; mkdir -p $OUT/raw /tmp/ph
+sudo apt-get install -y -qq imagemagick >/dev/null 2>&1; command -v convert || exit 1
 i=0; for id in 1018 1015 1036 28 29 1043; do i=$((i+1)); curl -fsSL -o /tmp/ph/p$i.jpg https://picsum.photos/id/$id/1920/1080; done
 adb root; sleep 5; adb wait-for-device
 adb shell getprop ro.build.version.release
@@ -23,6 +24,7 @@ cat > /tmp/p.xml <<X
 <boolean name="setup_done" value="$1" />
 <string name="ha_url">https://demo.home-assistant.io</string>
 <string name="upload_pin">2580</string>
+<string name="web_pin">7391</string>
 <boolean name="ken_burns" value="false" /><boolean name="fill_screen" value="true" /><boolean name="shuffle" value="false" />
 <boolean name="qr_corner" value="$2" />
 <string name="slide_interval">3600</string>
@@ -36,7 +38,7 @@ for L in en it; do
  mkdir -p $OUT/$L
  adb shell cmd locale set-app-locales $P --locales $L
  clock 122310242026
- prefs false false; adb shell am start -n $P/.MainActivity; sleep 25
+ prefs false false; adb shell am start -n $P/.MainActivity; sleep 12
  shot 5-setup; adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml > /tmp/u.xml
  xy=$(python3 -c "
 import re;s=open('/tmp/u.xml').read()
@@ -53,5 +55,5 @@ m=re.search(r'resource-id=\"[^\"]*next_button\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\
  NODE_PATH=/tmp/node_modules L=$L OUT=$OUT/$L node .tmpshots/phone.js
 done
 adb logcat -d -s AndroidRuntime:E HAFrame:V | tail -80
-rm -rf $OUT/raw; ls -laR store
+ls -laR store
 exit 0
