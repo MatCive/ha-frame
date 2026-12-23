@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HA Frame – Privacy policy / Informativa sulla privacy</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:32px 20px 64px}
+h1{line-height:1.2}h2{margin-top:1.8em;font-size:1.2rem}
+section+section{margin-top:64px;border-top:1px solid #8886;padding-top:32px}
+</style>
+</head>
+<body>
+<nav><a href="#en">English</a> · <a href="#it" lang="it">Italiano</a></nav>
+
+<section id="en" lang="en">
+<h1>HA Frame – Privacy policy</h1>
+<p>Last updated: 23 December 2026</p>
+<p>This policy covers the Android app <strong>HA Frame</strong> (<code>it.matcive.haframe</code>). HA Frame turns a tablet into a photo frame and a wall panel for Home Assistant. It has no accounts, no advertising and no analytics. It is not affiliated with the Home Assistant project.</p>
+
+<h2>Data that stays on your device and your own servers</h2>
+<ul>
+<li><strong>Photos</strong> you upload through the tablet's web page, or download from your own Immich server, are stored on the tablet. The developer never receives them.</li>
+<li><strong>Settings</strong>, including the address and access token of Home Assistant, the address and API key of Immich, and the PINs, are stored on the tablet. Tokens and keys are sent only to the servers you configured. If Android backup is turned on, Android may include app data in the backup of your Google account.</li>
+<li>The app's <strong>web page</strong> is served by the tablet itself on your local network. Photos are protected by a PIN, unless you remove it. The connection between your phone and the tablet uses HTTP and is not encrypted, so use it on a network you trust.</li>
+<li>If your Home Assistant or Immich address starts with <code>http://</code>, the connection to it is not encrypted either.</li>
+</ul>
+
+<h2>Camera</h2>
+<p>The camera is optional. If you choose it as the source for automatic brightness, the front camera opens for about two seconds at each reading to estimate the light in the room. Images are processed in memory and are never saved or sent.</p>
+
+<h2>Diagnostic logs sent to the developer</h2>
+<p>The app keeps a diagnostic log on the tablet. It is sent to the developer's support server only in these two cases:</p>
+<ul>
+<li>you tap <em>Upload the log for support</em> and confirm;</li>
+<li>you turned on <em>Upload automatically after a crash</em>, which is off by default. You can turn it off at any time.</li>
+</ul>
+<p>The log contains the tablet's manufacturer and model, the Android and app versions, some app settings, technical events and crash details. Before it leaves the tablet, the app filters out server addresses, e-mail addresses, phone numbers, public IP addresses, tokens, keys, PINs, entity and album names and photo file names. The log is used only to find and fix problems.</p>
+<p>You can also share the log yourself with another app, such as e-mail. In that case, the app you choose handles it.</p>
+
+<h2>Sharing, security and retention</h2>
+<ul>
+<li>Logs are sent over an encrypted connection (HTTPS) and hosted by Cloudflare, which acts as a service provider. Only the developer can read them. They are not sold or shared with anyone else.</li>
+<li>Cloudflare processes your IP address to deliver the request and limit abuse. The support server does not store it with the log.</li>
+<li>Logs are deleted automatically after 30 days.</li>
+</ul>
+
+<h2>Deleting your data</h2>
+<p>To delete a log you uploaded before the 30 days are over, contact the developer and give the code shown by the app. Uninstalling the app removes the photos, settings and logs stored on the tablet.</p>
+
+<h2>Children</h2>
+<p>HA Frame is not directed at children.</p>
+
+<h2>Contact</h2>
+<p>The developer's name and e-mail address are shown on the app's Google Play page. You can also open a request on <a href="https://github.com/MatCive/ha-frame/issues">GitHub</a>; requests there are public, so do not include personal data. If this policy changes, the new version is published on this page.</p>
+</section>
+
+<section id="it" lang="it">
+<h1>HA Frame – Informativa sulla privacy</h1>
+<p>Ultimo aggiornamento: 23 dicembre 2026</p>
+<p>Questa informativa riguarda l'app Android <strong>HA Frame</strong> (<code>it.matcive.haframe</code>). HA Frame trasforma un tablet in una cornice digitale e in un pannello a parete per Home Assistant. Non ha account, pubblicità né strumenti di analisi. Non è affiliata al progetto Home Assistant.</p>
+
+<h2>Dati che restano sul tablet e sui tuoi server</h2>
+<ul>
+<li>Le <strong>foto</strong> che carichi dalla pagina web del tablet, o che scarichi dal tuo server Immich, sono salvate sul tablet. Lo sviluppatore non le riceve mai.</li>
+<li>Le <strong>impostazioni</strong>, compresi indirizzo e token di accesso di Home Assistant, indirizzo e chiave API di Immich e i PIN, sono salvate sul tablet. Token e chiavi vengono inviati solo ai server che hai configurato. Se il backup di Android è attivo, Android può includere i dati dell'app nel backup del tuo account Google.</li>
+<li>La <strong>pagina web</strong> dell'app è fornita dal tablet stesso nella tua rete locale. Le foto sono protette da un PIN, a meno che tu non lo tolga. Il collegamento tra telefono e tablet usa HTTP e non è cifrato: usalo in una rete di cui ti fidi.</li>
+<li>Se l'indirizzo di Home Assistant o di Immich inizia con <code>http://</code>, nemmeno quel collegamento è cifrato.</li>
+</ul>
+
+<h2>Fotocamera</h2>
+<p>La fotocamera è facoltativa. Se la scegli per la luminosità automatica, la fotocamera frontale si apre per circa due secondi a ogni misura per stimare la luce della stanza. Le immagini sono elaborate in memoria e non vengono mai salvate né inviate.</p>
+
+<h2>Log di diagnostica inviati allo sviluppatore</h2>
+<p>L'app tiene un log di diagnostica sul tablet. Lo invia al server di assistenza dello sviluppatore solo in questi due casi:</p>
+<ul>
+<li>tocchi <em>Carica il log per l'assistenza</em> e confermi;</li>
+<li>hai attivato il caricamento automatico dopo un crash, che è disattivato di serie. Puoi disattivarlo in qualsiasi momento.</li>
+</ul>
+<p>Il log contiene marca e modello del tablet, versioni di Android e dell'app, alcune impostazioni dell'app, eventi tecnici e dettagli dei crash. Prima dell'invio l'app elimina indirizzi dei server, indirizzi e-mail, numeri di telefono, indirizzi IP pubblici, token, chiavi, PIN, nomi di entità e album e nomi dei file delle foto. Il log serve solo a trovare e correggere i problemi.</p>
+<p>Puoi anche condividere il log con un'altra app, per esempio la posta. In quel caso lo gestisce l'app che scegli.</p>
+
+<h2>Condivisione, sicurezza e conservazione</h2>
+<ul>
+<li>I log viaggiano su una connessione cifrata (HTTPS) e sono ospitati da Cloudflare, che agisce come fornitore del servizio. Li può leggere solo lo sviluppatore. Non vengono venduti né condivisi con altri.</li>
+<li>Cloudflare elabora il tuo indirizzo IP per consegnare la richiesta e limitare gli abusi. Il server di assistenza non lo salva insieme al log.</li>
+<li>I log vengono cancellati automaticamente dopo 30 giorni.</li>
+</ul>
+
+<h2>Cancellare i tuoi dati</h2>
+<p>Per cancellare un log caricato prima dei 30 giorni, contatta lo sviluppatore e indica il codice mostrato dall'app. Disinstallando l'app si eliminano le foto, le impostazioni e i log salvati sul tablet.</p>
+
+<h2>Minori</h2>
+<p>HA Frame non è rivolta ai bambini.</p>
+
+<h2>Contatti</h2>
+<p>Nome ed e-mail dello sviluppatore sono indicati nella pagina dell'app su Google Play. Puoi anche aprire una richiesta su <a href="https://github.com/MatCive/ha-frame/issues">GitHub</a>; le richieste lì sono pubbliche, quindi non inserire dati personali. Se questa informativa cambia, la nuova versione viene pubblicata in questa pagina.</p>
+</section>
+</body>
+</html>

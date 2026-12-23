@@ -1,0 +1,34 @@
+HA Frame gives an old Android tablet a new job: a digital photo frame that opens your Home Assistant dashboard with a tap.
+
+PHOTO FRAME
+• Full-screen slideshow with transitions, clock and date
+• Upload photos from your phone or computer: scan the QR code and enter the PIN
+• Optional photo source: albums, memories and favourites from your own Immich server
+
+HOME ASSISTANT WALL PANEL
+• Tap the frame to open your dashboard, then it returns to the photos by itself
+• The dashboard stays loaded, so it opens quickly
+• Optionally show the dashboard every few photos
+• You can open another browser or kiosk app instead
+
+MADE TO STAY ON THE WALL
+• Weekly schedules for the photos and the screen
+• Brightness that follows the light in the room
+• Battery care: keep the charge between two levels using a smart plug in Home Assistant
+• Can be set as the Home app, so it starts when the tablet starts
+• Change the settings from your computer, protected by a PIN
+
+YOUR DATA STAYS WITH YOU
+• No account, no ads, no analytics
+• Photos and settings are stored on the tablet
+• Diagnostic logs are sent to the developer only if you choose to
+• Open source (GPL-3.0)
+
+PERMISSIONS
+• Device administrator (optional): used only to turn the screen off at the times you set
+• Camera (optional): used only to measure the light in the room if the tablet has no light sensor; no image is saved or sent
+• On rooted tablets, HA Frame can optionally control charging directly. Root is not required.
+
+You need a Home Assistant server for the dashboard and the battery features. The photo frame also works without it.
+
+HA Frame is an independent project. It is not affiliated with or endorsed by Home Assistant or the Open Home Foundation.

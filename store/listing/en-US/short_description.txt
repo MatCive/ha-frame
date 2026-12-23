@@ -1,0 +1,1 @@
+Turn an old tablet into a photo frame and a Home Assistant wall panel.

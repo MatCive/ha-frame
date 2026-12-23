@@ -1,0 +1,34 @@
+HA Frame dà una nuova vita a un vecchio tablet Android: diventa una cornice digitale che, con un tocco, apre la tua dashboard di Home Assistant.
+
+CORNICE DIGITALE
+• Foto a schermo intero con transizioni, ora e data
+• Carichi le foto dal telefono o dal computer: inquadri il QR code e inserisci il PIN
+• Facoltativo: album, ricordi e preferite dal tuo server Immich
+
+PANNELLO PER HOME ASSISTANT
+• Tocchi la cornice e si apre la dashboard, poi le foto tornano da sole
+• La dashboard resta caricata e si apre rapidamente
+• Se vuoi, la dashboard compare ogni tot foto
+• Puoi aprire un altro browser o un'app kiosk
+
+PENSATA PER RESTARE SULLA PARETE
+• Programmi settimanali per le foto e per lo schermo
+• Luminosità che segue la luce della stanza
+• Cura della batteria: carica mantenuta tra due soglie con una presa smart di Home Assistant
+• Può essere l'app Home, così parte all'accensione del tablet
+• Impostazioni modificabili dal computer, protette da PIN
+
+I TUOI DATI RESTANO TUOI
+• Nessun account, nessuna pubblicità, nessuna analisi
+• Foto e impostazioni sono salvate sul tablet
+• I log di diagnostica arrivano allo sviluppatore solo se lo scegli tu
+• Codice aperto (GPL-3.0)
+
+PERMESSI
+• Amministratore dispositivo (facoltativo): serve solo a spegnere lo schermo agli orari che imposti
+• Fotocamera (facoltativa): serve solo a misurare la luce della stanza se il tablet non ha il sensore; nessuna immagine viene salvata o inviata
+• Sui tablet con root, HA Frame può controllare direttamente la ricarica. Il root non è necessario.
+
+Per la dashboard e le funzioni della batteria serve un server Home Assistant. La cornice funziona anche senza.
+
+HA Frame è un progetto indipendente. Non è affiliata a Home Assistant o alla Open Home Foundation, né approvata da loro.
